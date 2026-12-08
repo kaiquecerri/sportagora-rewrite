@@ -1,4 +1,3 @@
-# Importe aqui TODOS os modelos: o Alembic só enxerga as tabelas dos modelos importados.
 from app.models.address import Address
 from app.models.event import Event
 from app.models.registration import Registration
