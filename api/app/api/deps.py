@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.core.exceptions import InvalidTokenError
 from app.core.security import decode_access_token
 from app.db.session import get_db
-from app.models import User, AccountStatus, PermissionType
+from app.models import AccountStatus, PermissionType, User
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/token")
 

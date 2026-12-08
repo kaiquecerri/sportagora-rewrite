@@ -1,10 +1,11 @@
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
-from app.schemas import UserCreate
-from app.models import User, AccountStatus
+
 from app.core.exceptions import EmailAlreadyRegisteredError, InvalidCredentialsError
 from app.core.security import hash_password, verify_password
+from app.models import AccountStatus, User
+from app.schemas import UserCreate
 
 # Hash válido usado só para gastar o mesmo tempo quando o e-mail não existe.
 DUMMY_PASSWORD_HASH = hash_password("senha-falsa-so-para-igualar-o-tempo")
