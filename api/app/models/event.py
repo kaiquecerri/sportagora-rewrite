@@ -1,9 +1,22 @@
 from datetime import datetime
 
-from sqlalchemy import BigInteger, SmallInteger, Identity, Boolean, ForeignKey, Index, String, DateTime, CheckConstraint, func, true
+from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Identity,
+    Index,
+    SmallInteger,
+    String,
+    func,
+    true,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
+
 
 class Event(Base):
     __tablename__ = "events"

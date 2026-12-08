@@ -1,7 +1,8 @@
-from sqlalchemy import SmallInteger, Identity, String
+from sqlalchemy import Identity, SmallInteger, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
+
 
 class Sport(Base):
     __tablename__ = "sports"

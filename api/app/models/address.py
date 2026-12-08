@@ -1,7 +1,8 @@
-from sqlalchemy import BigInteger, Identity, CHAR, Index, String, DOUBLE_PRECISION
+from sqlalchemy import CHAR, DOUBLE_PRECISION, BigInteger, Identity, Index, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
+
 
 class Address(Base):
     __tablename__ = "address"

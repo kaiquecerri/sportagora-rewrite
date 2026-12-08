@@ -24,12 +24,12 @@ _test_url = _dev_url.set(database=_TEST_DB_NAME)
 settings.database_url = _test_url.render_as_string(hide_password=False)
 
 # --- 2) Agora é seguro importar o resto (engine, modelos, app) ---
-from alembic import command  # noqa: E402
-from alembic.config import Config  # noqa: E402
-from fastapi.testclient import TestClient  # noqa: E402
+from alembic.config import Config
+from fastapi.testclient import TestClient
 
-from app.db.session import engine, get_db  # noqa: E402
-from app.main import app  # noqa: E402
+from alembic import command
+from app.db.session import engine, get_db
+from app.main import app
 
 API_DIR = Path(__file__).resolve().parents[1]
 

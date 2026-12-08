@@ -1,6 +1,6 @@
 """Funções auxiliares para criar registros válidos nos testes."""
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -37,7 +37,7 @@ def make_address(db: Session, **overrides) -> Address:
 
 def make_event(db: Session, owner: User | None = None, **overrides) -> Event:
     owner = owner or make_user(db)
-    start = datetime.now(timezone.utc) + timedelta(days=7)
+    start = datetime.now(UTC) + timedelta(days=7)
     data = {
         "user_id": owner.id,
         "sport_id": get_sport(db).id,

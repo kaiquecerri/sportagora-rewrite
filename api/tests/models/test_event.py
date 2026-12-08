@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from sqlalchemy import func, select
@@ -18,7 +18,7 @@ def test_event_defaults(db):
 
 
 def test_event_cannot_end_before_it_starts(db):
-    start = datetime.now(timezone.utc) + timedelta(days=1)
+    start = datetime.now(UTC) + timedelta(days=1)
 
     with pytest.raises(IntegrityError) as error:
         make_event(db, starts_at=start, ends_at=start - timedelta(hours=1))
@@ -27,7 +27,7 @@ def test_event_cannot_end_before_it_starts(db):
 
 
 def test_event_cannot_end_exactly_when_it_starts(db):
-    start = datetime.now(timezone.utc) + timedelta(days=1)
+    start = datetime.now(UTC) + timedelta(days=1)
 
     with pytest.raises(IntegrityError) as error:
         make_event(db, starts_at=start, ends_at=start)
