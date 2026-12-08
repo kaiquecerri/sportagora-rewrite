@@ -1,0 +1,7 @@
+# Dependências de desenvolvimento e testes (pip install -r requirements-dev.txt)
+-r requirements.txt
+
+pytest==9.2.0
+pytest-cov==7.1.0             # cobertura de testes
+httpx==0.29.0                 # cliente HTTP usado pelo TestClient do FastAPI
+ruff==0.17.6                  # lint e formatação

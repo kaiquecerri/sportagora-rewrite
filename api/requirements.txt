@@ -1,0 +1,19 @@
+# Dependências de execução da API (pip install -r requirements.txt)
+
+# Web
+fastapi==0.165.2
+uvicorn[standard]==0.56.0
+python-multipart==0.0.34      # upload de arquivos e formulários
+
+# Banco de dados
+sqlalchemy==2.1.10
+psycopg[binary]==3.3.10       # driver do PostgreSQL
+alembic==1.20.1               # migrations
+
+# Validação e configuração
+pydantic-settings==2.16.4     # lê variáveis de ambiente / .env
+email-validator==2.4.0        # necessário para EmailStr do Pydantic
+
+# Segurança
+pyjwt==2.15.1                 # tokens JWT
+pwdlib[argon2]==0.4.2         # hash de senha (argon2)
