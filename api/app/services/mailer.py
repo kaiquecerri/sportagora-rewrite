@@ -1,6 +1,8 @@
 """Envio de e-mail. O backend vem de MAIL_BACKEND: smtp (produção/Mailpit), console (log) ou memory (testes)."""
 import logging
 import smtplib
+import socket
+import ssl
 from dataclasses import dataclass
 from email.message import EmailMessage
 from email.utils import formataddr, parseaddr
@@ -36,6 +38,14 @@ def send_email(mail: Mail) -> None:
         logger.exception("Falha ao enviar e-mail para %s", mail.to)
 
 
+class _IPv4SMTP(smtplib.SMTP):
+    """SMTP que só conecta por IPv4: o Docker na EC2 não tem rota IPv6 e o Gmail anuncia endereços IPv6."""
+
+    def _get_socket(self, host, port, timeout):
+        ip = socket.getaddrinfo(host, port, socket.AF_INET, socket.SOCK_STREAM)[0][4][0]
+        return socket.create_connection((ip, port), timeout, self.source_address)
+
+
 def _send_smtp(mail: Mail) -> None:
     msg = EmailMessage()
     name, address = parseaddr(settings.mail_from)
@@ -44,9 +54,9 @@ def _send_smtp(mail: Mail) -> None:
     msg["Subject"] = mail.subject
     msg.set_content(mail.text)
     msg.add_alternative(mail.html, subtype="html")
-    with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=15) as smtp:
+    with _IPv4SMTP(settings.smtp_host, settings.smtp_port, timeout=15) as smtp:
         if settings.smtp_starttls:
-            smtp.starttls()
+            smtp.starttls(context=ssl.create_default_context())  # valida o certificado do servidor
         if settings.smtp_user and settings.smtp_password:
             smtp.login(settings.smtp_user, settings.smtp_password)
         smtp.send_message(msg)
