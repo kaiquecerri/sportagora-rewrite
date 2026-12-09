@@ -60,6 +60,19 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Build do front
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+          tar -czf "$RUNNER_TEMP/web-dist.tgz" -C dist .
+
       - name: Configura o SSH
         env:
           SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
@@ -80,6 +93,7 @@ jobs:
           OPTS="-i $HOME/.ssh/deploy_key -o StrictHostKeyChecking=yes"
           scp $OPTS docker-compose.prod.yml "$SSH_USER@$SSH_HOST:/opt/sportagora/docker-compose.yml"
           scp $OPTS deploy/Caddyfile deploy/backup.sh "$SSH_USER@$SSH_HOST:/opt/sportagora/"
+          scp $OPTS "$RUNNER_TEMP/web-dist.tgz" "$SSH_USER@$SSH_HOST:/opt/sportagora/web-dist.tgz"
 
       - name: Atualiza os containers
         env:
@@ -92,6 +106,12 @@ jobs:
           set -euo pipefail
           cd /opt/sportagora
           chmod +x backup.sh
+          # front: extrai numa pasta temporária e troca o CONTEÚDO de web/ (o bind mount do Caddy continua valendo)
+          rm -rf web.new && mkdir -p web web.new
+          tar -xzf web-dist.tgz -C web.new
+          find web -mindepth 1 -delete
+          cp -a web.new/. web/
+          rm -rf web.new web-dist.tgz
           sed -i '/^API_IMAGE=/d' .env
           echo "API_IMAGE=$IMAGE:$SHA" >> .env
           docker compose pull api
@@ -99,11 +119,13 @@ jobs:
           docker image prune -f
           REMOTE
 
-      - name: Confere se a API respondeu
+      - name: Confere se a API e o front responderam
         run: |
           for i in $(seq 1 20); do
-            if curl -fsS --connect-timeout 5 --max-time 10 "https://${{ secrets.DOMAIN }}/health"; then exit 0; fi
+            if curl -fsS --connect-timeout 5 --max-time 10 "https://${{ secrets.DOMAIN }}/api/health"               && curl -fsS --connect-timeout 5 --max-time 10 "https://${{ secrets.DOMAIN }}/" | grep -q '<div id="app">'; then
+              exit 0
+            fi
             echo "aguardando... ($i)"; sleep 6
           done
-          echo "A API não respondeu após o deploy" >&2
+          echo "A API ou o front não responderam após o deploy" >&2
           exit 1

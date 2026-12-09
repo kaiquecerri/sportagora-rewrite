@@ -1,9 +1,10 @@
 # Deploy na AWS (EC2 + Docker Compose)
 
 ```
-Internet ──443──> Caddy (HTTPS automático) ──> API (FastAPI) ──> Postgres (volume)
+Internet ──443──> Caddy (HTTPS automático) ─┬─ /      → front Vue (arquivos estáticos)
+                                            └─ /api/* → API (FastAPI) ──> Postgres (volume)
                        └─ tudo em 1 EC2 t3.micro, região sa-east-1 (São Paulo)
-GitHub push na main ──> CI ──> Deploy: build da imagem → GHCR → SSH → docker compose up
+GitHub push na main ──> CI ──> Deploy: build da imagem + build do front → GHCR/SSH → docker compose up
 Backup diário: pg_dump ──> S3 (cron + IAM Role, sem chaves no servidor)
 ```
 
@@ -114,7 +115,10 @@ Commit e push na `main`. O CI roda; se passar, o workflow **Deploy** constrói a
 publica no GHCR, copia o compose, sobe os containers e testa `https://SEU_DOMINIO/health`.
 Acompanhe em *Actions*. Na primeira vez o Caddy leva ~30 s para emitir o certificado.
 
-Depois, teste: `https://sportagora.duckdns.org/docs`.
+Depois, teste (troque pelo seu domínio):
+- `https://sportagora-cerri.duckdns.org/` → o site (front Vue)
+- `https://sportagora-cerri.duckdns.org/api/health` → `{"status":"ok"}`
+- `https://sportagora-cerri.duckdns.org/api/docs` → documentação interativa da API
 
 ## 10. Backup diário
 No servidor:

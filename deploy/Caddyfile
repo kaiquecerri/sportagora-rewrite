@@ -1,5 +1,30 @@
-# Caddy obtém e renova o certificado HTTPS (Let's Encrypt) sozinho.
+# Caddy: HTTPS automático (Let's Encrypt), front estático e proxy da API no mesmo domínio.
 {$DOMAIN} {
 	encode zstd gzip
-	reverse_proxy api:8000
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+
+	# /api/* -> API (o prefixo /api é removido antes de chegar no FastAPI)
+	handle_path /api/* {
+		reverse_proxy api:8000
+	}
+
+	# todo o resto -> front (SPA: rota desconhecida cai no index.html)
+	handle {
+		root * /srv/web
+
+		# arquivos com hash no nome nunca mudam: cache de 1 ano
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		# o index.html precisa ser revalidado para enxergar o deploy novo
+		@pages not path /assets/*
+		header @pages Cache-Control "no-cache"
+
+		try_files {path} /index.html
+		file_server
+	}
 }

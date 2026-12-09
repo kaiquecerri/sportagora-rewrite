@@ -22,6 +22,10 @@ _TEST_DB_NAME = (
 )
 _test_url = _dev_url.set(database=_TEST_DB_NAME)
 settings.database_url = _test_url.render_as_string(hide_password=False)
+# O admin inicial do seu .env não deve ser criado no banco de teste (os testes que
+# precisam dele configuram isso sozinhos).
+settings.admin_email = None
+settings.admin_password = None
 
 # --- 2) Agora é seguro importar o resto (engine, modelos, app) ---
 from alembic.config import Config
