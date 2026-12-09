@@ -25,7 +25,7 @@ def _get_sport(db: Session, sport_id: int) -> Sport:
     return sport
 
 
-def _check_can_manage(user: User, event: Event) -> None:
+def check_can_manage(user: User, event: Event) -> None:
     if event.user_id != user.id and user.permission is not PermissionType.ADMINISTRADOR:
         raise NotEventOwnerError("Você não pode alterar este evento")
 
@@ -96,7 +96,7 @@ def list_events(db: Session, filters: EventFilters) -> tuple[list[Event], int]:
 
 def update_event(db: Session, user: User, event_id: int, data: EventUpdate) -> Event:
     event = get_event(db, event_id)
-    _check_can_manage(user, event)
+    check_can_manage(user, event)
     if event.starts_at <= datetime.now(UTC):
         raise EventAlreadyStartedError("O evento já começou e não pode ser editado")
 
@@ -123,6 +123,6 @@ def update_event(db: Session, user: User, event_id: int, data: EventUpdate) -> E
 def deactivate_event(db: Session, user: User, event_id: int) -> None:
     """Soft delete: registrations e tickets dependem do evento."""
     event = get_event(db, event_id)
-    _check_can_manage(user, event)
+    check_can_manage(user, event)
     event.active = False
     db.flush()

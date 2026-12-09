@@ -1,0 +1,9 @@
+# Mesma regra local e no CI (o ruff é fixado em requirements-dev.txt).
+target-version = "py314"
+# Migrations são geradas pelo Alembic: não vale reformatar arquivos já aplicados.
+extend-exclude = ["alembic"]
+
+[lint]
+# O SQLAlchemy resolve Mapped["Sport"] pelo nome (Sport só é importado em TYPE_CHECKING):
+# tirar as aspas quebraria os relationships.
+ignore = ["UP037"]

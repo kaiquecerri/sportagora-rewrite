@@ -7,7 +7,9 @@ from app.schemas.event import (
     EventRead,
     EventUpdate,
 )
+from app.schemas.registration import RegistrationRead
 from app.schemas.sport import SportRead
+from app.schemas.ticket import TicketCreate, TicketRead, TicketUpdate
 from app.schemas.user import UserCreate, UserRead
 
 __all__ = [
@@ -18,7 +20,11 @@ __all__ = [
     "EventPage",
     "EventRead",
     "EventUpdate",
+    "RegistrationRead",
     "SportRead",
+    "TicketCreate",
+    "TicketRead",
+    "TicketUpdate",
     "Token",
     "UserCreate",
     "UserRead",

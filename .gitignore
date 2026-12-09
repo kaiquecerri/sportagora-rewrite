@@ -1,4 +1,10 @@
 .venv
 __pycache__
+.coverage
+.pytest_cache
+.ruff_cache
+
+# segredos: nunca versionar (o .env.example é o modelo e fica no git)
 .env
-.*
+.env.*
+!.env.example

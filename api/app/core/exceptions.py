@@ -29,3 +29,27 @@ class EventAlreadyStartedError(AppError):
 
 class InvalidEventDatesError(AppError):
     """Datas do evento inconsistentes (fim antes do início)."""
+
+
+class TicketNotFoundError(AppError):
+    """Ingresso inexistente (ou de evento desativado)."""
+
+
+class EventClosedError(AppError):
+    """O evento já terminou: não aceita novos ingressos nem inscrições."""
+
+
+class SoldOutError(AppError):
+    """Ingressos esgotados."""
+
+
+class InvalidTicketQuantityError(AppError):
+    """A nova quantidade é menor que a já vendida."""
+
+
+class RegistrationNotFoundError(AppError):
+    """Inscrição inexistente (ou de outra pessoa)."""
+
+
+class RegistrationNotCancellableError(AppError):
+    """Inscrição já usada, paga ou de evento que já começou."""

@@ -1,0 +1,145 @@
+"""Ingressos e inscrições.
+
+Concorrência: toda operação que altera `tickets.sold` trava a linha do ingresso
+com `SELECT ... FOR UPDATE`. Assim, duas pessoas pegando o último ingresso ao
+mesmo tempo são atendidas em fila: a segunda enxerga `sold` já atualizado e
+recebe SoldOutError. O CHECK `sold <= quantity` do banco é a última barreira.
+"""
+from datetime import UTC, datetime
+from decimal import Decimal
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.core.exceptions import (
+    EventClosedError,
+    EventNotFoundError,
+    InvalidTicketQuantityError,
+    RegistrationNotCancellableError,
+    RegistrationNotFoundError,
+    SoldOutError,
+    TicketNotFoundError,
+)
+from app.models import Event, Registration, Ticket, User
+from app.schemas import TicketCreate, TicketUpdate
+from app.services.events import check_can_manage
+
+
+def _now() -> datetime:
+    return datetime.now(UTC)
+
+
+def _active_event(db: Session, event_id: int) -> Event:
+    event = db.scalar(select(Event).where(Event.id == event_id, Event.active.is_(True)))
+    if event is None:
+        raise EventNotFoundError("Evento não encontrado")
+    return event
+
+
+def _lock_ticket(db: Session, ticket_id: int) -> Ticket:
+    ticket = db.scalar(select(Ticket).where(Ticket.id == ticket_id).with_for_update())
+    if ticket is None:
+        raise TicketNotFoundError("Ingresso não encontrado")
+    return ticket
+
+
+def _event_of(db: Session, ticket: Ticket) -> Event:
+    event = db.get(Event, ticket.event_id)
+    if event is None or not event.active:
+        raise TicketNotFoundError("Ingresso não encontrado")
+    return event
+
+
+def list_tickets(db: Session, event_id: int) -> list[Ticket]:
+    _active_event(db, event_id)
+    return list(db.scalars(select(Ticket).where(Ticket.event_id == event_id).order_by(Ticket.id)))
+
+
+def create_ticket(db: Session, user: User, event_id: int, data: TicketCreate) -> Ticket:
+    event = _active_event(db, event_id)
+    check_can_manage(user, event)
+    if event.ends_at <= _now():
+        raise EventClosedError("O evento já terminou")
+    ticket = Ticket(
+        event_id=event.id, name=data.name, value=data.value, quantity=data.quantity, sold=0
+    )
+    db.add(ticket)
+    db.flush()
+    return ticket
+
+
+def update_ticket(db: Session, user: User, ticket_id: int, data: TicketUpdate) -> Ticket:
+    ticket = _lock_ticket(db, ticket_id)
+    event = _event_of(db, ticket)
+    check_can_manage(user, event)
+    if event.ends_at <= _now():
+        raise EventClosedError("O evento já terminou")
+
+    changes = {k: v for k, v in data.model_dump(exclude_unset=True).items() if v is not None}
+    if "quantity" in changes and changes["quantity"] < ticket.sold:
+        raise InvalidTicketQuantityError(
+            f"Já foram vendidos {ticket.sold} ingressos: a quantidade não pode ser menor"
+        )
+    for field, value in changes.items():
+        setattr(ticket, field, value)
+    db.flush()
+    return ticket
+
+
+def register(db: Session, user: User, ticket_id: int) -> tuple[Registration, Ticket, Event]:
+    """Reserva 1 ingresso para o usuário (com trava de linha contra overselling)."""
+    ticket = _lock_ticket(db, ticket_id)
+    event = _event_of(db, ticket)
+    if event.ends_at <= _now():
+        raise EventClosedError("O evento já terminou")
+    if ticket.sold >= ticket.quantity:
+        raise SoldOutError("Ingressos esgotados")
+
+    ticket.sold += 1
+    free = ticket.value == 0
+    registration = Registration(
+        user_id=user.id,
+        ticket_id=ticket.id,
+        # ingresso grátis já nasce "pago"; os pagos aguardam o pagamento (fase de pagamentos)
+        paid_at=_now() if free else None,
+        price_paid=Decimal(0) if free else None,
+    )
+    db.add(registration)
+    db.flush()
+    db.refresh(registration)
+    return registration, ticket, event
+
+
+def list_user_registrations(
+    db: Session, user: User
+) -> list[tuple[Registration, Ticket, Event]]:
+    rows = db.execute(
+        select(Registration, Ticket, Event)
+        .join(Ticket, Registration.ticket_id == Ticket.id)
+        .join(Event, Ticket.event_id == Event.id)
+        .where(Registration.user_id == user.id)
+        .order_by(Event.starts_at, Registration.id)
+    ).all()
+    return [tuple(row) for row in rows]
+
+
+def cancel_registration(db: Session, user: User, registration_id: int) -> None:
+    registration = db.scalar(
+        select(Registration).where(Registration.id == registration_id).with_for_update()
+    )
+    # de outra pessoa = "não encontrada" (não revela que existe)
+    if registration is None or registration.user_id != user.id:
+        raise RegistrationNotFoundError("Inscrição não encontrada")
+    if registration.used_at is not None:
+        raise RegistrationNotCancellableError("Ingresso já utilizado")
+    if registration.price_paid is not None and registration.price_paid > 0:
+        raise RegistrationNotCancellableError("Inscrição paga: o estorno ainda não é suportado")
+
+    ticket = _lock_ticket(db, registration.ticket_id)
+    event = db.get(Event, ticket.event_id)
+    if event.starts_at <= _now():
+        raise RegistrationNotCancellableError("O evento já começou")
+
+    ticket.sold -= 1
+    db.delete(registration)
+    db.flush()
