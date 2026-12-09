@@ -61,11 +61,19 @@ jobs:
           cache-to: type=gha,mode=max
 
       - name: Configura o SSH
+        env:
+          SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.EC2_KNOWN_HOSTS }}
         run: |
           install -m 700 -d ~/.ssh
-          echo "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/deploy_key
+          # tr -d '\r' remove quebras de linha do Windows; printf garante a quebra final
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/deploy_key
-          echo "${{ secrets.EC2_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          if ! ssh-keygen -y -f ~/.ssh/deploy_key >/dev/null 2>&1; then
+            echo "::error::EC2_SSH_KEY inválida: cole o arquivo PRIVADO inteiro (de BEGIN a END), gerado SEM passphrase." >&2
+            exit 1
+          fi
 
       - name: Copia os arquivos de deploy
         run: |
@@ -94,7 +102,7 @@ jobs:
       - name: Confere se a API respondeu
         run: |
           for i in $(seq 1 20); do
-            if curl -fsS "https://${{ secrets.DOMAIN }}/health"; then exit 0; fi
+            if curl -fsS --connect-timeout 5 --max-time 10 "https://${{ secrets.DOMAIN }}/health"; then exit 0; fi
             echo "aguardando... ($i)"; sleep 6
           done
           echo "A API não respondeu após o deploy" >&2

@@ -1,0 +1,41 @@
+import { request } from './client'
+import type {
+  EventFilters,
+  EventInput,
+  EventItem,
+  EventPage,
+  Registration,
+  SignUpInput,
+  Sport,
+  Ticket,
+  TicketInput,
+  Token,
+  User,
+} from './types'
+
+export * from './types'
+export { ApiError } from './client'
+
+export const api = {
+  // autenticação
+  signUp: (data: SignUpInput) => request<User>('/auth/register', { method: 'POST', body: data }),
+  login: (email: string, password: string) =>
+    request<Token>('/auth/token', { method: 'POST', form: { username: email, password } }),
+  me: () => request<User>('/users/me'),
+
+  // esportes e eventos
+  listSports: () => request<Sport[]>('/sports'),
+  listEvents: (filters: EventFilters = {}) => request<EventPage>('/events', { query: { ...filters } }),
+  getEvent: (id: number) => request<EventItem>(`/events/${id}`),
+  createEvent: (data: EventInput) => request<EventItem>('/events', { method: 'POST', body: data }),
+  deleteEvent: (id: number) => request<void>(`/events/${id}`, { method: 'DELETE' }),
+
+  // ingressos e inscrições
+  listTickets: (eventId: number) => request<Ticket[]>(`/events/${eventId}/tickets`),
+  createTicket: (eventId: number, data: TicketInput) =>
+    request<Ticket>(`/events/${eventId}/tickets`, { method: 'POST', body: data }),
+  register: (ticketId: number) =>
+    request<Registration>(`/tickets/${ticketId}/registrations`, { method: 'POST' }),
+  myRegistrations: () => request<Registration[]>('/users/me/registrations'),
+  cancelRegistration: (id: number) => request<void>(`/registrations/${id}`, { method: 'DELETE' }),
+}

@@ -1,0 +1,124 @@
+export type Permission = 'comum' | 'organizador' | 'administrador'
+
+export interface User {
+  id: number
+  name: string
+  email: string
+  permission: Permission
+  icon: string | null
+  banner: string | null
+  created_at: string
+}
+
+export interface Sport {
+  id: number
+  name: string
+  icon: string | null
+  banner: string | null
+}
+
+export interface Address {
+  id: number
+  uf: string | null
+  city: string | null
+  cep: string | null
+  street: string | null
+  district: string | null
+  house_number: string | null
+  complement: string | null
+  latitude: number | null
+  longitude: number | null
+}
+
+export interface AddressInput {
+  uf: string
+  city: string
+  cep?: string
+  street?: string
+  district?: string
+  house_number?: string
+  complement?: string
+}
+
+export interface EventItem {
+  id: number
+  user_id: number
+  title: string
+  description: string
+  starts_at: string
+  ends_at: string
+  created_at: string
+  updated_at: string | null
+  active: boolean
+  sport: Sport
+  address: Address
+}
+
+export interface EventPage {
+  items: EventItem[]
+  total: number
+  limit: number
+  offset: number
+}
+
+export interface EventInput {
+  sport_id: number
+  title: string
+  description: string
+  starts_at: string
+  ends_at: string
+  address: AddressInput
+}
+
+export interface EventFilters {
+  q?: string
+  sport_id?: number
+  uf?: string
+  city?: string
+  limit?: number
+  offset?: number
+}
+
+export interface Ticket {
+  id: number
+  event_id: number
+  name: string
+  /** Decimal serializado como string, ex.: "25.50" */
+  value: string
+  quantity: number
+  sold: number
+  available: number
+}
+
+export interface TicketInput {
+  name: string
+  value: number
+  quantity: number
+}
+
+export type RegistrationStatus = 'pendente' | 'pago' | 'usado'
+
+export interface Registration {
+  id: number
+  ticket_id: number
+  ticket_name: string
+  event_id: number
+  event_title: string
+  event_starts_at: string
+  created_at: string
+  paid_at: string | null
+  used_at: string | null
+  price_paid: string | null
+  status: RegistrationStatus
+}
+
+export interface Token {
+  access_token: string
+  token_type: string
+}
+
+export interface SignUpInput {
+  name: string
+  email: string
+  password: string
+}
