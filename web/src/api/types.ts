@@ -136,3 +136,75 @@ export interface SignUpInput {
   password: string
   birth_date: string
 }
+
+// ---------- administração ----------
+export type AccountStatus = 'ativada' | 'desativada' | 'excluida'
+
+export interface AdminUser {
+  id: number
+  name: string
+  email: string
+  permission: Permission
+  status: AccountStatus
+  birth_date: string | null
+  icon: string | null
+  email_verified_at: string | null
+  created_at: string
+  events_count: number
+  registrations_count: number
+}
+
+export interface AdminPage<T> {
+  items: T[]
+  total: number
+  limit: number
+  offset: number
+}
+
+export interface AdminUserFilters {
+  q?: string
+  permission?: Permission | ''
+  status?: AccountStatus | ''
+  limit?: number
+  offset?: number
+}
+
+export interface AdminUserInput {
+  name?: string
+  email?: string
+  birth_date?: string
+  permission?: Permission
+  status?: AccountStatus
+  password?: string
+}
+
+export interface AdminEvent {
+  id: number
+  title: string
+  starts_at: string
+  ends_at: string
+  active: boolean
+  banner: string | null
+  sport: Sport
+  address: Address
+  owner: { id: number; name: string; email: string }
+  tickets_sold: number
+}
+
+export interface AdminEventFilters {
+  q?: string
+  sport_id?: number | ''
+  state?: 'all' | 'active' | 'inactive'
+  limit?: number
+  offset?: number
+}
+
+export interface AdminStats {
+  users: number
+  organizers: number
+  admins: number
+  events_active: number
+  events_upcoming: number
+  registrations: number
+  sports: number
+}

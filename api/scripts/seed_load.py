@@ -1,6 +1,7 @@
 """Popula o banco com dados de carga para testar desempenho.
 
     python -m scripts.seed_load            # insere ~100 mil linhas por tabela principal
+    python -m scripts.seed_load --n=20000  # quantidade menor (usuários, eventos, endereços...)
     python -m scripts.seed_load --clean    # remove só o que este script criou
 
 Tudo que é criado aqui fica identificável (e-mail `carga+N@carga.test`), então o --clean
@@ -16,7 +17,10 @@ from app.core.config import settings
 from app.core.security import hash_password
 
 N = 100_000
-ORGANIZERS = 1_000  # 1% dos usuários organizam eventos (≈100 eventos cada)
+for _arg in sys.argv[1:]:
+    if _arg.startswith("--n="):
+        N = int(_arg[4:])
+ORGANIZERS = max(10, N // 100)  # 1% dos usuários organizam eventos (≈100 eventos cada)
 
 CITIES = [
     ("SP", "São Paulo"), ("SP", "Barueri"), ("SP", "Osasco"), ("SP", "Carapicuíba"), ("SP", "Campinas"),
@@ -26,7 +30,12 @@ CITIES = [
 ]
 
 CLEAN = [
-    "DELETE FROM registrations WHERE user_id IN (SELECT id FROM users WHERE email LIKE 'carga+%@carga.test')",
+    # inscrições dos usuários de carga E inscrições de contas reais em eventos de carga
+    (
+        "DELETE FROM registrations WHERE user_id IN (SELECT id FROM users WHERE email LIKE 'carga+%@carga.test') "
+        "OR ticket_id IN (SELECT t.id FROM tickets t JOIN events e ON e.id = t.event_id "
+        "JOIN users u ON u.id = e.user_id WHERE u.email LIKE 'carga+%@carga.test')"
+    ),
     "DELETE FROM tickets WHERE event_id IN (SELECT id FROM events WHERE user_id IN (SELECT id FROM users WHERE email LIKE 'carga+%@carga.test'))",
     "DELETE FROM events WHERE user_id IN (SELECT id FROM users WHERE email LIKE 'carga+%@carga.test')",
     "DELETE FROM address WHERE street LIKE 'Rua Carga %'",

@@ -1,5 +1,12 @@
 import { request } from './client'
 import type {
+  AdminEvent,
+  AdminEventFilters,
+  AdminPage,
+  AdminStats,
+  AdminUser,
+  AdminUserFilters,
+  AdminUserInput,
   EventFilters,
   EventInput,
   EventItem,
@@ -43,6 +50,25 @@ export const api = {
     request<void>('/users/me/password', { method: 'POST', body: { current_password, new_password } }),
   becomeOrganizer: () => request<User>('/users/me/organizer', { method: 'POST' }),
   removeMyImage: (field: 'icon' | 'banner') => request<User>(`/users/me/${field}`, { method: 'DELETE' }),
+
+  // administração (só administrador)
+  adminStats: () => request<AdminStats>('/admin/stats'),
+  adminUsers: (f: AdminUserFilters = {}) => request<AdminPage<AdminUser>>('/admin/users', { query: { ...f } }),
+  adminUser: (id: number) => request<AdminUser>(`/admin/users/${id}`),
+  adminCreateUser: (data: AdminUserInput & { name: string; email: string; password: string }) =>
+    request<AdminUser>('/admin/users', { method: 'POST', body: data }),
+  adminUpdateUser: (id: number, data: AdminUserInput) =>
+    request<AdminUser>(`/admin/users/${id}`, { method: 'PATCH', body: data }),
+  adminDeleteUser: (id: number) => request<void>(`/admin/users/${id}`, { method: 'DELETE' }),
+  adminEvents: (f: AdminEventFilters = {}) => request<AdminPage<AdminEvent>>('/admin/events', { query: { ...f } }),
+  adminRestoreEvent: (id: number) => request<void>(`/admin/events/${id}/restore`, { method: 'POST' }),
+  createSport: (name: string) => request<Sport>('/sports', { method: 'POST', body: { name } }),
+  renameSport: (id: number, name: string) => request<Sport>(`/sports/${id}`, { method: 'PATCH', body: { name } }),
+  deleteSport: (id: number) => request<void>(`/sports/${id}`, { method: 'DELETE' }),
+  uploadSportImage: (id: number, field: 'icon' | 'banner', file: File) =>
+    request<Sport>(`/sports/${id}/${field}`, { method: 'PUT', file }),
+  removeSportImage: (id: number, field: 'icon' | 'banner') =>
+    request<Sport>(`/sports/${id}/${field}`, { method: 'DELETE' }),
 
   // esportes e eventos
   listSports: () => request<Sport[]>('/sports'),

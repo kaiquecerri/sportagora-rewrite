@@ -47,4 +47,16 @@ describe('guard', () => {
     useAuthStore().user = userWith('comum')
     expect(guard(to({ guestOnly: true }))).toEqual({ name: 'home' })
   })
+
+  it('painel de admin só para administrador', () => {
+    const auth = useAuthStore()
+    const admin = { requiresAuth: true, requiresAdmin: true }
+    expect(guard(to(admin))).toEqual({ name: 'login', query: { redirect: '/alvo' } })
+    for (const permission of ['comum', 'organizador'] as const) {
+      auth.user = userWith(permission)
+      expect(guard(to(admin))).toEqual({ name: 'home' })
+    }
+    auth.user = userWith('administrador')
+    expect(guard(to(admin))).toBe(true)
+  })
 })

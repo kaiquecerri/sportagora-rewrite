@@ -81,3 +81,19 @@ class WeakPasswordError(AppError):
 
 class InvalidLinkError(AppError):
     """Link de e-mail inexistente, já usado ou expirado."""
+
+
+class UserNotFoundError(AppError):
+    """Usuário inexistente (ou já excluído)."""
+
+
+class AdminSelfActionError(AppError):
+    """O administrador tentou rebaixar, desativar ou excluir a própria conta."""
+
+
+class SportNameTakenError(AppError):
+    """Já existe um esporte com este nome."""
+
+
+class SportInUseError(AppError):
+    """O esporte tem eventos e não pode ser excluído."""

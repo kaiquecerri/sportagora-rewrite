@@ -1,35 +1,75 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
+import logo from '@/assets/logo.png'
 import { useAuthStore } from '@/stores/auth'
 
-// Mesmo estilo do rodapé do original, só com o que existe neste site.
+// Rodapé no estilo do original, só com o que existe neste site.
 const auth = useAuthStore()
+const year = new Date().getFullYear()
+const link = 'inline-block text-white/85 transition hover:translate-x-0.5 hover:text-accent-400'
+const heading = 'mb-4 border-l-[3px] border-accent-400 pl-2 text-lg font-bold'
+
+function toTop() {
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
 </script>
 
 <template>
-  <footer class="footer mt-12 bg-brand-700 px-4 pb-4 pt-10 text-white shadow-[0_-4px_10px_rgba(0,0,0,0.2)]">
-    <section class="mx-auto mb-8 flex max-w-[1200px] flex-wrap justify-between gap-y-6">
-      <aside class="w-52">
-        <h4 class="mb-4 border-l-[3px] border-accent-400 pl-2 text-lg font-bold">Participe</h4>
+  <footer class="mt-12 bg-brand-700 text-white shadow-[0_-4px_10px_rgba(0,0,0,0.2)]">
+    <!-- faixa de destaque no topo -->
+    <div class="h-1 bg-gradient-to-r from-accent-400 via-brand-400 to-accent-400" />
+
+    <div class="mx-auto grid max-w-6xl gap-10 px-4 pb-8 pt-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]">
+      <section>
+        <RouterLink :to="{ name: 'home' }" class="inline-flex items-center gap-3" aria-label="Sport Agora - início">
+          <img :src="logo" alt="" class="h-12 w-12" />
+          <span class="text-2xl font-extrabold tracking-tight text-accent-400">Sport Agora</span>
+        </RouterLink>
+        <p class="mt-4 max-w-xs text-sm leading-relaxed text-white/80">
+          Encontre e organize eventos esportivos perto de você: partidas, corridas e treinos, com ingresso na hora.
+        </p>
+      </section>
+
+      <nav aria-label="Rodapé: participe">
+        <h4 :class="heading">Participe</h4>
         <ul class="space-y-3">
           <template v-if="auth.isLoggedIn">
-            <li><RouterLink :to="{ name: 'profile' }" class="hover:text-accent-400">Meu perfil</RouterLink></li>
-            <li v-if="auth.canOrganize"><RouterLink :to="{ name: 'my-events' }" class="hover:text-accent-400">Meus eventos</RouterLink></li>
-            <li><RouterLink :to="{ name: 'my-registrations' }" class="hover:text-accent-400">Meus ingressos</RouterLink></li>
-            <li v-if="!auth.canOrganize">
-              <RouterLink :to="{ name: 'profile' }" class="hover:text-accent-400">Seja organizador</RouterLink>
-            </li>
+            <li><RouterLink :to="{ name: 'profile' }" :class="link">Meu perfil</RouterLink></li>
+            <li v-if="auth.canOrganize"><RouterLink :to="{ name: 'my-events' }" :class="link">Meus eventos</RouterLink></li>
+            <li><RouterLink :to="{ name: 'my-registrations' }" :class="link">Meus ingressos</RouterLink></li>
+            <li v-if="!auth.canOrganize"><RouterLink :to="{ name: 'profile' }" :class="link">Seja organizador</RouterLink></li>
           </template>
           <template v-else>
-            <li><RouterLink :to="{ name: 'login' }" class="hover:text-accent-400">Login</RouterLink></li>
-            <li><RouterLink :to="{ name: 'register' }" class="hover:text-accent-400">Cadastre-se</RouterLink></li>
+            <li><RouterLink :to="{ name: 'login' }" :class="link">Login</RouterLink></li>
+            <li><RouterLink :to="{ name: 'register' }" :class="link">Cadastre-se</RouterLink></li>
           </template>
-          <li><RouterLink :to="{ name: 'home' }" class="hover:text-accent-400">Pratique</RouterLink></li>
         </ul>
-      </aside>
-    </section>
-    <aside class="border-t border-white pt-4 text-center">
-      <p class="text-sm">© SportAgora. Nenhum direito reservado.</p>
-    </aside>
+      </nav>
+
+      <nav aria-label="Rodapé: explore">
+        <h4 :class="heading">Explore</h4>
+        <ul class="space-y-3">
+          <li><RouterLink :to="{ name: 'home' }" :class="link">Pratique</RouterLink></li>
+          <li v-if="auth.canOrganize"><RouterLink :to="{ name: 'event-new' }" :class="link">Criar evento</RouterLink></li>
+          <li v-if="auth.isAdmin"><RouterLink :to="{ name: 'admin' }" :class="link">Painel admin</RouterLink></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="border-t border-white/20">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-sm text-white/80">
+        <p>© {{ year }} SportAgora. Nenhum direito reservado.</p>
+        <button
+          type="button"
+          class="inline-flex items-center gap-1 rounded-full border border-white/30 px-3 py-1 transition hover:bg-white/10 hover:text-accent-400"
+          @click="toTop"
+        >
+          Voltar ao topo
+          <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 19V5M5 12l7-7 7 7" />
+          </svg>
+        </button>
+      </div>
+    </div>
   </footer>
 </template>

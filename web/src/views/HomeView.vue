@@ -199,7 +199,7 @@ onMounted(async () => {
     <p v-else-if="loading && !page" class="mt-6 text-ink-mute">Carregando…</p>
 
     <template v-else-if="page">
-      <p v-if="page.items.length === 0" class="mt-6 rounded-2xl border-2 border-dashed border-line bg-white/60 p-10 text-center text-ink-mute">
+      <p v-if="page.items.length === 0" class="mt-6 rounded-2xl border-2 border-dashed border-line bg-surface p-10 text-center text-ink-mute">
         Nenhum evento encontrado. Tente mudar os filtros.
       </p>
       <div v-else class="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" :class="{ 'opacity-60': loading }">

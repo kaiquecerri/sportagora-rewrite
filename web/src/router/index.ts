@@ -5,6 +5,7 @@ declare module 'vue-router' {
   interface RouteMeta {
     requiresAuth?: boolean
     requiresOrganizer?: boolean
+    requiresAdmin?: boolean
     guestOnly?: boolean
   }
 }
@@ -60,6 +61,18 @@ export const routes = [
     component: () => import('@/views/RegisterView.vue'),
     meta: { guestOnly: true },
   },
+  { path: '/admin', name: 'admin', component: () => import('@/views/admin/AdminHomeView.vue'), meta: { requiresAuth: true, requiresAdmin: true } },
+  { path: '/admin/users', name: 'admin-users', component: () => import('@/views/admin/AdminUsersView.vue'), meta: { requiresAuth: true, requiresAdmin: true } },
+  { path: '/admin/users/new', name: 'admin-user-new', component: () => import('@/views/admin/AdminUserFormView.vue'), meta: { requiresAuth: true, requiresAdmin: true } },
+  {
+    path: '/admin/users/:id(\\d+)',
+    name: 'admin-user',
+    component: () => import('@/views/admin/AdminUserFormView.vue'),
+    props: (route: RouteLocationNormalized) => ({ id: Number(route.params.id) }),
+    meta: { requiresAuth: true, requiresAdmin: true },
+  },
+  { path: '/admin/events', name: 'admin-events', component: () => import('@/views/admin/AdminEventsView.vue'), meta: { requiresAuth: true, requiresAdmin: true } },
+  { path: '/admin/sports', name: 'admin-sports', component: () => import('@/views/admin/AdminSportsView.vue'), meta: { requiresAuth: true, requiresAdmin: true } },
   {
     path: '/forgot-password',
     name: 'forgot-password',
@@ -92,6 +105,9 @@ export function guard(to: RouteLocationNormalized) {
   const auth = useAuthStore()
   if (to.meta.requiresAuth && !auth.isLoggedIn) {
     return { name: 'login', query: { redirect: to.fullPath } }
+  }
+  if (to.meta.requiresAdmin && !auth.isAdmin) {
+    return { name: 'home' }
   }
   if (to.meta.requiresOrganizer && !auth.canOrganize) {
     return { name: 'home' }

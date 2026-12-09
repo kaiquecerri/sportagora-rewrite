@@ -21,6 +21,8 @@ RUN pip install -r requirements.txt
 COPY --chown=app:app alembic.ini ./
 COPY --chown=app:app alembic ./alembic
 COPY --chown=app:app app ./app
+# scripts de apoio (ex.: dados falsos para testes: python -m scripts.seed_load --n=20000)
+COPY --chown=app:app scripts ./scripts
 
 USER app
 EXPOSE 8000
