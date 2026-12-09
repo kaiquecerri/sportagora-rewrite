@@ -24,6 +24,7 @@ export const api = {
   me: () => request<User>('/users/me'),
   uploadMyImage: (field: 'icon' | 'banner', file: File) =>
     request<User>(`/users/me/${field}`, { method: 'PUT', file }),
+  becomeOrganizer: () => request<User>('/users/me/organizer', { method: 'POST' }),
   removeMyImage: (field: 'icon' | 'banner') => request<User>(`/users/me/${field}`, { method: 'DELETE' }),
 
   // esportes e eventos
@@ -40,6 +41,8 @@ export const api = {
   listTickets: (eventId: number) => request<Ticket[]>(`/events/${eventId}/tickets`),
   createTicket: (eventId: number, data: TicketInput) =>
     request<Ticket>(`/events/${eventId}/tickets`, { method: 'POST', body: data }),
+  updateTicket: (ticketId: number, data: Partial<TicketInput>) =>
+    request<Ticket>(`/tickets/${ticketId}`, { method: 'PATCH', body: data }),
   register: (ticketId: number) =>
     request<Registration>(`/tickets/${ticketId}/registrations`, { method: 'POST' }),
   myRegistrations: () => request<Registration[]>('/users/me/registrations'),

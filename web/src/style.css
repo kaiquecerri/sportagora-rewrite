@@ -49,3 +49,46 @@
 @utility card {
   @apply rounded-2xl bg-white shadow-md;
 }
+
+/* Texto rico (descrição do evento). O servidor só deixa passar estas tags. */
+.rich-content {
+  @apply leading-relaxed text-slate-700;
+}
+.rich-content p {
+  @apply mb-3;
+}
+.rich-content h2 {
+  @apply mb-2 mt-4 text-xl font-bold text-slate-900;
+}
+.rich-content h3 {
+  @apply mb-2 mt-3 text-lg font-bold text-slate-900;
+}
+.rich-content ul {
+  @apply mb-3 list-disc pl-6;
+}
+.rich-content ol {
+  @apply mb-3 list-decimal pl-6;
+}
+.rich-content blockquote {
+  @apply mb-3 border-l-4 border-brand-400 pl-4 italic;
+}
+.rich-content a {
+  @apply font-semibold text-brand-700 underline;
+}
+/* <font size> (1 a 7) gerado pelo editor */
+.rich-content font[size='1'] { font-size: 0.7em; }
+.rich-content font[size='2'] { font-size: 0.85em; }
+.rich-content font[size='4'] { font-size: 1.25em; }
+.rich-content font[size='5'] { font-size: 1.5em; }
+.rich-content font[size='6'] { font-size: 2em; }
+.rich-content font[size='7'] { font-size: 2.5em; }
+
+.rich-editor:empty::before {
+  content: attr(data-placeholder);
+  @apply pointer-events-none text-slate-400;
+}
+
+@utility auth-input {
+  @apply mt-8 w-full rounded-t-[7px] border-b-2 border-slate-400 bg-page px-4 py-2.5 text-lg text-slate-900
+    placeholder-slate-700 outline-none focus:border-brand-500;
+}

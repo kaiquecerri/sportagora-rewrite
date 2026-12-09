@@ -91,16 +91,3 @@ def upload_event_banner(event_id: int, file: UploadFile, user: CurrentOrganizer,
     db.commit()
     images.delete(old)
     return events_service.get_event(db, event_id)
-
-
-@router.delete("/{event_id}/banner", response_model=EventRead)
-def remove_event_banner(event_id: int, user: CurrentOrganizer, db: DbSession):
-    try:
-        _, old = media.clear_event_banner(db, user, event_id)
-    except EventNotFoundError:
-        raise NOT_FOUND
-    except NotEventOwnerError:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Você não pode alterar este evento")
-    db.commit()
-    images.delete(old)
-    return events_service.get_event(db, event_id)

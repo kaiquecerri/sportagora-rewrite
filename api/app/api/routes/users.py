@@ -1,12 +1,18 @@
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException, UploadFile
+from fastapi import APIRouter, HTTPException, Response, UploadFile, status
 
 from app.api.deps import CurrentUser, DbSession
-from app.core.exceptions import ImageTooLargeError, InvalidImageError
+from app.core.exceptions import (
+    EmailAlreadyRegisteredError,
+    ImageTooLargeError,
+    InvalidCredentialsError,
+    InvalidImageError,
+)
 from app.models import PermissionType
-from app.schemas import UserRead
+from app.schemas import PasswordChange, UserRead, UserUpdate
 from app.services import images, media
+from app.services import users as users_service
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -16,6 +22,26 @@ ImageField = Literal["icon", "banner"]
 @router.get("/me", response_model=UserRead)
 def read_me(user: CurrentUser):
     return user
+
+
+@router.patch("/me", response_model=UserRead)
+def update_me(data: UserUpdate, user: CurrentUser, db: DbSession):
+    try:
+        users_service.update_profile(db, user, data)
+    except EmailAlreadyRegisteredError:
+        raise HTTPException(status.HTTP_409_CONFLICT, detail="E-mail já cadastrado")
+    db.commit()
+    return user
+
+
+@router.post("/me/password", status_code=status.HTTP_204_NO_CONTENT)
+def change_my_password(data: PasswordChange, user: CurrentUser, db: DbSession):
+    try:
+        users_service.change_password(db, user, data.current_password, data.new_password)
+    except InvalidCredentialsError:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="Senha atual incorreta")
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.post("/me/organizer", response_model=UserRead)

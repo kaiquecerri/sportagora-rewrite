@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import logo from '@/assets/logo.png'
-import { avatarSrc } from '@/lib/media'
+import UserAvatar from '@/components/UserAvatar.vue'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
@@ -48,14 +48,17 @@ function submitSearch() {
           >
             Criar evento
           </RouterLink>
+          <RouterLink v-if="!auth.canOrganize" :to="{ name: 'profile' }" class="hidden hover:text-accent-400 md:inline">
+            Seja organizador
+          </RouterLink>
           <RouterLink :to="{ name: 'my-registrations' }" class="hidden hover:text-accent-400 sm:inline">
             Meus ingressos
           </RouterLink>
           <RouterLink :to="{ name: 'profile' }" class="flex items-center gap-2" :title="auth.user?.name">
-            <img
-              :src="avatarSrc(auth.user?.icon)"
+            <UserAvatar
+              :icon="auth.user?.icon"
               alt="Meu perfil"
-              class="h-10 w-10 rounded-full border-2 border-accent-400 object-cover"
+              class="h-10 w-10 ring-2 ring-accent-400"
             />
           </RouterLink>
           <button type="button" class="rounded-full border border-white/40 px-3 py-1 hover:bg-white/10" @click="logout">

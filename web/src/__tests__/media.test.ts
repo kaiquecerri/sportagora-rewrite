@@ -24,8 +24,9 @@ describe('imagens padrão', () => {
   })
   it('ícone do esporte: enviado > silhueta padrão (sem acento) > nenhum', () => {
     expect(sportIconSrc({ name: 'Vôlei', icon: '/uploads/sports/v.webp' })).toBe('/uploads/sports/v.webp')
-    expect(sportIconSrc({ name: 'Vôlei', icon: null })).toBe('/sports/volei.png')
-    expect(sportIconSrc({ name: 'Natação', icon: null })).toBe('/sports/natacao.png')
-    expect(sportIconSrc({ name: 'Tênis', icon: null })).toBeNull()
+    expect(sportIconSrc({ name: 'Vôlei', icon: null })).toBe('/sports/volei.svg')
+    expect(sportIconSrc({ name: 'Natação', icon: null })).toBe('/sports/natacao.svg')
+    expect(sportIconSrc({ name: 'Tênis', icon: null })).toBe('/sports/tenis.svg')
+    expect(sportIconSrc({ name: 'Sinuca', icon: null })).toBeNull()
   })
 })

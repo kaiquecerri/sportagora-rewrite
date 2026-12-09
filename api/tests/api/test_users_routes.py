@@ -120,3 +120,74 @@ def test_organizer_endpoint_never_downgrades(client, db, perm):
 
 def test_organizer_endpoint_requires_login(client):
     assert client.post("/users/me/organizer").status_code == 401
+
+
+# ---------- PATCH /users/me ----------
+def _auth(db, **kw):
+    from app.core.security import create_access_token
+    from app.models import AccountStatus
+    from tests.factories import make_user
+
+    user = make_user(db, status=AccountStatus.ATIVADA, **kw)
+    return user, {"Authorization": f"Bearer {create_access_token(user.id)}"}
+
+
+def test_update_profile_changes_only_sent_fields(client, db):
+    user, h = _auth(db)
+    old_email = user.email
+    r = client.patch("/users/me", json={"name": "  Novo Nome  ", "birth_date": "2000-05-17"}, headers=h)
+    assert r.status_code == 200
+    assert r.json()["name"] == "Novo Nome" and r.json()["birth_date"] == "2000-05-17"
+    assert r.json()["email"] == old_email
+    assert client.get("/users/me", headers=h).json()["name"] == "Novo Nome"
+
+
+def test_update_profile_email_is_normalized_and_unique(client, db):
+    _, h = _auth(db)
+    other, _ = _auth(db)
+    assert client.patch("/users/me", json={"email": other.email}, headers=h).status_code == 409
+    r = client.patch("/users/me", json={"email": "NOVO@Exemplo.COM"}, headers=h)
+    assert r.status_code == 200 and r.json()["email"] == "novo@exemplo.com"
+    # o próprio e-mail de novo não é conflito
+    assert client.patch("/users/me", json={"email": "novo@exemplo.com"}, headers=h).status_code == 200
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"name": "ab"},
+        {"email": "nao-e-email"},
+        {"birth_date": "2999-01-01"},
+        {"permission": "administrador"},  # não dá para se promover por aqui
+        {"password_hash": "x"},
+        {"icon": "/uploads/x.webp"},
+    ],
+)
+def test_update_profile_rejects_invalid_or_forbidden_fields(client, db, body):
+    _, h = _auth(db)
+    assert client.patch("/users/me", json=body, headers=h).status_code == 422
+
+
+def test_update_profile_requires_login(client):
+    assert client.patch("/users/me", json={"name": "Alguem"}).status_code == 401
+
+
+# ---------- POST /users/me/password ----------
+def test_change_password_flow(client, db):
+    from app.core.security import hash_password
+    user, h = _auth(db)
+    user.password_hash = hash_password("senha-antiga-1")
+    db.flush()
+    bad = client.post("/users/me/password", json={"current_password": "errada", "new_password": "senha-nova-123"}, headers=h)
+    assert bad.status_code == 400
+    ok = client.post("/users/me/password", json={"current_password": "senha-antiga-1", "new_password": "senha-nova-123"}, headers=h)
+    assert ok.status_code == 204
+    login = lambda pw: client.post("/auth/token", data={"username": user.email, "password": pw}).status_code
+    assert login("senha-nova-123") == 200
+    assert login("senha-antiga-1") == 401
+
+
+def test_change_password_validates_new_password_and_login(client, db):
+    _, h = _auth(db)
+    assert client.post("/users/me/password", json={"current_password": "x", "new_password": "curta"}, headers=h).status_code == 422
+    assert client.post("/users/me/password", json={"current_password": "x", "new_password": "senha-nova-123"}).status_code == 401

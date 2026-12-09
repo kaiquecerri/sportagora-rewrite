@@ -126,15 +126,16 @@ def test_owner_sets_the_event_banner_and_it_appears_everywhere(client, db, uploa
     assert url in [e["banner"] for e in client.get("/events").json()["items"]]
 
 
-def test_event_banner_replace_and_delete(client, db, uploads):
+def test_event_banner_can_be_replaced_but_not_removed(client, db, uploads):
     org = _user(db, O)
     ev = make_event(db, owner=org)
     first = client.put(f"/events/{ev.id}/banner", files=_file(), headers=_h(org)).json()["banner"]
     second = client.put(f"/events/{ev.id}/banner", files=_file(), headers=_h(org)).json()["banner"]
     assert not _on_disk(uploads, first) and _on_disk(uploads, second)
-    r = client.delete(f"/events/{ev.id}/banner", headers=_h(org))
-    assert r.status_code == 200 and r.json()["banner"] is None
-    assert _files(uploads) == []
+    # a capa é obrigatória: não existe rota para removê-la
+    assert client.delete(f"/events/{ev.id}/banner", headers=_h(org)).status_code == 405
+    assert client.get(f"/events/{ev.id}").json()["banner"] == second
+    assert len(_files(uploads)) == 1
 
 
 def test_event_banner_permissions(client, db, uploads):
@@ -143,7 +144,6 @@ def test_event_banner_permissions(client, db, uploads):
     assert client.put(url, files=_file()).status_code == 401
     assert client.put(url, files=_file(), headers=_h(_user(db, C))).status_code == 403
     assert client.put(url, files=_file(), headers=_h(_user(db, O))).status_code == 403  # outro organizador
-    assert client.delete(url, headers=_h(_user(db, O))).status_code == 403
     assert client.put(url, files=_file(), headers=_h(_user(db, A))).status_code == 200  # admin pode
     assert len(_files(uploads)) == 1  # as tentativas negadas não gravaram nada... só a do admin
 

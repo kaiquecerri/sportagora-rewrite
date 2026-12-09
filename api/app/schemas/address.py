@@ -7,7 +7,7 @@ class AddressIn(BaseModel):
     uf: str = Field(min_length=2, max_length=2)
     city: str = Field(min_length=2, max_length=60)
     cep: str | None = Field(default=None, pattern=r"^\d{8}$")
-    street: str | None = Field(default=None, max_length=100)
+    street: str = Field(min_length=2, max_length=100)
     district: str | None = Field(default=None, max_length=100)
     house_number: str | None = Field(default=None, max_length=6)
     complement: str | None = Field(default=None, max_length=100)
@@ -25,7 +25,7 @@ class AddressIn(BaseModel):
             raise ValueError("UF deve conter apenas letras")
         return value
 
-    @field_validator("city", mode="before")
+    @field_validator("city", "street", mode="before")
     @classmethod
     def city_strip(cls, value):
         return value.strip() if isinstance(value, str) else value

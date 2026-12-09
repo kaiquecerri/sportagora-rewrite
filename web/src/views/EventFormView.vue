@@ -4,6 +4,8 @@ import { useRouter } from 'vue-router'
 import { api, type Sport } from '@/api'
 import ErrorMessage from '@/components/ErrorMessage.vue'
 import { localInputToIso } from '@/lib/format'
+import RichTextEditor from '@/components/RichTextEditor.vue'
+import ImageCropper from '@/components/ImageCropper.vue'
 import { validateImageFile } from '@/lib/media'
 
 const router = useRouter()
@@ -11,11 +13,14 @@ const sports = ref<Sport[]>([])
 const error = ref('')
 const loading = ref(false)
 
+const pickedBanner = ref<File | null>(null)
 const bannerFile = ref<File | null>(null)
 const bannerPreview = ref('')
 
 function onBanner(e: Event) {
-  const file = (e.target as HTMLInputElement).files?.[0] ?? null
+  const input = e.target as HTMLInputElement
+  const file = input.files?.[0] ?? null
+  input.value = ''
   error.value = ''
   if (bannerPreview.value) URL.revokeObjectURL(bannerPreview.value)
   bannerPreview.value = ''
@@ -26,6 +31,11 @@ function onBanner(e: Event) {
     error.value = problem
     return
   }
+  pickedBanner.value = file // abre o recorte
+}
+
+function onBannerCropped(file: File) {
+  pickedBanner.value = null
   bannerFile.value = file
   bannerPreview.value = URL.createObjectURL(file)
 }
@@ -45,6 +55,10 @@ const form = reactive({
 })
 
 async function submit() {
+  if (!form.description.replace(/<[^>]*>|&nbsp;|\s/g, '')) {
+    error.value = 'Escreva a descrição do evento.'
+    return
+  }
   loading.value = true
   error.value = ''
   try {
@@ -97,11 +111,19 @@ onMounted(async () => {
       </div>
       <div>
         <label class="label" for="description">Descrição</label>
-        <textarea id="description" v-model="form.description" class="input" rows="4" maxlength="5000" required />
+        <RichTextEditor id="description" v-model="form.description" placeholder="Conte os detalhes do evento…" />
       </div>
       <div>
         <label class="label" for="banner">Imagem de capa (opcional)</label>
         <input id="banner" type="file" accept="image/jpeg,image/png,image/webp" class="input" @change="onBanner" />
+        <ImageCropper
+          v-if="pickedBanner"
+          :file="pickedBanner"
+          :aspect="16 / 9"
+          :output-width="1280"
+          @confirm="onBannerCropped"
+          @cancel="pickedBanner = null"
+        />
         <img v-if="bannerPreview" :src="bannerPreview" alt="Prévia da capa" class="mt-2 aspect-video w-56 rounded-xl object-cover" />
       </div>
       <div>

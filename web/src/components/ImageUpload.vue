@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import ErrorMessage from '@/components/ErrorMessage.vue'
+import ImageCropper from '@/components/ImageCropper.vue'
 import { ACCEPTED_TYPES, validateImageFile } from '@/lib/media'
 
 const props = defineProps<{
@@ -10,6 +11,9 @@ const props = defineProps<{
   /** Há uma imagem enviada que pode ser removida? */
   removable: boolean
   round?: boolean
+  /** Proporção do recorte (largura/altura) e largura final: iguais às que o servidor usa. */
+  aspect: number
+  outputWidth: number
   /** Classes do formato da prévia, ex.: "h-28 w-28" ou "aspect-[4/1] w-full". */
   previewClass: string
   /** Faz o upload; deve lançar erro com mensagem legível se falhar. */
@@ -18,6 +22,7 @@ const props = defineProps<{
 }>()
 
 const input = ref<HTMLInputElement | null>(null)
+const picked = ref<File | null>(null)
 const busy = ref(false)
 const error = ref('')
 
@@ -43,6 +48,12 @@ function onPick(event: Event) {
     error.value = problem
     return
   }
+  error.value = ''
+  picked.value = file // abre o recorte; o envio acontece ao confirmar
+}
+
+function onCropped(file: File) {
+  picked.value = null
   void run(() => props.upload(file), 'Não foi possível enviar a imagem')
 }
 </script>
@@ -74,5 +85,14 @@ function onPick(event: Event) {
       </div>
     </div>
     <ErrorMessage v-if="error" :message="error" class="mt-2" />
+    <ImageCropper
+      v-if="picked"
+      :file="picked"
+      :aspect="aspect"
+      :output-width="outputWidth"
+      :round="round"
+      @confirm="onCropped"
+      @cancel="picked = null"
+    />
   </div>
 </template>

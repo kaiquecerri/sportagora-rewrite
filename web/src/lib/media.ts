@@ -19,6 +19,7 @@ const DEFAULT_SPORT_ICONS: Record<string, string> = {
   corrida: 'corrida',
   ciclismo: 'ciclismo',
   skate: 'skate',
+  tenis: 'tenis',
 }
 
 function slug(name: string): string {
@@ -29,7 +30,7 @@ function slug(name: string): string {
 export function sportIconSrc(sport: Pick<Sport, 'name' | 'icon'>): string | null {
   if (sport.icon) return sport.icon
   const file = DEFAULT_SPORT_ICONS[slug(sport.name)]
-  return file ? `/sports/${file}.png` : null
+  return file ? `/sports/${file}.svg` : null
 }
 
 /** Valida no navegador antes de enviar (a API valida de novo: isto só poupa uma ida ao servidor). */

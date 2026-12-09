@@ -10,7 +10,7 @@ from app.schemas.event import (
 from app.schemas.registration import RegistrationRead
 from app.schemas.sport import SportRead
 from app.schemas.ticket import TicketCreate, TicketRead, TicketUpdate
-from app.schemas.user import UserCreate, UserRead
+from app.schemas.user import PasswordChange, UserCreate, UserRead, UserUpdate
 
 __all__ = [
     "AddressIn",
@@ -20,6 +20,7 @@ __all__ = [
     "EventPage",
     "EventRead",
     "EventUpdate",
+    "PasswordChange",
     "RegistrationRead",
     "SportRead",
     "TicketCreate",
@@ -28,4 +29,5 @@ __all__ = [
     "Token",
     "UserCreate",
     "UserRead",
+    "UserUpdate",
 ]

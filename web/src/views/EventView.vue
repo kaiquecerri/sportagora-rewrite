@@ -21,6 +21,32 @@ const actionError = ref('')
 const success = ref('')
 const busyTicket = ref<number | null>(null)
 
+const editing = ref<number | null>(null)
+const edit = reactive({ name: '', value: 0, quantity: 1 })
+const savingEdit = ref(false)
+
+function startEdit(ticket: Ticket) {
+  editing.value = ticket.id
+  edit.name = ticket.name
+  edit.value = Number(ticket.value)
+  edit.quantity = ticket.quantity
+  actionError.value = ''
+}
+
+async function saveEdit(ticket: Ticket) {
+  savingEdit.value = true
+  actionError.value = ''
+  try {
+    await api.updateTicket(ticket.id, { name: edit.name, value: Number(edit.value), quantity: Number(edit.quantity) })
+    editing.value = null
+    tickets.value = await api.listTickets(props.id)
+  } catch (e) {
+    actionError.value = e instanceof Error ? e.message : 'Não foi possível salvar o ingresso'
+  } finally {
+    savingEdit.value = false
+  }
+}
+
 const newTicket = reactive({ name: '', value: 0, quantity: 50 })
 const savingTicket = ref(false)
 
@@ -138,7 +164,7 @@ onMounted(load)
       </p>
     </header>
 
-    <p class="mt-6 whitespace-pre-line text-slate-700">{{ event.description }}</p>
+    <div class="rich-content mt-6" v-html="event.description" />
 
     <h2 class="mt-10 text-xl font-bold">Ingressos</h2>
     <ErrorMessage v-if="actionError" :message="actionError" class="mt-3" />
@@ -148,7 +174,27 @@ onMounted(load)
 
     <p v-if="tickets.length === 0" class="mt-3 text-slate-500">Ainda não há ingressos disponíveis.</p>
     <ul v-else class="mt-3 space-y-3">
-      <li v-for="ticket in tickets" :key="ticket.id" class="card flex items-center justify-between gap-4 p-4">
+      <li v-for="ticket in tickets" :key="ticket.id" class="card p-4">
+       <form v-if="editing === ticket.id" class="grid gap-3 sm:grid-cols-4" @submit.prevent="saveEdit(ticket)">
+        <div class="sm:col-span-2">
+          <label class="label" :for="`e-name-${ticket.id}`">Nome</label>
+          <input :id="`e-name-${ticket.id}`" v-model="edit.name" class="input" maxlength="30" required />
+        </div>
+        <div>
+          <label class="label" :for="`e-value-${ticket.id}`">Valor (R$)</label>
+          <input :id="`e-value-${ticket.id}`" v-model.number="edit.value" class="input" type="number" min="0" step="0.01" required />
+        </div>
+        <div>
+          <label class="label" :for="`e-qty-${ticket.id}`">Quantidade</label>
+          <input :id="`e-qty-${ticket.id}`" v-model.number="edit.quantity" class="input" type="number" :min="Math.max(1, ticket.sold)" max="100000" required />
+        </div>
+        <p class="text-xs text-slate-500 sm:col-span-4">{{ ticket.sold }} já vendido(s): a quantidade não pode ser menor que isso.</p>
+        <div class="flex gap-2 sm:col-span-4">
+          <button class="btn-primary" :disabled="savingEdit">{{ savingEdit ? 'Salvando…' : 'Salvar' }}</button>
+          <button type="button" class="btn-secondary" @click="editing = null">Cancelar</button>
+        </div>
+       </form>
+       <div v-else class="flex items-center justify-between gap-4">
         <div>
           <p class="font-semibold">{{ ticket.name }}</p>
           <p class="text-sm text-slate-500">
@@ -164,7 +210,9 @@ onMounted(load)
           >
             {{ ended ? 'Encerrado' : ticket.available === 0 ? 'Esgotado' : busyTicket === ticket.id ? '…' : 'Inscrever-se' }}
           </button>
+          <button v-if="isOwner" type="button" class="btn-secondary" @click="startEdit(ticket)">Editar</button>
         </div>
+       </div>
       </li>
     </ul>
 
@@ -174,6 +222,8 @@ onMounted(load)
         label="Imagem de capa"
         :src="event.banner"
         :removable="!!event.banner"
+        :aspect="16 / 9"
+        :output-width="1280"
         preview-class="aspect-video w-48"
         :upload="uploadBanner"
         :remove="removeBanner"

@@ -45,12 +45,6 @@ def set_event_banner(db: Session, user: User, event_id: int, data: bytes) -> tup
     return event, _replace(db, event, "banner", images.save(data, Kind.EVENT_BANNER))
 
 
-def clear_event_banner(db: Session, user: User, event_id: int) -> tuple[Event, str | None]:
-    event = events_service.get_event(db, event_id)
-    events_service.check_can_manage(user, event)
-    return event, _replace(db, event, "banner", None)
-
-
 def _get_sport(db: Session, sport_id: int) -> Sport:
     sport = db.get(Sport, sport_id)
     if sport is None:

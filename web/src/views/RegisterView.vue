@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
+import AuthLayout from '@/components/AuthLayout.vue'
 import ErrorMessage from '@/components/ErrorMessage.vue'
 import { useAuthStore } from '@/stores/auth'
 
@@ -28,37 +29,48 @@ async function submit() {
 </script>
 
 <template>
-  <section class="mx-auto max-w-sm">
-    <h1 class="text-2xl font-extrabold">Criar conta</h1>
-    <form class="card mt-6 space-y-4 p-6" @submit.prevent="submit">
-      <ErrorMessage v-if="error" :message="error" />
-      <div>
-        <label class="label" for="name">Nome</label>
-        <input id="name" v-model="name" class="input" autocomplete="name" minlength="3" maxlength="60" required />
-      </div>
-      <div>
-        <label class="label" for="email">E-mail</label>
-        <input id="email" v-model="email" class="input" type="email" autocomplete="email" required />
-      </div>
-      <div>
-        <label class="label" for="password">Senha</label>
-        <input
-          id="password"
-          v-model="password"
-          class="input"
-          type="password"
-          autocomplete="new-password"
-          minlength="8"
-          maxlength="128"
-          required
-        />
-        <p class="mt-1 text-xs text-slate-500">Mínimo de 8 caracteres.</p>
-      </div>
-      <button class="btn-primary w-full" :disabled="loading">{{ loading ? 'Criando…' : 'Criar conta' }}</button>
+  <AuthLayout title="Crie sua conta" switch-text="Já possuo uma conta" :switch-to="{ name: 'login' }">
+    <form class="mx-auto max-w-sm" @submit.prevent="submit">
+      <ErrorMessage v-if="error" :message="error" class="mt-6" />
+      <input
+        id="name"
+        v-model="name"
+        class="auth-input"
+        placeholder="Nome"
+        aria-label="Nome"
+        autocomplete="name"
+        minlength="3"
+        maxlength="60"
+        required
+      />
+      <input
+        id="email"
+        v-model="email"
+        class="auth-input"
+        type="email"
+        placeholder="Email"
+        aria-label="E-mail"
+        autocomplete="email"
+        required
+      />
+      <input
+        id="password"
+        v-model="password"
+        class="auth-input"
+        type="password"
+        placeholder="Senha (mínimo 8 caracteres)"
+        aria-label="Senha"
+        autocomplete="new-password"
+        minlength="8"
+        maxlength="128"
+        required
+      />
+      <button
+        class="mt-10 w-full rounded-2xl bg-brand-500 py-3.5 text-base font-semibold text-white transition hover:bg-brand-700 disabled:opacity-60"
+        :disabled="loading"
+      >
+        {{ loading ? 'Criando…' : 'Registrar' }}
+      </button>
     </form>
-    <p class="mt-4 text-center text-sm text-slate-600">
-      Já tem conta?
-      <RouterLink :to="{ name: 'login' }" class="font-semibold text-brand-700 hover:underline">Entrar</RouterLink>
-    </p>
-  </section>
+  </AuthLayout>
 </template>

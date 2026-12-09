@@ -32,7 +32,7 @@ def test_create_normalizes_fields():
         {"sport_id": 0},
         {"title": "a"},
         {"description": "   "},
-        {"description": "x" * 5001},
+        {"description": "x" * 20001},
         {"starts_at": datetime(2030, 1, 1, 10)},  # sem fuso
         {"starts_at": datetime.now(UTC) - timedelta(hours=1)},
         {"extra": 1},
@@ -52,13 +52,16 @@ def test_create_ends_must_be_after_start():
 @pytest.mark.parametrize(
     "addr",
     [
-        {"uf": "S", "city": "Barueri"},
-        {"uf": "S1", "city": "Barueri"},
-        {"uf": "SP", "city": " "},
-        {"uf": "SP", "city": "Barueri", "cep": "123"},
-        {"uf": "SP", "city": "Barueri", "latitude": 91},
-        {"uf": "SP", "city": "Barueri", "longitude": -181},
-        {"uf": "SP", "city": "Barueri", "x": 1},
+        {"uf": "S", "city": "Barueri", "street": "Rua A"},
+        {"uf": "S1", "city": "Barueri", "street": "Rua A"},
+        {"uf": "SP", "city": " ", "street": "Rua A"},
+        {"uf": "SP", "city": "Barueri", "street": "Rua A", "cep": "123"},
+        {"uf": "SP", "city": "Barueri", "street": "Rua A", "latitude": 91},
+        {"uf": "SP", "city": "Barueri", "street": "Rua A", "longitude": -181},
+        {"uf": "SP", "city": "Barueri", "street": "Rua A", "x": 1},
+        {"uf": "SP", "city": "Barueri"},  # rua é obrigatória
+        {"uf": "SP", "city": "Barueri", "street": " "},
+        {"uf": "SP", "city": "Barueri", "street": None},
     ],
 )
 def test_address_invalid(addr):
@@ -67,8 +70,8 @@ def test_address_invalid(addr):
 
 
 def test_address_valid_full():
-    a = AddressIn(uf="sp", city="Barueri", cep="06400000", latitude=-23.5, longitude=-46.8)
-    assert a.cep == "06400000"
+    a = AddressIn(uf="sp", city="Barueri", street="  Rua A ", cep="06400000", latitude=-23.5, longitude=-46.8)
+    assert a.cep == "06400000" and a.street == "Rua A"
 
 
 def test_update_all_optional_and_tracks_unset():
