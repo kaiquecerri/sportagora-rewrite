@@ -35,7 +35,7 @@ services:
       ADMIN_NAME: ${ADMIN_NAME:-Administrador}
       # e-mail de verdade (ex.: Amazon SES, porta 587). Sem isso ninguém consegue confirmar o cadastro.
       MAIL_BACKEND: ${MAIL_BACKEND:-smtp}
-      MAIL_FROM: ${MAIL_FROM:?defina MAIL_FROM (ex.: Sport Agora <nao-responda@seudominio.com>)}
+      MAIL_FROM: ${MAIL_FROM:?defina MAIL_FROM no .env do servidor}
       SMTP_HOST: ${SMTP_HOST:?}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USER: ${SMTP_USER:?}
