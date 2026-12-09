@@ -44,9 +44,9 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  async function signUp(data: SignUpInput): Promise<void> {
-    await api.signUp(data)
-    await login(data.email, data.password)
+  /** Cria a conta. Ela só pode entrar depois de confirmar o e-mail, então não há login aqui. */
+  async function signUp(data: SignUpInput): Promise<string> {
+    return (await api.signUp(data)).message
   }
 
   /** Atualiza o usuário logado (ex.: depois de trocar a foto). */

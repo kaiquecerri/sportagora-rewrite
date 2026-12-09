@@ -13,6 +13,7 @@ def make_user(db: Session, **overrides) -> User:
         "name": "Usuário Teste",
         "email": f"{uuid.uuid4().hex}@teste.com",
         "password_hash": "hash-qualquer",
+        "email_verified_at": datetime.now(UTC),
     }
     data.update(overrides)
     user = User(**data)

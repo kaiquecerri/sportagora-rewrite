@@ -18,9 +18,32 @@ class Settings(BaseSettings):
     admin_password: str | None = None
     admin_name: str = "Administrador"
 
+    # Segurança do login. 5 erros seguidos bloqueiam o e-mail por 15 min; o IP tem um limite maior
+    # (vários usuários podem dividir o mesmo IP).
+    login_max_attempts: int = 5
+    login_ip_max_attempts: int = 20
+    login_block_minutes: int = 15
+
+    # Links enviados por e-mail (validade em minutos)
+    verify_token_minutes: int = 60 * 24
+    reset_token_minutes: int = 60
+    email_change_token_minutes: int = 60
+
+    # E-mail. "smtp" envia de verdade; "console" só escreve no log (dev sem servidor de e-mail);
+    # "memory" guarda em uma lista (testes).
+    mail_backend: str = "console"
+    mail_from: str = "Sport Agora <nao-responda@sportagora.local>"
+    smtp_host: str = "localhost"
+    smtp_port: int = 587
+    smtp_user: str | None = None
+    smtp_password: str | None = None
+    smtp_starttls: bool = True
+    # Endereço público do site: os links dos e-mails apontam para ele.
+    frontend_url: str = "http://localhost:5173"
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    @field_validator("admin_email", "admin_password", mode="before")
+    @field_validator("admin_email", "admin_password", "smtp_user", "smtp_password", mode="before")
     @classmethod
     def blank_means_unset(cls, value):
         # "ADMIN_EMAIL=" no .env chega como string vazia: trata como "não definido"

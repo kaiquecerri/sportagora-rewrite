@@ -57,7 +57,7 @@ def test_invalid_email_is_rejected(invalid_email):
 
 @pytest.mark.parametrize("length", [8, 64, 128])
 def test_password_with_allowed_length_is_accepted(length):
-    assert len(build(password="a" * length).password) == length
+    assert len(build(password=("abcd1" * 40)[:length]).password) == length
 
 
 @pytest.mark.parametrize(
@@ -104,8 +104,46 @@ def test_birth_date_accepts_iso_string():
     assert build(birth_date="2000-05-10").birth_date == date(2000, 5, 10)
 
 
-def test_birth_date_today_is_accepted():
-    assert build(birth_date=date.today()).birth_date == date.today()
+def test_born_today_is_rejected_as_too_young():
+    assert ("birth_date", "value_error") in errors_for(birth_date=date.today())
+
+
+def _years_ago(years: int, extra_days: int = 0) -> date:
+    today = date.today()
+    try:
+        base = today.replace(year=today.year - years)
+    except ValueError:  # hoje é 29/02
+        base = today.replace(year=today.year - years, day=28)
+    return base + timedelta(days=extra_days)
+
+
+def test_exactly_14_years_old_today_is_accepted():
+    assert build(birth_date=_years_ago(14)).birth_date == _years_ago(14)
+
+
+def test_one_day_short_of_14_is_rejected():
+    assert ("birth_date", "value_error") in errors_for(birth_date=_years_ago(14, extra_days=1))
+
+
+def test_age_message_is_clear():
+    from app.schemas import UserCreate
+
+    with pytest.raises(ValidationError, match="pelo menos 14 anos"):
+        UserCreate(name="Maria", email="m@x.com", password="senha-forte-1", birth_date=_years_ago(10))
+
+
+def test_leap_day_birthdate_counts_age_correctly():
+    from app.schemas.user import years_between
+
+    assert years_between(date(2008, 2, 29), date(2022, 2, 28)) == 13
+    assert years_between(date(2008, 2, 29), date(2022, 3, 1)) == 14
+
+
+def test_register_schema_requires_birth_date():
+    from app.schemas import UserRegister
+
+    with pytest.raises(ValidationError):
+        UserRegister(name="Maria", email="m@x.com", password="senha-forte-1")
 
 
 def test_birth_date_in_the_future_is_rejected():

@@ -4,6 +4,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { api, type EventItem, type Ticket } from '@/api'
 import { confirmDialog } from '@/lib/confirm'
 import ErrorMessage from '@/components/ErrorMessage.vue'
+import EventBanner from '@/components/EventBanner.vue'
 import { formatDateTime, formatMoney, hasStarted } from '@/lib/format'
 import { useAuthStore } from '@/stores/auth'
 
@@ -142,12 +143,7 @@ onMounted(load)
     <RouterLink :to="{ name: 'home' }" class="text-sm text-heading hover:underline">← Todos os eventos</RouterLink>
 
     <div class="card mt-3 overflow-hidden">
-      <img
-        v-if="event.banner"
-        :src="event.banner"
-        :alt="event.title"
-        class="aspect-video max-h-96 w-full object-cover"
-      />
+      <EventBanner :event="event" big class="aspect-video max-h-96 w-full" />
       <div class="p-6">
         <span class="rounded-full bg-accent-400 px-3 py-1 text-xs font-bold text-slate-900">{{ event.sport.name }}</span>
         <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-heading">{{ event.title }}</h1>

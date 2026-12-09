@@ -14,6 +14,7 @@ const auth = useAuthStore()
         <ul class="space-y-3">
           <template v-if="auth.isLoggedIn">
             <li><RouterLink :to="{ name: 'profile' }" class="hover:text-accent-400">Meu perfil</RouterLink></li>
+            <li v-if="auth.canOrganize"><RouterLink :to="{ name: 'my-events' }" class="hover:text-accent-400">Meus eventos</RouterLink></li>
             <li><RouterLink :to="{ name: 'my-registrations' }" class="hover:text-accent-400">Meus ingressos</RouterLink></li>
             <li v-if="!auth.canOrganize">
               <RouterLink :to="{ name: 'profile' }" class="hover:text-accent-400">Seja organizador</RouterLink>

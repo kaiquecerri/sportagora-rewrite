@@ -63,6 +63,9 @@ def get_event(db: Session, event_id: int) -> Event:
     return event
 
 
+COUNT_CAP = 10_000
+
+
 def list_events(db: Session, filters: EventFilters) -> tuple[list[Event], int]:
     """Eventos ativos que ainda não terminaram, ordenados por data de início."""
     conditions = [Event.active.is_(True), Event.ends_at > datetime.now(UTC)]
@@ -79,9 +82,12 @@ def list_events(db: Session, filters: EventFilters) -> tuple[list[Event], int]:
     if filters.starts_to is not None:
         conditions.append(Event.starts_at <= filters.starts_to)
 
-    total = db.scalar(
-        select(func.count()).select_from(Event).join(Event.address).where(*conditions)
-    )
+    # O total é contado até COUNT_CAP: contar 100 mil linhas a cada página custa mais que listar.
+    # O endereço só entra na conta quando algum filtro o usa.
+    count_query = select(Event.id)
+    if filters.uf is not None or filters.city is not None:
+        count_query = count_query.join(Event.address)
+    total = db.scalar(select(func.count()).select_from(count_query.where(*conditions).limit(COUNT_CAP).subquery()))
     events = db.scalars(
         select(Event)
         .join(Event.address)
@@ -92,6 +98,20 @@ def list_events(db: Session, filters: EventFilters) -> tuple[list[Event], int]:
         .offset(filters.offset)
     ).all()
     return list(events), total
+
+
+def list_user_events(db: Session, user_id: int) -> list[Event]:
+    """Todos os eventos ativos de um organizador (inclusive os que já terminaram), do mais novo ao mais antigo."""
+    return list(
+        db.scalars(
+            select(Event)
+            .join(Event.address)
+            .options(contains_eager(Event.address), joinedload(Event.sport))
+            .where(Event.user_id == user_id, Event.active.is_(True))
+            .order_by(Event.starts_at.desc(), Event.id.desc())
+            .limit(200)
+        ).all()
+    )
 
 
 def update_event(db: Session, user: User, event_id: int, data: EventUpdate) -> Event:

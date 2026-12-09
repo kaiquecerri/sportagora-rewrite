@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import AuthLayout from '@/components/AuthLayout.vue'
 import ErrorMessage from '@/components/ErrorMessage.vue'
+import { api, ApiError } from '@/api'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
@@ -14,10 +15,28 @@ const password = ref('')
 const error = ref('')
 const loading = ref(false)
 const showPassword = ref(false)
+const notVerified = ref(false)
+const resendMsg = ref('')
+const notice = route.query.changed
+  ? 'Senha alterada. Entre novamente com a nova senha.'
+  : route.query.reset
+    ? 'Senha redefinida! Entre com a nova senha.'
+    : ''
+
+async function resend() {
+  resendMsg.value = ''
+  try {
+    resendMsg.value = (await api.resendVerification(email.value)).message
+  } catch (e) {
+    resendMsg.value = e instanceof Error ? e.message : 'Não foi possível reenviar agora'
+  }
+}
 
 async function submit() {
   loading.value = true
   error.value = ''
+  notVerified.value = false
+  resendMsg.value = ''
   try {
     await auth.login(email.value, password.value)
     const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/'
@@ -25,6 +44,7 @@ async function submit() {
     await router.push(redirect.startsWith('/') && !redirect.startsWith('//') ? redirect : '/')
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'Não foi possível entrar'
+    notVerified.value = e instanceof ApiError && e.status === 403
   } finally {
     loading.value = false
   }
@@ -34,7 +54,12 @@ async function submit() {
 <template>
   <AuthLayout title="Bem-vindo de volta!" switch-text="Ainda não possuo uma conta" :switch-to="{ name: 'register' }">
     <form class="mx-auto max-w-sm" @submit.prevent="submit">
+      <p v-if="notice" role="status" class="mt-6 rounded-xl bg-brand-soft px-3 py-2 text-sm font-medium text-heading">{{ notice }}</p>
       <ErrorMessage v-if="error" :message="error" class="mt-6" />
+      <div v-if="notVerified" class="mt-2 text-sm">
+        <button type="button" class="font-semibold text-heading hover:underline" @click="resend">Reenviar e-mail de confirmação</button>
+        <p v-if="resendMsg" role="status" class="mt-1 text-ink-soft">{{ resendMsg }}</p>
+      </div>
       <input
         id="email"
         v-model="email"
@@ -65,8 +90,11 @@ async function submit() {
           {{ showPassword ? 'Ocultar' : 'Mostrar' }}
         </button>
       </div>
+      <p class="mt-3 text-right text-sm">
+        <RouterLink :to="{ name: 'forgot-password' }" class="font-semibold text-heading hover:underline">Esqueci minha senha</RouterLink>
+      </p>
       <button
-        class="mt-10 w-full rounded-2xl bg-brand-500 py-3.5 text-base font-semibold text-white transition hover:bg-brand-700 disabled:opacity-60"
+        class="mt-6 w-full rounded-2xl bg-brand-500 py-3.5 text-base font-semibold text-white transition hover:bg-brand-700 disabled:opacity-60"
         :disabled="loading"
       >
         {{ loading ? 'Conectando…' : 'Conectar-se' }}

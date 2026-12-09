@@ -74,9 +74,12 @@ export interface EventInput {
 
 export type EventUpdateInput = Partial<EventInput>
 
+export interface Message {
+  message: string
+}
+
 export interface ProfileInput {
   name?: string
-  email?: string
   birth_date?: string
 }
 
@@ -131,4 +134,5 @@ export interface SignUpInput {
   name: string
   email: string
   password: string
+  birth_date: string
 }

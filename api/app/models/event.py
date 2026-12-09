@@ -13,6 +13,7 @@ from sqlalchemy import (
     String,
     Text,
     func,
+    text,
     true,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -29,8 +30,22 @@ class Event(Base):
     __table_args__ = (
         CheckConstraint("ends_at > starts_at", name="dates"),
         Index("idx_events_user_id", "user_id"),
+        Index("idx_events_address_id", "address_id"),
         Index("idx_events_starts", "starts_at"),
         Index("idx_events_sport_starts", "sport_id", "starts_at"),
+        Index(
+            "idx_events_upcoming",
+            "starts_at",
+            "id",
+            postgresql_include=["ends_at"],
+            postgresql_where=text("active"),
+        ),
+        Index(
+            "idx_events_title_trgm",
+            "title",
+            postgresql_using="gin",
+            postgresql_ops={"title": "gin_trgm_ops"},
+        ),
     )
     
     id: Mapped[int] = mapped_column (

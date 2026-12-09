@@ -303,3 +303,37 @@ def test_delete_twice_404(client, db):
 
 def test_delete_not_found_404(client, db):
     assert client.delete("/events/99999999", headers=_h(_user(db))).status_code == 404
+
+
+# ---------- desempenho: total limitado e busca por trecho ----------
+def test_total_is_capped_but_items_are_not_lost(client, db, monkeypatch):
+    from app.services import events as events_service
+
+    monkeypatch.setattr(events_service, "COUNT_CAP", 3)
+    org = make_user(db, status=AccountStatus.ATIVADA, permission=PermissionType.ORGANIZADOR)
+    for i in range(5):
+        make_event(db, owner=org, title=f"Evento {i}")
+    body = client.get("/events?limit=2").json()
+    assert body["total"] == 3 and len(body["items"]) == 2  # total limitado; a página vem completa
+    assert len(client.get("/events?limit=50").json()["items"]) == 5
+
+
+def test_total_counts_correctly_with_address_filter(client, db):
+    org = make_user(db, status=AccountStatus.ATIVADA, permission=PermissionType.ORGANIZADOR)
+    make_event(db, owner=org)
+    assert client.get("/events?uf=SP&city=Barueri").json()["total"] >= 0
+    assert client.get("/events?city=NaoExisteNoMundo").json()["total"] == 0
+
+
+def test_offset_above_the_limit_is_rejected(client):
+    assert client.get("/events?offset=10001").status_code == 422
+    assert client.get("/events?offset=10000").status_code == 200
+
+
+def test_title_search_uses_substring_and_is_case_insensitive(client, db):
+    org = make_user(db, status=AccountStatus.ATIVADA, permission=PermissionType.ORGANIZADOR)
+    make_event(db, owner=org, title="Grande Torneio de Vôlei")
+    make_event(db, owner=org, title="Corrida Noturna")
+    titles = [e["title"] for e in client.get("/events?q=torneio").json()["items"]]
+    assert titles == ["Grande Torneio de Vôlei"]
+    assert [e["title"] for e in client.get("/events?q=NOTURNA").json()["items"]] == ["Corrida Noturna"]

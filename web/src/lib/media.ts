@@ -1,4 +1,4 @@
-import avatarPadrao from '@/assets/avatar-padrao.png'
+import avatarPadrao from '@/assets/avatar-padrao.svg'
 import type { Sport } from '@/api'
 
 export const MAX_UPLOAD_MB = 5
@@ -20,6 +20,26 @@ const DEFAULT_SPORT_ICONS: Record<string, string> = {
   ciclismo: 'ciclismo',
   skate: 'skate',
   tenis: 'tenis',
+}
+
+// Cores de cada esporte para a capa padrão (gradiente de ~135°).
+const SPORT_COLORS: Record<string, [string, string]> = {
+  futebol: ['#15803d', '#4ade80'],
+  futsal: ['#047857', '#34d399'],
+  volei: ['#b45309', '#fbbf24'],
+  basquete: ['#c2410c', '#fb923c'],
+  handebol: ['#1d4ed8', '#60a5fa'],
+  natacao: ['#0e7490', '#22d3ee'],
+  corrida: ['#be123c', '#fb7185'],
+  ciclismo: ['#0f766e', '#2dd4bf'],
+  skate: ['#6d28d9', '#a78bfa'],
+  tenis: ['#4d7c0f', '#a3e635'],
+}
+
+/** Fundo da capa padrão do esporte (a cor da marca quando o esporte não tem cor própria). */
+export function sportGradient(name: string): string {
+  const [from, to] = SPORT_COLORS[slug(name)] ?? ['#A31C29', '#F0545E']
+  return `linear-gradient(135deg, ${from}, ${to})`
 }
 
 function slug(name: string): string {

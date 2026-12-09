@@ -31,6 +31,12 @@ export const routes = [
     props: (route: RouteLocationNormalized) => ({ id: Number(route.params.id) }),
   },
   {
+    path: '/me/events',
+    name: 'my-events',
+    component: () => import('@/views/MyEventsView.vue'),
+    meta: { requiresAuth: true, requiresOrganizer: true },
+  },
+  {
     path: '/me/registrations',
     name: 'my-registrations',
     component: () => import('@/views/MyRegistrationsView.vue'),
@@ -53,6 +59,25 @@ export const routes = [
     name: 'register',
     component: () => import('@/views/RegisterView.vue'),
     meta: { guestOnly: true },
+  },
+  {
+    path: '/forgot-password',
+    name: 'forgot-password',
+    component: () => import('@/views/ForgotPasswordView.vue'),
+    meta: { guestOnly: true },
+  },
+  { path: '/reset-password', name: 'reset-password', component: () => import('@/views/ResetPasswordView.vue') },
+  {
+    path: '/verify-email',
+    name: 'verify-email',
+    component: () => import('@/views/EmailLinkView.vue'),
+    props: { kind: 'verify' },
+  },
+  {
+    path: '/confirm-email',
+    name: 'confirm-email',
+    component: () => import('@/views/EmailLinkView.vue'),
+    props: { kind: 'change' },
   },
   { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('@/views/NotFoundView.vue') },
 ]

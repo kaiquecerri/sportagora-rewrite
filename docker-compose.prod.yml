@@ -4,6 +4,9 @@ services:
   db:
     image: postgres:17
     restart: unless-stopped
+    # Ajuste para a t3.micro (1 GB, disco SSD): cache do banco um pouco maior que o padrão,
+    # custo de leitura aleatória realista para SSD e menos conexões simultâneas (a API usa poucas).
+    command: ["postgres", "-c", "shared_buffers=192MB", "-c", "effective_cache_size=512MB", "-c", "random_page_cost=1.1", "-c", "max_connections=60"]
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
@@ -30,10 +33,19 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       ADMIN_NAME: ${ADMIN_NAME:-Administrador}
+      # e-mail de verdade (ex.: Amazon SES, porta 587). Sem isso ninguém consegue confirmar o cadastro.
+      MAIL_BACKEND: ${MAIL_BACKEND:-smtp}
+      MAIL_FROM: ${MAIL_FROM:?defina MAIL_FROM (ex.: Sport Agora <nao-responda@seudominio.com>)}
+      SMTP_HOST: ${SMTP_HOST:?}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:?}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:?}
+      FRONTEND_URL: https://${DOMAIN}
+    # --workers 2: usa os 2 vCPUs da t3.micro (cada worker abre no máx. 20 conexões ao banco).
     # Tudo numa linha só: no YAML, quebras de linha dentro do sh -c cortariam o comando.
     # --proxy-headers: enxerga o IP real que o Caddy repassa; --root-path /api: o Swagger
     # (/api/docs) passa a apontar para /api/openapi.json.
-    command: ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips='*' --root-path /api"]
+    command: ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2 --proxy-headers --forwarded-allow-ips='*' --root-path /api"]
     expose:
       - "8000"
     volumes:

@@ -61,16 +61,15 @@ describe('auth store', () => {
     expect(localStorage.getItem('sportagora.token')).toBeNull()
   })
 
-  it('signUp cria a conta e já entra', async () => {
+  it('signUp cria a conta mas não entra (falta confirmar o e-mail)', async () => {
     const fetchFn = mockApi({
-      'POST /auth/register': { status: 201, body: user('comum') },
-      'POST /auth/token': { status: 200, body: { access_token: 'jwt', token_type: 'bearer' } },
-      'GET /users/me': { status: 200, body: user('comum') },
+      'POST /auth/register': { status: 202, body: { message: 'Enviamos um link' } },
     })
     const auth = useAuthStore()
-    await auth.signUp({ name: 'Maria', email: 'm@x.com', password: 'senha-forte-123' })
-    expect(auth.isLoggedIn).toBe(true)
-    expect(fetchFn).toHaveBeenCalledTimes(3)
+    const message = await auth.signUp({ name: 'Maria', email: 'm@x.com', password: 'senha-forte-123', birth_date: '2000-01-01' })
+    expect(message).toBe('Enviamos um link')
+    expect(auth.isLoggedIn).toBe(false)
+    expect(fetchFn).toHaveBeenCalledTimes(1)
   })
 
   it('init restaura a sessão do localStorage', async () => {

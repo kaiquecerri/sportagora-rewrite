@@ -1,3 +1,5 @@
+from datetime import UTC, datetime
+
 import pytest
 from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
@@ -97,6 +99,7 @@ def test_register_user_does_not_hide_other_integrity_errors(db):
 
 def test_authenticate_returns_the_user_with_correct_credentials(db):
     registered = register_user(db, new_user_data())
+    registered.email_verified_at = datetime.now(UTC)
 
     user = authenticate(db, "ana@example.com", PASSWORD)
 
@@ -105,6 +108,7 @@ def test_authenticate_returns_the_user_with_correct_credentials(db):
 
 def test_authenticate_is_case_and_whitespace_insensitive_for_email(db):
     registered = register_user(db, new_user_data())
+    registered.email_verified_at = datetime.now(UTC)
 
     user = authenticate(db, "  ANA@Example.COM ", PASSWORD)
 

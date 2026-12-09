@@ -117,7 +117,8 @@ class EventFilters(BaseModel):
     starts_from: AwareDatetime | None = None
     starts_to: AwareDatetime | None = None
     limit: int = Field(default=20, ge=1, le=50)
-    offset: int = Field(default=0, ge=0)
+    # teto do deslocamento: páginas muito fundas custam caro e ninguém navega até lá (use os filtros)
+    offset: int = Field(default=0, ge=0, le=10_000)
 
     @model_validator(mode="after")
     def valid_range(self) -> "EventFilters":

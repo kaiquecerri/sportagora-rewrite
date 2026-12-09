@@ -1,18 +1,34 @@
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException, Response, UploadFile, status
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    HTTPException,
+    Response,
+    UploadFile,
+    status,
+)
 
 from app.api.deps import CurrentUser, DbSession
 from app.core.exceptions import (
-    EmailAlreadyRegisteredError,
     ImageTooLargeError,
     InvalidCredentialsError,
     InvalidImageError,
+    WeakPasswordError,
 )
 from app.models import PermissionType
-from app.schemas import PasswordChange, UserRead, UserUpdate
+from app.schemas import (
+    EmailChangeIn,
+    EventRead,
+    Message,
+    PasswordChange,
+    UserRead,
+    UserUpdate,
+)
+from app.services import events as events_service
 from app.services import images, media
 from app.services import users as users_service
+from app.services.mailer import send_email
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -24,24 +40,45 @@ def read_me(user: CurrentUser):
     return user
 
 
+@router.get("/me/events", response_model=list[EventRead])
+def my_events(user: CurrentUser, db: DbSession):
+    """Eventos criados por mim (ativos, passados e futuros)."""
+    return events_service.list_user_events(db, user.id)
+
+
 @router.patch("/me", response_model=UserRead)
 def update_me(data: UserUpdate, user: CurrentUser, db: DbSession):
-    try:
-        users_service.update_profile(db, user, data)
-    except EmailAlreadyRegisteredError:
-        raise HTTPException(status.HTTP_409_CONFLICT, detail="E-mail já cadastrado")
+    users_service.update_profile(db, user, data)
     db.commit()
     return user
 
 
 @router.post("/me/password", status_code=status.HTTP_204_NO_CONTENT)
-def change_my_password(data: PasswordChange, user: CurrentUser, db: DbSession):
+def change_my_password(data: PasswordChange, user: CurrentUser, db: DbSession, background: BackgroundTasks):
     try:
-        users_service.change_password(db, user, data.current_password, data.new_password)
+        mail = users_service.change_password(db, user, data.current_password, data.new_password)
     except InvalidCredentialsError:
+        db.commit()  # grava a falha contada
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="Senha atual incorreta")
+    except WeakPasswordError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc))
+    db.commit()
+    background.add_task(send_email, mail)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/me/email", response_model=Message, status_code=status.HTTP_202_ACCEPTED)
+def request_email_change(data: EmailChangeIn, user: CurrentUser, db: DbSession, background: BackgroundTasks):
+    """Pede a troca de e-mail: confirma a senha e manda um link para o endereço novo."""
+    try:
+        mails = users_service.start_email_change(db, user, data.new_email, data.current_password)
+    except InvalidCredentialsError:
+        db.commit()
         raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="Senha atual incorreta")
     db.commit()
-    return Response(status_code=status.HTTP_204_NO_CONTENT)
+    for mail in mails:
+        background.add_task(send_email, mail)
+    return Message(message="Se o endereço estiver disponível, enviamos um link de confirmação para ele.")
 
 
 @router.post("/me/organizer", response_model=UserRead)

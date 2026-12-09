@@ -90,7 +90,7 @@ def test_update_dates_order_when_both_given():
 def test_filters_defaults_and_limits():
     f = EventFilters()
     assert (f.limit, f.offset) == (20, 0)
-    for bad in ({"limit": 51}, {"limit": 0}, {"offset": -1}, {"x": 1}):
+    for bad in ({"limit": 51}, {"limit": 0}, {"offset": -1}, {"offset": 10_001}, {"x": 1}):
         with pytest.raises(ValidationError):
             EventFilters(**bad)
 

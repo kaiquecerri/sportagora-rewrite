@@ -1,5 +1,6 @@
 """Tarefas de inicialização da API (rodam uma vez, quando o servidor sobe)."""
 import logging
+from datetime import UTC, datetime
 
 from pydantic import ValidationError
 from sqlalchemy import select
@@ -36,6 +37,7 @@ def ensure_admin(db: Session, *, email: str, password: str, name: str) -> tuple[
         password_hash=hash_password(data.password),
         permission=PermissionType.ADMINISTRADOR,
         status=AccountStatus.ATIVADA,
+        email_verified_at=datetime.now(UTC),  # conta criada pelo sistema: não há e-mail a confirmar
     )
     try:
         with db.begin_nested():

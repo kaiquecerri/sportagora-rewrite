@@ -5,6 +5,7 @@ import { api, type EventItem, type EventPage, type Sport } from '@/api'
 import EventCard from '@/components/EventCard.vue'
 import ErrorMessage from '@/components/ErrorMessage.vue'
 import { formatDateTime } from '@/lib/format'
+import EventBanner from '@/components/EventBanner.vue'
 import { sportIconSrc } from '@/lib/media'
 
 const PAGE_SIZE = 12
@@ -116,7 +117,7 @@ onMounted(async () => {
         :to="{ name: 'event', params: { id: event.id } }"
         class="relative block h-56 sm:h-80"
       >
-        <img v-if="event.banner" :src="event.banner" :alt="event.title" class="absolute inset-0 h-full w-full object-cover" />
+        <EventBanner :event="event" big class="absolute inset-0 h-full w-full" />
         <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
         <div class="absolute bottom-0 p-5 text-white sm:p-8">
           <span class="rounded-full bg-accent-400 px-3 py-1 text-xs font-bold text-slate-900">{{ event.sport.name }}</span>

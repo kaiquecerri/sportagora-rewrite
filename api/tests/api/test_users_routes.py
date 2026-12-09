@@ -142,14 +142,10 @@ def test_update_profile_changes_only_sent_fields(client, db):
     assert client.get("/users/me", headers=h).json()["name"] == "Novo Nome"
 
 
-def test_update_profile_email_is_normalized_and_unique(client, db):
+def test_update_profile_no_longer_accepts_email(client, db):
     _, h = _mkuser(db)
-    other, _ = _mkuser(db)
-    assert client.patch("/users/me", json={"email": other.email}, headers=h).status_code == 409
-    r = client.patch("/users/me", json={"email": "NOVO@Exemplo.COM"}, headers=h)
-    assert r.status_code == 200 and r.json()["email"] == "novo@exemplo.com"
-    # o próprio e-mail de novo não é conflito
-    assert client.patch("/users/me", json={"email": "novo@exemplo.com"}, headers=h).status_code == 200
+    # o e-mail só muda pelo fluxo com senha + confirmação (POST /users/me/email)
+    assert client.patch("/users/me", json={"email": "novo@exemplo.com"}, headers=h).status_code == 422
 
 
 @pytest.mark.parametrize(
@@ -191,3 +187,43 @@ def test_change_password_validates_new_password_and_login(client, db):
     _, h = _mkuser(db)
     assert client.post("/users/me/password", json={"current_password": "x", "new_password": "curta"}, headers=h).status_code == 422
     assert client.post("/users/me/password", json={"current_password": "x", "new_password": "senha-nova-123"}).status_code == 401
+
+
+def test_register_route_rejects_under_14_and_missing_birth_date(client):
+    from datetime import date, timedelta
+    base = {"name": "Maria Silva", "email": "nova@teste.com", "password": "senha-forte-123"}
+    assert client.post("/auth/register", json=base).status_code == 422
+    young = (date.today() - timedelta(days=365 * 13)).isoformat()
+    r = client.post("/auth/register", json={**base, "birth_date": young})
+    assert r.status_code == 422 and "14 anos" in str(r.json())
+
+
+def test_profile_update_rejects_under_14(client, db):
+    from datetime import date, timedelta
+    _, h = _mkuser(db)
+    young = (date.today() - timedelta(days=365 * 10)).isoformat()
+    assert client.patch("/users/me", json={"birth_date": young}, headers=h).status_code == 422
+
+
+# ---------- GET /users/me/events ----------
+def test_my_events_lists_only_mine_newest_first_without_inactive(client, db):
+    from datetime import UTC, datetime, timedelta
+
+    from app.models import PermissionType
+    from tests.factories import make_event
+
+    me, h = _mkuser(db, permission=PermissionType.ORGANIZADOR)
+    other, _ = _mkuser(db, permission=PermissionType.ORGANIZADOR)
+    soon = make_event(db, owner=me, title="Primeiro")
+    later = make_event(db, owner=me, title="Segundo", starts_at=datetime.now(UTC) + timedelta(days=30), ends_at=datetime.now(UTC) + timedelta(days=30, hours=2))
+    make_event(db, owner=me, title="Desativado", active=False)
+    make_event(db, owner=other, title="De outro")
+    r = client.get("/users/me/events", headers=h)
+    assert r.status_code == 200
+    assert [e["id"] for e in r.json()] == [later.id, soon.id]
+
+
+def test_my_events_requires_login_and_is_empty_for_new_user(client, db):
+    assert client.get("/users/me/events").status_code == 401
+    _, h = _mkuser(db)
+    assert client.get("/users/me/events", headers=h).json() == []

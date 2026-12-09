@@ -61,3 +61,23 @@ class InvalidImageError(AppError):
 
 class ImageTooLargeError(AppError):
     """A imagem passa do tamanho máximo permitido."""
+
+
+class EmailNotVerifiedError(AppError):
+    """Senha correta, mas o e-mail da conta ainda não foi confirmado."""
+
+
+class TooManyAttemptsError(AppError):
+    """Limite de tentativas excedido; tente de novo depois de `retry_after` segundos."""
+
+    def __init__(self, retry_after: int):
+        super().__init__("Muitas tentativas")
+        self.retry_after = retry_after
+
+
+class WeakPasswordError(AppError):
+    """Senha fraca ou parecida com os dados da conta (a mensagem explica o motivo)."""
+
+
+class InvalidLinkError(AppError):
+    """Link de e-mail inexistente, já usado ou expirado."""

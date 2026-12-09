@@ -96,6 +96,15 @@ chmod 600 .env
 Gere os segredos assim: `openssl rand -hex 24` (senha do banco) e
 `python3 -c "import secrets; print(secrets.token_urlsafe(48))"` (SECRET_KEY).
 
+### E-mail (obrigatório)
+O cadastro só é ativado depois que a pessoa abre o link enviado por e-mail, e a redefinição de
+senha também usa e-mail. Sem SMTP configurado ninguém consegue criar conta. Opção barata: **Amazon SES**
+(console SES > *Verified identities*: verifique o domínio ou o e-mail remetente; *SMTP settings* >
+*Create SMTP credentials*) e preencha `MAIL_FROM`, `SMTP_HOST`, `SMTP_USER` e `SMTP_PASSWORD` no `.env`.
+Contas novas do SES começam em modo *sandbox* (só envia para endereços verificados): peça a saída do
+sandbox no próprio console antes de abrir o site ao público. Com `DOMAIN` num DuckDNS você não consegue
+verificar o domínio no SES; verifique apenas o e-mail remetente (um Gmail seu serve para começar).
+
 ## 8. GitHub: segredos do deploy
 Repo > Settings > Environments > **New environment** `production`
 (opcional: *Required reviewers* = você, para aprovar cada deploy). Em Secrets do environment:

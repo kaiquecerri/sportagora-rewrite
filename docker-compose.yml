@@ -32,10 +32,24 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       ADMIN_NAME: ${ADMIN_NAME:-Administrador}
+      # e-mails de dev vão para o Mailpit (caixa de entrada falsa em http://localhost:8025)
+      MAIL_BACKEND: smtp
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      SMTP_STARTTLS: "false"
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
     ports:
       - "127.0.0.1:${API_PORT:-8000}:8000"
     volumes:
       - sportagora_uploads:/app/uploads
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: sportagora-mailpit
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8025:8025"   # caixa de entrada (interface web)
+      - "127.0.0.1:1025:1025"   # SMTP
 
 volumes:
   sportagora_pgdata:

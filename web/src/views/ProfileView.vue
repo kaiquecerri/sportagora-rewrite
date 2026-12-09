@@ -5,17 +5,22 @@ import ErrorMessage from '@/components/ErrorMessage.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
 import ImageUpload from '@/components/ImageUpload.vue'
 import { avatarSrc } from '@/lib/media'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
+const router = useRouter()
 
 // ---------- dados pessoais ----------
 const profile = reactive({
   name: auth.user?.name ?? '',
-  email: auth.user?.email ?? '',
   birthDate: auth.user?.birth_date ?? '',
 })
+const maxBirth = (() => {
+  const d = new Date()
+  d.setFullYear(d.getFullYear() - 14)
+  return d.toISOString().slice(0, 10)
+})()
 const profileMsg = ref('')
 const profileError = ref('')
 const profileBusy = ref(false)
@@ -27,7 +32,6 @@ async function saveProfile() {
   try {
     const user = await api.updateMe({
       name: profile.name,
-      email: profile.email,
       // data vazia = não alterar (a API não apaga a data de nascimento)
       ...(profile.birthDate && { birth_date: profile.birthDate }),
     })
@@ -37,6 +41,26 @@ async function saveProfile() {
     profileError.value = e instanceof Error ? e.message : 'Não foi possível salvar os dados'
   } finally {
     profileBusy.value = false
+  }
+}
+
+// ---------- e-mail (exige senha e confirmação no endereço novo) ----------
+const mail = reactive({ next: '', password: '' })
+const mailMsg = ref('')
+const mailError = ref('')
+const mailBusy = ref(false)
+
+async function requestEmailChange() {
+  mailBusy.value = true
+  mailMsg.value = ''
+  mailError.value = ''
+  try {
+    mailMsg.value = (await api.requestEmailChange(mail.next, mail.password)).message
+    mail.next = mail.password = ''
+  } catch (e) {
+    mailError.value = e instanceof Error ? e.message : 'Não foi possível pedir a troca'
+  } finally {
+    mailBusy.value = false
   }
 }
 
@@ -56,8 +80,10 @@ async function savePassword() {
   pwBusy.value = true
   try {
     await api.changePassword(pw.current, pw.next)
-    pw.current = pw.next = pw.confirm = ''
-    pwMsg.value = 'Senha alterada.'
+    // trocar a senha encerra todas as sessões abertas, inclusive esta: volta para o login
+    auth.logout()
+    await router.push({ name: 'login', query: { changed: '1' } })
+    return
   } catch (e) {
     pwError.value = e instanceof Error ? e.message : 'Não foi possível alterar a senha'
   } finally {
@@ -121,47 +147,6 @@ async function remove(field: 'icon' | 'banner') {
       Você é organizador: já pode <RouterLink :to="{ name: 'event-new' }" class="font-semibold text-heading underline">criar eventos</RouterLink>.
     </p>
 
-    <form class="card mt-6 space-y-4 p-6" @submit.prevent="saveProfile">
-      <h2 class="text-lg font-bold">Dados pessoais</h2>
-      <ErrorMessage v-if="profileError" :message="profileError" />
-      <p v-if="profileMsg" role="status" class="rounded-xl bg-brand-soft px-3 py-2 text-sm font-medium text-heading">{{ profileMsg }}</p>
-      <div>
-        <label class="label" for="p-name">Nome</label>
-        <input id="p-name" v-model="profile.name" class="input" minlength="3" maxlength="60" required />
-      </div>
-      <div>
-        <label class="label" for="p-email">E-mail</label>
-        <input id="p-email" v-model="profile.email" class="input" type="email" autocomplete="email" required />
-      </div>
-      <div>
-        <label class="label" for="p-birth">Data de nascimento</label>
-        <input id="p-birth" v-model="profile.birthDate" class="input sm:max-w-56" type="date" :max="new Date().toISOString().slice(0, 10)" />
-      </div>
-      <button class="btn-primary" :disabled="profileBusy">{{ profileBusy ? 'Salvando…' : 'Salvar dados' }}</button>
-    </form>
-
-    <form class="card mt-6 space-y-4 p-6" @submit.prevent="savePassword">
-      <h2 class="text-lg font-bold">Alterar senha</h2>
-      <ErrorMessage v-if="pwError" :message="pwError" />
-      <p v-if="pwMsg" role="status" class="rounded-xl bg-brand-soft px-3 py-2 text-sm font-medium text-heading">{{ pwMsg }}</p>
-      <div>
-        <label class="label" for="pw-current">Senha atual</label>
-        <input id="pw-current" v-model="pw.current" class="input" type="password" autocomplete="current-password" required />
-      </div>
-      <div class="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label class="label" for="pw-new">Nova senha</label>
-          <input id="pw-new" v-model="pw.next" class="input" type="password" autocomplete="new-password" minlength="8" maxlength="128" required />
-        </div>
-        <div>
-          <label class="label" for="pw-confirm">Confirmar nova senha</label>
-          <input id="pw-confirm" v-model="pw.confirm" class="input" type="password" autocomplete="new-password" minlength="8" maxlength="128" required />
-        </div>
-      </div>
-      <p class="text-xs text-ink-mute">Mínimo de 8 caracteres.</p>
-      <button class="btn-primary" :disabled="pwBusy">{{ pwBusy ? 'Salvando…' : 'Alterar senha' }}</button>
-    </form>
-
     <div class="card mt-6 space-y-6 p-6">
       <h2 class="text-lg font-bold">Personalizar perfil</h2>
       <ImageUpload
@@ -187,5 +172,65 @@ async function remove(field: 'icon' | 'banner') {
       />
       <p class="text-xs text-ink-mute">JPEG, PNG ou WebP, até 5 MB. A imagem é recortada e otimizada automaticamente.</p>
     </div>
+
+    <form class="card mt-6 space-y-4 p-6" @submit.prevent="saveProfile">
+      <h2 class="text-lg font-bold">Dados pessoais</h2>
+      <ErrorMessage v-if="profileError" :message="profileError" />
+      <p v-if="profileMsg" role="status" class="rounded-xl bg-brand-soft px-3 py-2 text-sm font-medium text-heading">{{ profileMsg }}</p>
+      <div>
+        <label class="label" for="p-name">Nome</label>
+        <input id="p-name" v-model="profile.name" class="input" minlength="3" maxlength="60" required />
+      </div>
+      <div>
+        <p class="label">E-mail</p>
+        <p class="text-sm text-ink-soft">{{ auth.user.email }} <span class="text-ink-mute">(para trocar, use o cartão abaixo)</span></p>
+      </div>
+      <div>
+        <label class="label" for="p-birth">Data de nascimento</label>
+        <input id="p-birth" v-model="profile.birthDate" class="input sm:max-w-56" type="date" :max="maxBirth" />
+      </div>
+      <button class="btn-primary" :disabled="profileBusy">{{ profileBusy ? 'Salvando…' : 'Salvar dados' }}</button>
+    </form>
+
+    <form class="card mt-6 space-y-4 p-6" @submit.prevent="requestEmailChange">
+      <h2 class="text-lg font-bold">Alterar e-mail</h2>
+      <ErrorMessage v-if="mailError" :message="mailError" />
+      <p v-if="mailMsg" role="status" class="rounded-xl bg-brand-soft px-3 py-2 text-sm font-medium text-heading">{{ mailMsg }}</p>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="label" for="m-new">Novo e-mail</label>
+          <input id="m-new" v-model="mail.next" class="input" type="email" autocomplete="email" required />
+        </div>
+        <div>
+          <label class="label" for="m-pw">Sua senha</label>
+          <input id="m-pw" v-model="mail.password" class="input" type="password" autocomplete="current-password" required />
+        </div>
+      </div>
+      <p class="text-xs text-ink-mute">Enviamos um link para o endereço novo. O e-mail só muda depois que você abrir esse link.</p>
+      <button class="btn-primary" :disabled="mailBusy">{{ mailBusy ? 'Enviando…' : 'Enviar link de confirmação' }}</button>
+    </form>
+
+    <form class="card mt-6 space-y-4 p-6" @submit.prevent="savePassword">
+      <h2 class="text-lg font-bold">Alterar senha</h2>
+      <ErrorMessage v-if="pwError" :message="pwError" />
+      <p v-if="pwMsg" role="status" class="rounded-xl bg-brand-soft px-3 py-2 text-sm font-medium text-heading">{{ pwMsg }}</p>
+      <div>
+        <label class="label" for="pw-current">Senha atual</label>
+        <input id="pw-current" v-model="pw.current" class="input" type="password" autocomplete="current-password" required />
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="label" for="pw-new">Nova senha</label>
+          <input id="pw-new" v-model="pw.next" class="input" type="password" autocomplete="new-password" minlength="8" maxlength="128" required />
+        </div>
+        <div>
+          <label class="label" for="pw-confirm">Confirmar nova senha</label>
+          <input id="pw-confirm" v-model="pw.confirm" class="input" type="password" autocomplete="new-password" minlength="8" maxlength="128" required />
+        </div>
+      </div>
+      <p class="text-xs text-ink-mute">Mínimo de 8 caracteres, sem ser uma senha comum nem parecida com seu e-mail. Ao trocar, todas as sessões são encerradas.</p>
+      <button class="btn-primary" :disabled="pwBusy">{{ pwBusy ? 'Salvando…' : 'Alterar senha' }}</button>
+    </form>
+
   </section>
 </template>

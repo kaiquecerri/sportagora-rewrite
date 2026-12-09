@@ -5,7 +5,7 @@ from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import InvalidTokenError
-from app.core.security import decode_access_token
+from app.core.security import decode_access_token_claims
 from app.db.session import get_db
 from app.models import AccountStatus, PermissionType, User
 
@@ -24,12 +24,15 @@ def get_current_user(
     )
 
     try:
-        user_id = decode_access_token(token)
+        user_id, issued_at = decode_access_token_claims(token)
     except InvalidTokenError:
         raise credentials_error
 
     user = db.get(User, user_id)
-    if user is None or user.status is not AccountStatus.ATIVADA:
+    if user is None or user.status is not AccountStatus.ATIVADA or user.email_verified_at is None:
+        raise credentials_error
+    # trocar/redefinir a senha derruba todas as sessões abertas antes disso
+    if user.password_changed_at is not None and issued_at < int(user.password_changed_at.timestamp()):
         raise credentials_error
 
     return user

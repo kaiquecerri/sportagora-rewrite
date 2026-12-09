@@ -1,9 +1,15 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from app.api.errors import too_many_response
 from app.api.routes import auth, events, registrations, sports, tickets, users
+from app.core.exceptions import InvalidLinkError, TooManyAttemptsError
+from app.db.session import SessionLocal
+from app.services import auth as auth_service
+from app.services import throttle
 from app.services.bootstrap import create_initial_admin
 from app.services.images import PUBLIC_PREFIX, upload_root
 
@@ -12,10 +18,35 @@ from app.services.images import PUBLIC_PREFIX, upload_root
 async def lifespan(_: FastAPI):
     # Roda uma vez quando o servidor sobe (as migrations já foram aplicadas antes).
     create_initial_admin()
+    with SessionLocal() as db:  # limpeza de contadores e tokens vencidos
+        throttle.purge_expired(db)
+        auth_service.purge_old_tokens(db)
+        db.commit()
     yield
 
 
 app = FastAPI(title="SportAgora", version="0.1.0", lifespan=lifespan)
+
+@app.exception_handler(TooManyAttemptsError)
+def too_many_attempts(_: Request, exc: TooManyAttemptsError):
+    return too_many_response(exc.retry_after)
+
+
+@app.exception_handler(InvalidLinkError)
+def invalid_link(_: Request, exc: InvalidLinkError):
+    return JSONResponse(status_code=400, content={"detail": "Link inválido ou expirado. Peça um novo."})
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    # respostas de autenticação e de dados da conta nunca devem ficar em cache (nem do navegador nem de proxy)
+    if request.url.path.startswith(("/auth", "/users")):
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
 
 app.include_router(auth.router)
 app.include_router(users.router)
