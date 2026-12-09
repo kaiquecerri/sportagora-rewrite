@@ -1,17 +1,20 @@
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query, Response, status
+from fastapi import APIRouter, HTTPException, Query, Response, UploadFile, status
 
 from app.api.deps import CurrentOrganizer, DbSession
 from app.core.exceptions import (
     EventAlreadyStartedError,
     EventNotFoundError,
+    ImageTooLargeError,
     InvalidEventDatesError,
+    InvalidImageError,
     NotEventOwnerError,
     SportNotFoundError,
 )
 from app.schemas import EventCreate, EventFilters, EventPage, EventRead, EventUpdate
 from app.services import events as events_service
+from app.services import images, media
 
 router = APIRouter(prefix="/events", tags=["events"])
 
@@ -70,3 +73,34 @@ def delete_event(event_id: int, user: CurrentOrganizer, db: DbSession):
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Você não pode alterar este evento")
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.put("/{event_id}/banner", response_model=EventRead)
+def upload_event_banner(event_id: int, file: UploadFile, user: CurrentOrganizer, db: DbSession):
+    """Define (ou troca) a imagem de capa do evento. Só o dono ou um administrador."""
+    try:
+        _, old = media.set_event_banner(db, user, event_id, images.read_limited(file.file))
+    except EventNotFoundError:
+        raise NOT_FOUND
+    except NotEventOwnerError:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Você não pode alterar este evento")
+    except ImageTooLargeError as exc:
+        raise HTTPException(413, detail=str(exc))
+    except InvalidImageError as exc:
+        raise HTTPException(415, detail=str(exc))
+    db.commit()
+    images.delete(old)
+    return events_service.get_event(db, event_id)
+
+
+@router.delete("/{event_id}/banner", response_model=EventRead)
+def remove_event_banner(event_id: int, user: CurrentOrganizer, db: DbSession):
+    try:
+        _, old = media.clear_event_banner(db, user, event_id)
+    except EventNotFoundError:
+        raise NOT_FOUND
+    except NotEventOwnerError:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Você não pode alterar este evento")
+    db.commit()
+    images.delete(old)
+    return events_service.get_event(db, event_id)

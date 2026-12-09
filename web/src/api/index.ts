@@ -22,12 +22,18 @@ export const api = {
   login: (email: string, password: string) =>
     request<Token>('/auth/token', { method: 'POST', form: { username: email, password } }),
   me: () => request<User>('/users/me'),
+  uploadMyImage: (field: 'icon' | 'banner', file: File) =>
+    request<User>(`/users/me/${field}`, { method: 'PUT', file }),
+  removeMyImage: (field: 'icon' | 'banner') => request<User>(`/users/me/${field}`, { method: 'DELETE' }),
 
   // esportes e eventos
   listSports: () => request<Sport[]>('/sports'),
   listEvents: (filters: EventFilters = {}) => request<EventPage>('/events', { query: { ...filters } }),
   getEvent: (id: number) => request<EventItem>(`/events/${id}`),
   createEvent: (data: EventInput) => request<EventItem>('/events', { method: 'POST', body: data }),
+  uploadEventBanner: (id: number, file: File) =>
+    request<EventItem>(`/events/${id}/banner`, { method: 'PUT', file }),
+  removeEventBanner: (id: number) => request<EventItem>(`/events/${id}/banner`, { method: 'DELETE' }),
   deleteEvent: (id: number) => request<void>(`/events/${id}`, { method: 'DELETE' }),
 
   // ingressos e inscrições

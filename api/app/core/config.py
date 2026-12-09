@@ -8,6 +8,10 @@ class Settings(BaseSettings):
     algorithm: str = "HS256"
     access_token_expire_minutes: int = 30
 
+    # Uploads de imagens (fotos e banners). Em produção é um volume do Docker.
+    upload_dir: str = "uploads"
+    max_upload_mb: int = 5
+
     # Admin inicial: criado na subida da API se ainda não existir (veja services/bootstrap.py).
     # Deixe em branco para não criar nenhum.
     admin_email: str | None = None

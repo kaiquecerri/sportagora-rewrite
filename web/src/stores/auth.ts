@@ -49,10 +49,15 @@ export const useAuthStore = defineStore('auth', () => {
     await login(data.email, data.password)
   }
 
+  /** Atualiza o usuário logado (ex.: depois de trocar a foto). */
+  function setUser(value: User): void {
+    user.value = value
+  }
+
   function logout(): void {
     user.value = null
     setSession(null)
   }
 
-  return { user, token, isLoggedIn, isAdmin, canOrganize, init, login, signUp, logout }
+  return { user, token, isLoggedIn, isAdmin, canOrganize, init, setUser, login, signUp, logout }
 })

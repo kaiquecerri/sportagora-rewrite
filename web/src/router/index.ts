@@ -30,6 +30,12 @@ export const routes = [
     meta: { requiresAuth: true },
   },
   {
+    path: '/me',
+    name: 'profile',
+    component: () => import('@/views/ProfileView.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
     path: '/login',
     name: 'login',
     component: () => import('@/views/LoginView.vue'),

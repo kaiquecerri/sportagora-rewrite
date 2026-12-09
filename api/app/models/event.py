@@ -11,6 +11,7 @@ from sqlalchemy import (
     Index,
     SmallInteger,
     String,
+    Text,
     func,
     true,
 )
@@ -45,7 +46,7 @@ class Event(Base):
         BigInteger, ForeignKey("address.id", ondelete="RESTRICT")
     )
     title: Mapped[str] = mapped_column(String(100))
-    description: Mapped[str] = mapped_column(String(5000))
+    description: Mapped[str] = mapped_column(Text)
     starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     ends_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(
@@ -55,6 +56,7 @@ class Event(Base):
         DateTime(timezone=True), onupdate=func.now()
         )
     active: Mapped[bool] = mapped_column(Boolean, server_default=true())
+    banner: Mapped[str | None] = mapped_column(String(255))
 
     # lazy="raise": esquecer o joinedload vira erro (e não uma query N+1 escondida)
     sport: Mapped["Sport"] = relationship(lazy="raise")

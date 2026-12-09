@@ -10,6 +10,10 @@ WORKDIR /app
 # Usuário sem privilégios: se alguém invadir a API, não é root no container.
 RUN useradd --create-home --uid 1000 app
 
+# Pasta das imagens enviadas. Em produção é um volume; como a pasta já nasce com o dono
+# certo, o volume novo herda a permissão (senão a API, que não é root, não conseguiria gravar).
+RUN mkdir -p /app/uploads && chown app:app /app/uploads
+
 # Dependências primeiro: esta camada só é refeita quando o requirements.txt muda.
 COPY requirements.txt .
 RUN pip install -r requirements.txt

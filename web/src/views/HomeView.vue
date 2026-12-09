@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue'
-import { api, type EventPage, type Sport } from '@/api'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
+import { api, type EventItem, type EventPage, type Sport } from '@/api'
 import EventCard from '@/components/EventCard.vue'
 import ErrorMessage from '@/components/ErrorMessage.vue'
+import { formatDateTime } from '@/lib/format'
+import { sportIconSrc } from '@/lib/media'
 
 const PAGE_SIZE = 12
 
@@ -11,7 +14,24 @@ const page = ref<EventPage | null>(null)
 const loading = ref(true)
 const error = ref('')
 const offset = ref(0)
-const filters = reactive({ q: '', sportId: '', uf: '', city: '' })
+const route = useRoute()
+const filters = reactive({ q: String(route.query.q ?? ''), sportId: '', uf: '', city: '' })
+
+// Destaques do topo: os próximos eventos que têm imagem de capa (ou, na falta, os primeiros).
+const featured = ref<EventItem[]>([])
+const slide = ref(0)
+let slideTimer: ReturnType<typeof setInterval> | undefined
+
+function pickSport(id: number | '') {
+  filters.sportId = String(id)
+}
+
+function startSlides() {
+  clearInterval(slideTimer)
+  slideTimer = setInterval(() => {
+  if (featured.value.length > 1) slide.value = (slide.value + 1) % featured.value.length
+  }, 6000)
+}
 
 async function load() {
   loading.value = true
@@ -31,6 +51,26 @@ async function load() {
     loading.value = false
   }
 }
+
+// A busca do cabeçalho troca ?q=: aplica sem recarregar a página.
+watch(
+  () => route.query.q,
+  (q) => {
+    filters.q = String(q ?? '')
+  },
+)
+
+async function loadFeatured() {
+  try {
+    const upcoming = await api.listEvents({ limit: 8 })
+    const withBanner = upcoming.items.filter((e) => e.banner)
+    featured.value = (withBanner.length ? withBanner : upcoming.items).slice(0, 5)
+  } catch {
+    // o destaque é opcional
+  }
+}
+
+onBeforeUnmount(() => clearInterval(slideTimer))
 
 // Mudou um filtro: volta para a primeira página (com um pequeno atraso enquanto digita).
 let timer: ReturnType<typeof setTimeout> | undefined
@@ -52,6 +92,8 @@ function go(delta: number) {
 
 onMounted(async () => {
   void load()
+  void loadFeatured()
+  startSlides()
   try {
     sports.value = await api.listSports()
   } catch {
@@ -62,20 +104,84 @@ onMounted(async () => {
 
 <template>
   <section>
-    <h1 class="text-3xl font-extrabold tracking-tight">Eventos esportivos perto de você</h1>
-    <p class="mt-1 text-slate-600">Encontre uma partida, corrida ou treino e garanta sua vaga.</p>
+    <!-- Destaques -->
+    <div
+      v-if="featured.length"
+      class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-700 to-brand-400 shadow-lg"
+    >
+      <RouterLink
+        v-for="(event, i) in featured"
+        v-show="i === slide"
+        :key="event.id"
+        :to="{ name: 'event', params: { id: event.id } }"
+        class="relative block h-56 sm:h-80"
+      >
+        <img v-if="event.banner" :src="event.banner" :alt="event.title" class="absolute inset-0 h-full w-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+        <div class="absolute bottom-0 p-5 text-white sm:p-8">
+          <span class="rounded-full bg-accent-400 px-3 py-1 text-xs font-bold text-slate-900">{{ event.sport.name }}</span>
+          <h2 class="mt-2 text-2xl font-extrabold drop-shadow sm:text-4xl">{{ event.title }}</h2>
+          <p class="mt-1 text-sm first-letter:uppercase text-white/90">
+            {{ formatDateTime(event.starts_at) }} · {{ event.address.city }}/{{ event.address.uf }}
+          </p>
+        </div>
+      </RouterLink>
+      <div v-if="featured.length > 1" class="absolute bottom-3 right-4 flex gap-2">
+        <button
+          v-for="(event, i) in featured"
+          :key="event.id"
+          type="button"
+          :aria-label="`Destaque ${i + 1}`"
+          class="h-2.5 w-2.5 rounded-full"
+          :class="i === slide ? 'bg-accent-400' : 'bg-white/60'"
+          @click="((slide = i), startSlides())"
+        />
+      </div>
+    </div>
+    <div v-else class="rounded-3xl bg-gradient-to-br from-brand-700 to-brand-400 p-8 text-white shadow-lg sm:p-12">
+      <h1 class="text-3xl font-extrabold tracking-tight sm:text-5xl">Eventos esportivos perto de você</h1>
+      <p class="mt-2 text-white/90">Encontre uma partida, corrida ou treino e garanta sua vaga.</p>
+    </div>
 
-    <form class="card mt-6 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4" @submit.prevent>
+    <!-- Filtro rápido por esporte -->
+    <h2 class="mt-10 text-2xl font-extrabold text-brand-700">Escolha seu esporte</h2>
+    <div class="mt-4 flex gap-5 overflow-x-auto pb-3" role="group" aria-label="Filtro rápido por esporte">
+      <button
+        type="button"
+        class="flex w-24 shrink-0 flex-col items-center gap-2 text-sm font-bold"
+        :aria-pressed="filters.sportId === ''"
+        @click="pickSport('')"
+      >
+        <span
+          class="grid h-20 w-20 place-items-center rounded-full border-4 bg-white text-2xl shadow transition hover:scale-105"
+          :class="filters.sportId === '' ? 'border-brand-500' : 'border-transparent'"
+        >★</span>
+        Todos
+      </button>
+      <button
+        v-for="sport in sports"
+        :key="sport.id"
+        type="button"
+        class="flex w-24 shrink-0 flex-col items-center gap-2 text-center text-sm font-bold"
+        :aria-pressed="filters.sportId === String(sport.id)"
+        @click="pickSport(sport.id)"
+      >
+        <span
+          class="grid h-20 w-20 place-items-center overflow-hidden rounded-full border-4 bg-white shadow transition hover:scale-105"
+          :class="filters.sportId === String(sport.id) ? 'border-brand-500' : 'border-transparent'"
+        >
+          <img v-if="sportIconSrc(sport)" :src="sportIconSrc(sport)!" alt="" class="h-full w-full object-cover" />
+          <span v-else class="text-xl">🏅</span>
+        </span>
+        {{ sport.name }}
+      </button>
+    </div>
+
+    <!-- Filtros -->
+    <form class="card mt-6 grid gap-3 p-4 sm:grid-cols-3" @submit.prevent>
       <div>
         <label class="label" for="q">Buscar</label>
         <input id="q" v-model="filters.q" class="input" type="search" placeholder="Nome do evento" />
-      </div>
-      <div>
-        <label class="label" for="sport">Esporte</label>
-        <select id="sport" v-model="filters.sportId" class="input">
-          <option value="">Todos</option>
-          <option v-for="sport in sports" :key="sport.id" :value="sport.id">{{ sport.name }}</option>
-        </select>
       </div>
       <div>
         <label class="label" for="city">Cidade</label>
@@ -87,20 +193,21 @@ onMounted(async () => {
       </div>
     </form>
 
-    <ErrorMessage v-if="error" :message="error" class="mt-6" />
-    <p v-else-if="loading && !page" class="mt-8 text-slate-500">Carregando…</p>
+    <h2 class="mt-10 text-2xl font-extrabold text-brand-700">Próximos eventos</h2>
+    <ErrorMessage v-if="error" :message="error" class="mt-4" />
+    <p v-else-if="loading && !page" class="mt-6 text-slate-500">Carregando…</p>
 
     <template v-else-if="page">
-      <p v-if="page.items.length === 0" class="mt-8 rounded-xl border border-dashed border-slate-300 p-10 text-center text-slate-500">
+      <p v-if="page.items.length === 0" class="mt-6 rounded-2xl border-2 border-dashed border-slate-300 bg-white/60 p-10 text-center text-slate-500">
         Nenhum evento encontrado. Tente mudar os filtros.
       </p>
-      <div v-else class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" :class="{ 'opacity-60': loading }">
+      <div v-else class="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" :class="{ 'opacity-60': loading }">
         <EventCard v-for="event in page.items" :key="event.id" :event="event" />
       </div>
 
       <nav v-if="totalPages > 1" class="mt-8 flex items-center justify-center gap-4 text-sm">
         <button class="btn-secondary" :disabled="currentPage === 1 || loading" @click="go(-1)">Anterior</button>
-        <span class="text-slate-600">Página {{ currentPage }} de {{ totalPages }}</span>
+        <span class="font-medium text-slate-700">Página {{ currentPage }} de {{ totalPages }}</span>
         <button class="btn-secondary" :disabled="currentPage === totalPages || loading" @click="go(1)">Próxima</button>
       </nav>
     </template>

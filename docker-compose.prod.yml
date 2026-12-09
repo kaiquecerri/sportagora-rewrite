@@ -36,6 +36,8 @@ services:
     command: ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips='*' --root-path /api"]
     expose:
       - "8000"
+    volumes:
+      - uploads:/app/uploads
 
   caddy:
     image: caddy:2
@@ -51,10 +53,12 @@ services:
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./web:/srv/web:ro
+      - uploads:/srv/uploads:ro
       - caddy_data:/data
       - caddy_config:/config
 
 volumes:
   pgdata:
+  uploads:
   caddy_data:
   caddy_config:

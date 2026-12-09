@@ -3,6 +3,7 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { api, type EventItem, type Ticket } from '@/api'
 import ErrorMessage from '@/components/ErrorMessage.vue'
+import ImageUpload from '@/components/ImageUpload.vue'
 import { formatDateTime, formatMoney, hasStarted } from '@/lib/format'
 import { useAuthStore } from '@/stores/auth'
 
@@ -84,6 +85,14 @@ async function addTicket() {
   }
 }
 
+async function uploadBanner(file: File) {
+  event.value = await api.uploadEventBanner(props.id, file)
+}
+
+async function removeBanner() {
+  event.value = await api.removeEventBanner(props.id)
+}
+
 async function removeEvent() {
   if (!window.confirm('Desativar este evento? Ele deixará de aparecer para todos.')) return
   try {
@@ -108,11 +117,18 @@ onMounted(load)
   <article v-else-if="event">
     <RouterLink :to="{ name: 'home' }" class="text-sm text-brand-700 hover:underline">← Todos os eventos</RouterLink>
 
+    <img
+      v-if="event.banner"
+      :src="event.banner"
+      :alt="event.title"
+      class="mt-3 aspect-video max-h-96 w-full rounded-3xl object-cover shadow-lg"
+    />
+
     <header class="mt-3">
-      <span class="rounded-full bg-brand-100 px-2.5 py-0.5 text-xs font-semibold text-brand-700">
+      <span class="rounded-full bg-accent-400 px-3 py-1 text-xs font-bold text-slate-900">
         {{ event.sport.name }}
       </span>
-      <h1 class="mt-2 text-3xl font-extrabold tracking-tight">{{ event.title }}</h1>
+      <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-brand-700">{{ event.title }}</h1>
       <p class="mt-2 first-letter:uppercase text-slate-600">
         {{ formatDateTime(event.starts_at) }} até {{ formatDateTime(event.ends_at) }}
       </p>
@@ -154,6 +170,14 @@ onMounted(load)
 
     <section v-if="isOwner" class="card mt-10 space-y-4 p-5">
       <h2 class="text-lg font-bold">Gerenciar evento</h2>
+      <ImageUpload
+        label="Imagem de capa"
+        :src="event.banner"
+        :removable="!!event.banner"
+        preview-class="aspect-video w-48"
+        :upload="uploadBanner"
+        :remove="removeBanner"
+      />
       <form class="grid gap-3 sm:grid-cols-4" @submit.prevent="addTicket">
         <div class="sm:col-span-2">
           <label class="label" for="t-name">Novo ingresso</label>

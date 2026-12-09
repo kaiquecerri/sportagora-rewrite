@@ -1,0 +1,78 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import ErrorMessage from '@/components/ErrorMessage.vue'
+import { ACCEPTED_TYPES, validateImageFile } from '@/lib/media'
+
+const props = defineProps<{
+  label: string
+  /** URL da imagem atual (ou da imagem padrão, para exibir quando não há upload). */
+  src: string | null
+  /** Há uma imagem enviada que pode ser removida? */
+  removable: boolean
+  round?: boolean
+  /** Classes do formato da prévia, ex.: "h-28 w-28" ou "aspect-[4/1] w-full". */
+  previewClass: string
+  /** Faz o upload; deve lançar erro com mensagem legível se falhar. */
+  upload: (file: File) => Promise<void>
+  remove: () => Promise<void>
+}>()
+
+const input = ref<HTMLInputElement | null>(null)
+const busy = ref(false)
+const error = ref('')
+
+async function run(action: () => Promise<void>, fallback: string) {
+  busy.value = true
+  error.value = ''
+  try {
+    await action()
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : fallback
+  } finally {
+    busy.value = false
+  }
+}
+
+function onPick(event: Event) {
+  const el = event.target as HTMLInputElement
+  const file = el.files?.[0]
+  el.value = '' // permite escolher o mesmo arquivo de novo
+  if (!file) return
+  const problem = validateImageFile(file)
+  if (problem) {
+    error.value = problem
+    return
+  }
+  void run(() => props.upload(file), 'Não foi possível enviar a imagem')
+}
+</script>
+
+<template>
+  <div>
+    <p class="label">{{ label }}</p>
+    <div class="flex flex-wrap items-center gap-4">
+      <div
+        class="overflow-hidden border-2 border-slate-200 bg-slate-100"
+        :class="[previewClass, round ? 'rounded-full' : 'rounded-xl']"
+      >
+        <img v-if="src" :src="src" :alt="label" class="h-full w-full object-cover" :class="{ 'opacity-50': busy }" />
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <input ref="input" type="file" class="hidden" :accept="ACCEPTED_TYPES.join(',')" @change="onPick" />
+        <button type="button" class="btn-secondary" :disabled="busy" @click="input?.click()">
+          {{ busy ? 'Enviando…' : removable ? 'Trocar imagem' : 'Escolher imagem' }}
+        </button>
+        <button
+          v-if="removable"
+          type="button"
+          class="btn-danger"
+          :disabled="busy"
+          @click="run(remove, 'Não foi possível remover a imagem')"
+        >
+          Remover
+        </button>
+      </div>
+    </div>
+    <ErrorMessage v-if="error" :message="error" class="mt-2" />
+  </div>
+</template>

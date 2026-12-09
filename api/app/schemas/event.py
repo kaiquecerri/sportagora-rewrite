@@ -9,6 +9,7 @@ from pydantic import (
     model_validator,
 )
 
+from app.core.html import sanitize_html, visible_text
 from app.schemas.address import AddressIn, AddressRead
 from app.schemas.sport import SportRead
 
@@ -28,20 +29,35 @@ def _strip_not_empty(value: str | None) -> str | None:
     return value
 
 
+def _clean_description(value: str | None) -> str | None:
+    """A descrição é HTML: sanitiza e exige que sobre algum texto visível."""
+    if value is None:
+        return value
+    cleaned = sanitize_html(value)
+    if not visible_text(cleaned):
+        raise ValueError("Não pode ficar vazio")
+    return cleaned
+
+
 class EventCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     sport_id: int = Field(gt=0)
     title: str = Field(min_length=3, max_length=100)
-    description: str = Field(min_length=1, max_length=5000)
+    description: str = Field(min_length=1, max_length=20000)
     starts_at: AwareDatetime
     ends_at: AwareDatetime
     address: AddressIn
 
-    @field_validator("title", "description")
+    @field_validator("title")
     @classmethod
     def strip_text(cls, value: str) -> str:
         return _strip_not_empty(value)
+
+    @field_validator("description")
+    @classmethod
+    def clean_description(cls, value: str) -> str:
+        return _clean_description(value)
 
     @field_validator("starts_at")
     @classmethod
@@ -62,15 +78,20 @@ class EventUpdate(BaseModel):
 
     sport_id: int | None = Field(default=None, gt=0)
     title: str | None = Field(default=None, min_length=3, max_length=100)
-    description: str | None = Field(default=None, min_length=1, max_length=5000)
+    description: str | None = Field(default=None, min_length=1, max_length=20000)
     starts_at: AwareDatetime | None = None
     ends_at: AwareDatetime | None = None
     address: AddressIn | None = None
 
-    @field_validator("title", "description")
+    @field_validator("title")
     @classmethod
     def strip_text(cls, value: str | None) -> str | None:
         return _strip_not_empty(value)
+
+    @field_validator("description")
+    @classmethod
+    def clean_description(cls, value: str | None) -> str | None:
+        return _clean_description(value)
 
     @field_validator("starts_at")
     @classmethod
@@ -117,6 +138,7 @@ class EventRead(BaseModel):
     created_at: datetime
     updated_at: datetime | None
     active: bool
+    banner: str | None = None
     sport: SportRead
     address: AddressRead
 

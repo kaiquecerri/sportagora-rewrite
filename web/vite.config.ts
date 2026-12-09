@@ -9,6 +9,8 @@ export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   server: {
     proxy: {
+      // imagens enviadas: a API serve a pasta uploads em dev (em produção é o Caddy)
+      '/uploads': { target: process.env.API_URL ?? 'http://127.0.0.1:8000', changeOrigin: true },
       '/api': {
         target: process.env.API_URL ?? 'http://127.0.0.1:8000',
         changeOrigin: true,

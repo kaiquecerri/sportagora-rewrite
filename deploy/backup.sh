@@ -11,3 +11,10 @@ docker compose exec -T db pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB" | gzip > "/
 aws s3 cp "/tmp/$file" "s3://$BACKUP_BUCKET/$file"
 rm -f "/tmp/$file"
 echo "$(date -u +%FT%TZ) backup ok: $file"
+
+# Fotos e banners enviados (ficam num volume, fora do banco)
+uploads="uploads-$(date -u +%Y%m%dT%H%M%SZ).tar.gz"
+docker compose exec -T api tar czf - -C /app/uploads . > "/tmp/$uploads"
+aws s3 cp "/tmp/$uploads" "s3://$BACKUP_BUCKET/$uploads"
+rm -f "/tmp/$uploads"
+echo "$(date -u +%FT%TZ) backup ok: $uploads"

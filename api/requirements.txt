@@ -17,3 +17,7 @@ email-validator==2.4.0        # necessário para EmailStr do Pydantic
 # Segurança
 pyjwt==2.15.1                 # tokens JWT
 pwdlib[argon2]==0.4.2         # hash de senha (argon2)
+
+# Imagens
+pillow==13.0.0              # valida e redimensiona os uploads (fotos e banners)
+nh3==0.3.8                    # sanitiza o HTML da descrição dos eventos

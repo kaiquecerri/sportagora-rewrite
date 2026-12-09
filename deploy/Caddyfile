@@ -8,6 +8,14 @@
 		Referrer-Policy strict-origin-when-cross-origin
 	}
 
+	# imagens enviadas (fotos e banners): servidas direto do volume, sem passar pela API.
+	# O nome do arquivo é um uuid que nunca muda, então o cache pode ser longo.
+	handle /uploads/* {
+		root * /srv
+		header Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
 	# /api/* -> API (o prefixo /api é removido antes de chegar no FastAPI)
 	handle_path /api/* {
 		reverse_proxy api:8000

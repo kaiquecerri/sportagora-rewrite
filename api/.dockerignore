@@ -7,6 +7,7 @@ __pycache__
 .env
 .env.*
 tests
+uploads
 requirements-dev.txt
 pytest.ini
 ruff.toml

@@ -1,23 +1,37 @@
 @import "tailwindcss";
 
+@import "@fontsource-variable/montserrat";
+
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --color-brand-50: #ecfdf5;
-  --color-brand-100: #d1fae5;
-  --color-brand-500: #10b981;
-  --color-brand-600: #059669;
-  --color-brand-700: #047857;
-  --color-brand-900: #064e3b;
+  --font-sans: "Montserrat Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Paleta do projeto original (base.css): principal #D72638, escura #A31C29, clara #F0545E */
+  --color-brand-50: #fdecee;
+  --color-brand-100: #fad1d5;
+  --color-brand-400: #f0545e;
+  --color-brand-500: #d72638;
+  --color-brand-600: #d72638;
+  --color-brand-700: #a31c29;
+  --color-brand-900: #a31c29;
+  /* complementares: amarelo (logo, destaques) e dourado */
+  --color-accent-400: #ffc300;
+  --color-accent-700: #b8860b;
+  --color-page: #e6ecf0;
+}
+
+@layer base {
+  body {
+    @apply bg-page text-slate-800 antialiased;
+  }
 }
 
 /* @utility (e não @layer components) permite reusar estas classes dentro de @apply. */
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-semibold transition
     focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2
     disabled:cursor-not-allowed disabled:opacity-50;
 }
 @utility btn-primary {
-  @apply btn bg-brand-600 text-white hover:bg-brand-700;
+  @apply btn bg-brand-500 text-white shadow-md hover:bg-brand-700;
 }
 @utility btn-secondary {
   @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-100;
@@ -26,12 +40,12 @@
   @apply btn border border-red-200 bg-white text-red-700 hover:bg-red-50;
 }
 @utility input {
-  @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm
+  @apply w-full rounded-xl border-2 border-slate-200 bg-white px-3 py-2 text-sm shadow-sm
     focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30;
 }
 @utility label {
   @apply mb-1 block text-sm font-medium text-slate-700;
 }
 @utility card {
-  @apply rounded-xl border border-slate-200 bg-white shadow-sm;
+  @apply rounded-2xl bg-white shadow-md;
 }

@@ -34,6 +34,9 @@ services:
       ADMIN_NAME: ${ADMIN_NAME:-Administrador}
     ports:
       - "127.0.0.1:${API_PORT:-8000}:8000"
+    volumes:
+      - sportagora_uploads:/app/uploads
 
 volumes:
   sportagora_pgdata:
+  sportagora_uploads:

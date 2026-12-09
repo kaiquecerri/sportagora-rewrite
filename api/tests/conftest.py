@@ -106,3 +106,10 @@ def client(db: Session):
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def uploads(tmp_path, monkeypatch):
+    """Pasta de uploads isolada (descartada ao fim do teste)."""
+    monkeypatch.setattr(settings, "upload_dir", str(tmp_path))
+    return tmp_path

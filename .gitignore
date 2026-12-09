@@ -7,3 +7,6 @@ __pycache__
 .env
 .env.*
 !.env.example
+
+# imagens enviadas em desenvolvimento
+api/uploads/

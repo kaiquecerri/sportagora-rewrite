@@ -1,3 +1,5 @@
+import pytest
+
 """Testes da rota GET /users/me."""
 from datetime import timedelta
 
@@ -87,3 +89,34 @@ def test_me_user_deleted_after_token_401(client, db):
 def test_me_inactive_user_401(client, db):
     user = make_user(db, status=AccountStatus.DESATIVADA)
     assert client.get("/users/me", headers=_auth(user)).status_code == 401
+
+
+# ---------- POST /users/me/organizer ----------
+def test_common_user_becomes_organizer_with_one_click(client, db):
+    from app.core.security import create_access_token
+    from app.models import AccountStatus, PermissionType
+    from tests.factories import make_user
+
+    user = make_user(db, status=AccountStatus.ATIVADA, permission=PermissionType.COMUM)
+    h = {"Authorization": f"Bearer {create_access_token(user.id)}"}
+    r = client.post("/users/me/organizer", headers=h)
+    assert r.status_code == 200 and r.json()["permission"] == "organizador"
+    assert client.get("/users/me", headers=h).json()["permission"] == "organizador"  # persistiu
+    # e já pode criar eventos
+    assert client.post("/events", headers=h, json={}).status_code == 422  # passou da checagem de papel
+
+
+@pytest.mark.parametrize("perm", ["ORGANIZADOR", "ADMINISTRADOR"])
+def test_organizer_endpoint_never_downgrades(client, db, perm):
+    from app.core.security import create_access_token
+    from app.models import AccountStatus, PermissionType
+    from tests.factories import make_user
+
+    p = PermissionType[perm]
+    user = make_user(db, status=AccountStatus.ATIVADA, permission=p)
+    h = {"Authorization": f"Bearer {create_access_token(user.id)}"}
+    assert client.post("/users/me/organizer", headers=h).json()["permission"] == p.value
+
+
+def test_organizer_endpoint_requires_login(client):
+    assert client.post("/users/me/organizer").status_code == 401

@@ -53,3 +53,11 @@ class RegistrationNotFoundError(AppError):
 
 class RegistrationNotCancellableError(AppError):
     """Inscrição já usada, paga ou de evento que já começou."""
+
+
+class InvalidImageError(AppError):
+    """O arquivo enviado não é uma imagem JPEG, PNG ou WebP válida."""
+
+
+class ImageTooLargeError(AppError):
+    """A imagem passa do tamanho máximo permitido."""

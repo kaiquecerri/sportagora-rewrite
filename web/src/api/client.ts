@@ -12,11 +12,13 @@ type QueryValue = string | number | boolean | null | undefined
 type Query = Record<string, QueryValue>
 
 interface RequestOptions {
-  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   /** Corpo JSON */
   body?: unknown
   /** Corpo de formulário (usado só pelo login OAuth2) */
   form?: Record<string, string>
+  /** Upload de arquivo (multipart). O navegador define o Content-Type com o boundary. */
+  file?: File
   query?: Query
 }
 
@@ -68,7 +70,10 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
 
   const headers: Record<string, string> = {}
   let body: BodyInit | undefined
-  if (options.form) {
+  if (options.file) {
+    body = new FormData()
+    body.append('file', options.file)
+  } else if (options.form) {
     body = new URLSearchParams(options.form)
   } else if (options.body !== undefined) {
     headers['Content-Type'] = 'application/json'

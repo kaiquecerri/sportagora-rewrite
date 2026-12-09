@@ -106,4 +106,17 @@ describe('extractMessage', () => {
     expect(extractMessage({}, 'fallback')).toBe('fallback')
     expect(extractMessage({ detail: [] }, 'fallback')).toBe('fallback')
   })
+
+  it('envia arquivo como multipart, sem fixar o Content-Type', async () => {
+    const fetchFn = mockFetch(200, { id: 1 })
+    setToken('abc')
+    const file = new File(['x'], 'foto.png', { type: 'image/png' })
+    await request('/users/me/icon', { method: 'PUT', file })
+    const init = fetchFn.mock.calls[0]![1] as RequestInit
+    expect(init.method).toBe('PUT')
+    expect(init.body).toBeInstanceOf(FormData)
+    expect((init.body as FormData).get('file')).toBeInstanceOf(File)
+    expect(init.headers).not.toHaveProperty('Content-Type') // o navegador põe o boundary
+    expect(init.headers).toMatchObject({ Authorization: 'Bearer abc' })
+  })
 })

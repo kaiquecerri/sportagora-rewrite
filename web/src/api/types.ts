@@ -50,6 +50,7 @@ export interface EventItem {
   created_at: string
   updated_at: string | null
   active: boolean
+  banner: string | null
   sport: Sport
   address: Address
 }

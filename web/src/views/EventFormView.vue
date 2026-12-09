@@ -4,11 +4,31 @@ import { useRouter } from 'vue-router'
 import { api, type Sport } from '@/api'
 import ErrorMessage from '@/components/ErrorMessage.vue'
 import { localInputToIso } from '@/lib/format'
+import { validateImageFile } from '@/lib/media'
 
 const router = useRouter()
 const sports = ref<Sport[]>([])
 const error = ref('')
 const loading = ref(false)
+
+const bannerFile = ref<File | null>(null)
+const bannerPreview = ref('')
+
+function onBanner(e: Event) {
+  const file = (e.target as HTMLInputElement).files?.[0] ?? null
+  error.value = ''
+  if (bannerPreview.value) URL.revokeObjectURL(bannerPreview.value)
+  bannerPreview.value = ''
+  bannerFile.value = null
+  if (!file) return
+  const problem = validateImageFile(file)
+  if (problem) {
+    error.value = problem
+    return
+  }
+  bannerFile.value = file
+  bannerPreview.value = URL.createObjectURL(file)
+}
 
 const form = reactive({
   title: '',
@@ -44,6 +64,10 @@ async function submit() {
         ...(form.cep && { cep: form.cep.replace(/\D/g, '') }),
       },
     })
+    if (bannerFile.value) {
+      // O evento já existe; se só a imagem falhar, dá para enviá-la de novo na página do evento.
+      await api.uploadEventBanner(created.id, bannerFile.value).catch(() => undefined)
+    }
     await router.push({ name: 'event', params: { id: created.id } })
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'Não foi possível criar o evento'
@@ -63,7 +87,7 @@ onMounted(async () => {
 
 <template>
   <section class="mx-auto max-w-2xl">
-    <h1 class="text-2xl font-extrabold">Criar evento</h1>
+    <h1 class="text-2xl font-extrabold text-brand-700">Criar evento</h1>
     <form class="card mt-6 space-y-4 p-6" @submit.prevent="submit">
       <ErrorMessage v-if="error" :message="error" />
 
@@ -74,6 +98,11 @@ onMounted(async () => {
       <div>
         <label class="label" for="description">Descrição</label>
         <textarea id="description" v-model="form.description" class="input" rows="4" maxlength="5000" required />
+      </div>
+      <div>
+        <label class="label" for="banner">Imagem de capa (opcional)</label>
+        <input id="banner" type="file" accept="image/jpeg,image/png,image/webp" class="input" @change="onBanner" />
+        <img v-if="bannerPreview" :src="bannerPreview" alt="Prévia da capa" class="mt-2 aspect-video w-56 rounded-xl object-cover" />
       </div>
       <div>
         <label class="label" for="sport">Esporte</label>
