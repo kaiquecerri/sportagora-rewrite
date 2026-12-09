@@ -31,9 +31,9 @@ defineProps<{ event: EventItem }>()
       </span>
     </div>
     <div class="flex flex-1 flex-col p-4">
-      <h3 class="text-lg font-bold leading-snug text-brand-700">{{ event.title }}</h3>
-      <p class="mt-1 text-sm font-medium first-letter:uppercase text-slate-700">{{ formatDateTime(event.starts_at) }}</p>
-      <p class="mt-1 text-sm text-slate-500">{{ event.address.city }} · {{ event.address.uf }}</p>
+      <h3 class="text-lg font-bold leading-snug text-heading">{{ event.title }}</h3>
+      <p class="mt-1 text-sm font-medium first-letter:uppercase text-ink-soft">{{ formatDateTime(event.starts_at) }}</p>
+      <p class="mt-1 text-sm text-ink-mute">{{ event.address.city }} · {{ event.address.uf }}</p>
       <span class="btn-primary mt-4 w-full">Participar</span>
     </div>
   </RouterLink>

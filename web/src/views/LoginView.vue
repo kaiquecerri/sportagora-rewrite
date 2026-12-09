@@ -58,7 +58,7 @@ async function submit() {
         />
         <button
           type="button"
-          class="absolute right-3 top-1/2 mt-4 -translate-y-1/2 text-sm font-semibold text-brand-700 hover:underline"
+          class="absolute right-3 top-1/2 mt-4 -translate-y-1/2 text-sm font-semibold text-heading hover:underline"
           :aria-pressed="showPassword"
           @click="showPassword = !showPassword"
         >

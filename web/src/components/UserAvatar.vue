@@ -7,7 +7,7 @@ defineProps<{ icon: string | null | undefined; alt?: string }>()
 </script>
 
 <template>
-  <span class="inline-block aspect-square shrink-0 overflow-hidden rounded-full bg-slate-200">
+  <span class="inline-block aspect-square shrink-0 overflow-hidden rounded-full bg-sunken">
     <img :src="avatarSrc(icon)" :alt="alt ?? ''" class="block h-full w-full object-cover" />
   </span>
 </template>

@@ -3,7 +3,9 @@ import type {
   EventFilters,
   EventInput,
   EventItem,
+  EventUpdateInput,
   EventPage,
+  ProfileInput,
   Registration,
   SignUpInput,
   Sport,
@@ -24,6 +26,9 @@ export const api = {
   me: () => request<User>('/users/me'),
   uploadMyImage: (field: 'icon' | 'banner', file: File) =>
     request<User>(`/users/me/${field}`, { method: 'PUT', file }),
+  updateMe: (data: ProfileInput) => request<User>('/users/me', { method: 'PATCH', body: data }),
+  changePassword: (current_password: string, new_password: string) =>
+    request<void>('/users/me/password', { method: 'POST', body: { current_password, new_password } }),
   becomeOrganizer: () => request<User>('/users/me/organizer', { method: 'POST' }),
   removeMyImage: (field: 'icon' | 'banner') => request<User>(`/users/me/${field}`, { method: 'DELETE' }),
 
@@ -32,9 +37,10 @@ export const api = {
   listEvents: (filters: EventFilters = {}) => request<EventPage>('/events', { query: { ...filters } }),
   getEvent: (id: number) => request<EventItem>(`/events/${id}`),
   createEvent: (data: EventInput) => request<EventItem>('/events', { method: 'POST', body: data }),
+  updateEvent: (id: number, data: EventUpdateInput) =>
+    request<EventItem>(`/events/${id}`, { method: 'PATCH', body: data }),
   uploadEventBanner: (id: number, file: File) =>
     request<EventItem>(`/events/${id}/banner`, { method: 'PUT', file }),
-  removeEventBanner: (id: number) => request<EventItem>(`/events/${id}/banner`, { method: 'DELETE' }),
   deleteEvent: (id: number) => request<void>(`/events/${id}`, { method: 'DELETE' }),
 
   // ingressos e inscrições

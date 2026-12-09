@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { RouterView } from 'vue-router'
+import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import AppFooter from '@/components/AppFooter.vue'
 import AppHeader from '@/components/AppHeader.vue'
 </script>
@@ -11,5 +12,6 @@ import AppHeader from '@/components/AppHeader.vue'
       <RouterView />
     </main>
     <AppFooter />
+    <ConfirmDialog />
   </div>
 </template>

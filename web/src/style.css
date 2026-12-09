@@ -16,11 +16,43 @@
   --color-accent-400: #ffc300;
   --color-accent-700: #b8860b;
   --color-page: #e6ecf0;
+  /* tokens semânticos: o modo escuro troca só estes valores (ver .dark abaixo) */
+  --color-surface: #ffffff;
+  --color-sunken: #f1f5f9;
+  --color-ink: #0f172a;
+  --color-ink-soft: #334155;
+  --color-ink-mute: #64748b;
+  --color-line: #e2e8f0;
+  --color-line-strong: #94a3b8;
+  --color-heading: #a31c29;
+  --color-brand-soft: #fdecee;
+  --color-danger-bg: #fef2f2;
+  --color-danger: #991b1b;
+  --color-danger-line: #fca5a5;
+}
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root.dark {
+  color-scheme: dark;
+  --color-page: #11141a;
+  --color-surface: #1b2029;
+  --color-sunken: #262d3a;
+  --color-ink: #f1f5f9;
+  --color-ink-soft: #cbd5e1;
+  --color-ink-mute: #94a3b8;
+  --color-line: #323a49;
+  --color-line-strong: #5b6578;
+  --color-heading: #ff7b86;
+  --color-brand-soft: #3a1c20;
+  --color-danger-bg: #3b1a1d;
+  --color-danger: #fecaca;
+  --color-danger-line: #7f2a30;
 }
 
 @layer base {
   body {
-    @apply bg-page text-slate-800 antialiased;
+    @apply bg-page text-ink antialiased;
   }
 }
 
@@ -34,34 +66,34 @@
   @apply btn bg-brand-500 text-white shadow-md hover:bg-brand-700;
 }
 @utility btn-secondary {
-  @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-100;
+  @apply btn border border-line bg-surface text-ink-soft hover:bg-sunken;
 }
 @utility btn-danger {
-  @apply btn border border-red-200 bg-white text-red-700 hover:bg-red-50;
+  @apply btn border border-danger-line bg-surface text-danger hover:bg-danger-bg;
 }
 @utility input {
-  @apply w-full rounded-xl border-2 border-slate-200 bg-white px-3 py-2 text-sm shadow-sm
+  @apply w-full rounded-xl border-2 border-line bg-surface px-3 py-2 text-sm shadow-sm
     focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30;
 }
 @utility label {
-  @apply mb-1 block text-sm font-medium text-slate-700;
+  @apply mb-1 block text-sm font-medium text-ink-soft;
 }
 @utility card {
-  @apply rounded-2xl bg-white shadow-md;
+  @apply rounded-2xl bg-surface shadow-md;
 }
 
 /* Texto rico (descrição do evento). O servidor só deixa passar estas tags. */
 .rich-content {
-  @apply leading-relaxed text-slate-700;
+  @apply leading-relaxed text-ink-soft;
 }
 .rich-content p {
   @apply mb-3;
 }
 .rich-content h2 {
-  @apply mb-2 mt-4 text-xl font-bold text-slate-900;
+  @apply mb-2 mt-4 text-xl font-bold text-ink;
 }
 .rich-content h3 {
-  @apply mb-2 mt-3 text-lg font-bold text-slate-900;
+  @apply mb-2 mt-3 text-lg font-bold text-ink;
 }
 .rich-content ul {
   @apply mb-3 list-disc pl-6;
@@ -73,7 +105,7 @@
   @apply mb-3 border-l-4 border-brand-400 pl-4 italic;
 }
 .rich-content a {
-  @apply font-semibold text-brand-700 underline;
+  @apply font-semibold text-heading underline;
 }
 /* <font size> (1 a 7) gerado pelo editor */
 .rich-content font[size='1'] { font-size: 0.7em; }
@@ -85,10 +117,10 @@
 
 .rich-editor:empty::before {
   content: attr(data-placeholder);
-  @apply pointer-events-none text-slate-400;
+  @apply pointer-events-none text-ink-mute;
 }
 
 @utility auth-input {
-  @apply mt-8 w-full rounded-t-[7px] border-b-2 border-slate-400 bg-page px-4 py-2.5 text-lg text-slate-900
-    placeholder-slate-700 outline-none focus:border-brand-500;
+  @apply mt-8 w-full rounded-t-[7px] border-b-2 border-line-strong bg-page px-4 py-2.5 text-lg text-ink
+    placeholder-ink-mute outline-none focus:border-brand-500;
 }

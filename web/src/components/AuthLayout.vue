@@ -11,9 +11,9 @@ defineProps<{ title: string; switchText: string; switchTo: RouteLocationRaw }>()
 <template>
   <div class="flex items-center justify-center gap-6 py-4">
     <img :src="pessoaEsquerda" alt="" class="hidden h-80 self-end lg:block" />
-    <section class="w-full max-w-xl rounded-[10px] bg-white px-6 py-10 shadow-[0_0_20px_0_rgba(0,0,0,0.12)] sm:px-14">
+    <section class="w-full max-w-xl rounded-[10px] bg-surface px-6 py-10 shadow-[0_0_20px_0_rgba(0,0,0,0.12)] sm:px-14">
       <article class="text-center">
-        <h1 class="text-4xl font-bold text-slate-900 sm:text-5xl">{{ title }}</h1>
+        <h1 class="text-4xl font-bold text-ink sm:text-5xl">{{ title }}</h1>
         <RouterLink :to="switchTo" class="mt-2 inline-block text-brand-400 hover:underline">{{ switchText }}</RouterLink>
       </article>
       <slot />

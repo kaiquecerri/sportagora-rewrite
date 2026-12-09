@@ -42,7 +42,7 @@ def _event(description):
     return {
         "sport_id": 1, "title": "Racha", "description": description,
         "starts_at": "2099-01-01T10:00:00Z", "ends_at": "2099-01-01T12:00:00Z",
-        "address": {"uf": "SP", "city": "Barueri"},
+        "address": {"uf": "SP", "city": "Barueri", "street": "Rua A"},
     }
 
 

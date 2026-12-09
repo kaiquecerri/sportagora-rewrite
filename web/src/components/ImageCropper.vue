@@ -111,15 +111,15 @@ onBeforeUnmount(() => URL.revokeObjectURL(src))
 <template>
   <Teleport to="body">
     <div class="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-label="Ajustar imagem">
-      <div class="w-full max-w-lg rounded-2xl bg-white p-5 shadow-2xl">
-        <h2 class="text-lg font-bold text-brand-700">Ajuste o enquadramento</h2>
-        <p class="mt-1 text-sm text-slate-600">Arraste a imagem para posicionar e use o zoom para aproximar.</p>
+      <div class="w-full max-w-lg rounded-2xl bg-surface p-5 shadow-2xl">
+        <h2 class="text-lg font-bold text-heading">Ajuste o enquadramento</h2>
+        <p class="mt-1 text-sm text-ink-soft">Arraste a imagem para posicionar e use o zoom para aproximar.</p>
 
         <div class="mt-4 flex justify-center">
           <div
             ref="frame"
             tabindex="0"
-            class="relative cursor-grab touch-none select-none overflow-hidden bg-slate-200 outline-none ring-2 ring-brand-500 focus-visible:ring-4 active:cursor-grabbing"
+            class="relative cursor-grab touch-none select-none overflow-hidden bg-sunken outline-none ring-2 ring-brand-500 focus-visible:ring-4 active:cursor-grabbing"
             :class="round ? 'rounded-full' : 'rounded-xl'"
             :style="{ width: fw + 'px', height: fh + 'px' }"
             @pointerdown="down"
@@ -137,7 +137,7 @@ onBeforeUnmount(() => URL.revokeObjectURL(src))
               class="pointer-events-none absolute max-w-none"
               :style="{ width: dw + 'px', height: dh + 'px', left: ox + 'px', top: oy + 'px' }"
             />
-            <p v-else-if="failed" class="p-4 text-sm text-red-700">Não foi possível abrir esta imagem.</p>
+            <p v-else-if="failed" class="p-4 text-sm text-danger">Não foi possível abrir esta imagem.</p>
           </div>
         </div>
 

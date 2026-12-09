@@ -216,7 +216,7 @@ def test_patch_changes_sport_and_address(client, db):
     org = _user(db)
     ev = make_event(db, owner=org)
     futsal = get_sport(db, "Futsal")
-    body = {"sport_id": futsal.id, "address": {"uf": "rj", "city": "Niterói"}}
+    body = {"sport_id": futsal.id, "address": {"uf": "rj", "city": "Niterói", "street": "Rua B"}}
     r = client.patch(f"/events/{ev.id}", json=body, headers=_h(org))
     assert r.status_code == 200
     assert r.json()["sport"]["name"] == "Futsal"

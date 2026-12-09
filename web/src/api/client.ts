@@ -1,3 +1,5 @@
+import { describeValidation, type ValidationItem } from '@/lib/messages'
+
 export class ApiError extends Error {
   readonly status: number
 
@@ -36,27 +38,11 @@ export function setUnauthorizedHandler(handler: (() => void) | null): void {
   onUnauthorized = handler
 }
 
-interface ValidationItem {
-  loc?: (string | number)[]
-  msg?: string
-}
-
 export function extractMessage(data: unknown, fallback: string): string {
   if (typeof data !== 'object' || data === null || !('detail' in data)) return fallback
   const detail = (data as { detail: unknown }).detail
   if (typeof detail === 'string') return detail
-  if (Array.isArray(detail)) {
-    return (
-      (detail as ValidationItem[])
-        .map((item) => {
-          const field = item.loc?.slice(1).join('.')
-          const msg = (item.msg ?? '').replace(/^Value error, /, '')
-          return field ? `${field}: ${msg}` : msg
-        })
-        .filter(Boolean)
-        .join('; ') || fallback
-    )
-  }
+  if (Array.isArray(detail)) return describeValidation(detail as ValidationItem[]) || fallback
   return fallback
 }
 

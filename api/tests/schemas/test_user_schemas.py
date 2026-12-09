@@ -161,6 +161,7 @@ def test_user_read_has_exactly_the_public_fields():
         "permission",
         "icon",
         "banner",
+        "birth_date",
         "created_at",
     }
 

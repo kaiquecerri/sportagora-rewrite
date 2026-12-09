@@ -2,8 +2,8 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { api, type EventItem, type Ticket } from '@/api'
+import { confirmDialog } from '@/lib/confirm'
 import ErrorMessage from '@/components/ErrorMessage.vue'
-import ImageUpload from '@/components/ImageUpload.vue'
 import { formatDateTime, formatMoney, hasStarted } from '@/lib/format'
 import { useAuthStore } from '@/stores/auth'
 
@@ -111,16 +111,14 @@ async function addTicket() {
   }
 }
 
-async function uploadBanner(file: File) {
-  event.value = await api.uploadEventBanner(props.id, file)
-}
-
-async function removeBanner() {
-  event.value = await api.removeEventBanner(props.id)
-}
-
 async function removeEvent() {
-  if (!window.confirm('Desativar este evento? Ele deixará de aparecer para todos.')) return
+  const ok = await confirmDialog({
+    title: 'Desativar evento',
+    message: 'O evento deixará de aparecer para todos. Deseja continuar?',
+    confirmText: 'Desativar',
+    danger: true,
+  })
+  if (!ok) return
   try {
     await api.deleteEvent(props.id)
     await router.push({ name: 'home' })
@@ -133,7 +131,7 @@ onMounted(load)
 </script>
 
 <template>
-  <p v-if="loading" class="text-slate-500">Carregando…</p>
+  <p v-if="loading" class="text-ink-mute">Carregando…</p>
 
   <section v-else-if="error">
     <ErrorMessage :message="error" />
@@ -141,38 +139,37 @@ onMounted(load)
   </section>
 
   <article v-else-if="event">
-    <RouterLink :to="{ name: 'home' }" class="text-sm text-brand-700 hover:underline">← Todos os eventos</RouterLink>
+    <RouterLink :to="{ name: 'home' }" class="text-sm text-heading hover:underline">← Todos os eventos</RouterLink>
 
-    <img
-      v-if="event.banner"
-      :src="event.banner"
-      :alt="event.title"
-      class="mt-3 aspect-video max-h-96 w-full rounded-3xl object-cover shadow-lg"
-    />
-
-    <header class="mt-3">
-      <span class="rounded-full bg-accent-400 px-3 py-1 text-xs font-bold text-slate-900">
-        {{ event.sport.name }}
-      </span>
-      <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-brand-700">{{ event.title }}</h1>
-      <p class="mt-2 first-letter:uppercase text-slate-600">
-        {{ formatDateTime(event.starts_at) }} até {{ formatDateTime(event.ends_at) }}
-      </p>
-      <p class="text-slate-600">
-        <template v-if="event.address.street">{{ event.address.street }}, {{ event.address.house_number }} · </template>
-        {{ event.address.city }} · {{ event.address.uf }}
-      </p>
-    </header>
-
-    <div class="rich-content mt-6" v-html="event.description" />
+    <div class="card mt-3 overflow-hidden">
+      <img
+        v-if="event.banner"
+        :src="event.banner"
+        :alt="event.title"
+        class="aspect-video max-h-96 w-full object-cover"
+      />
+      <div class="p-6">
+        <span class="rounded-full bg-accent-400 px-3 py-1 text-xs font-bold text-slate-900">{{ event.sport.name }}</span>
+        <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-heading">{{ event.title }}</h1>
+        <p class="mt-2 font-medium first-letter:uppercase text-ink-soft">
+          {{ formatDateTime(event.starts_at) }} até {{ formatDateTime(event.ends_at) }}
+        </p>
+        <p class="text-ink-mute">
+          {{ event.address.street }}<template v-if="event.address.house_number">, {{ event.address.house_number }}</template>
+          <template v-if="event.address.district"> · {{ event.address.district }}</template>
+          · {{ event.address.city }}/{{ event.address.uf }}
+        </p>
+        <div class="rich-content mt-5 border-t border-line pt-5" v-html="event.description" />
+      </div>
+    </div>
 
     <h2 class="mt-10 text-xl font-bold">Ingressos</h2>
     <ErrorMessage v-if="actionError" :message="actionError" class="mt-3" />
-    <p v-if="success" role="status" class="mt-3 rounded-lg border border-brand-100 bg-brand-50 px-3 py-2 text-sm text-brand-700">
+    <p v-if="success" role="status" class="mt-3 rounded-lg border border-brand-soft bg-brand-soft px-3 py-2 text-sm text-heading">
       {{ success }}
     </p>
 
-    <p v-if="tickets.length === 0" class="mt-3 text-slate-500">Ainda não há ingressos disponíveis.</p>
+    <p v-if="tickets.length === 0" class="mt-3 text-ink-mute">Ainda não há ingressos disponíveis.</p>
     <ul v-else class="mt-3 space-y-3">
       <li v-for="ticket in tickets" :key="ticket.id" class="card p-4">
        <form v-if="editing === ticket.id" class="grid gap-3 sm:grid-cols-4" @submit.prevent="saveEdit(ticket)">
@@ -188,7 +185,7 @@ onMounted(load)
           <label class="label" :for="`e-qty-${ticket.id}`">Quantidade</label>
           <input :id="`e-qty-${ticket.id}`" v-model.number="edit.quantity" class="input" type="number" :min="Math.max(1, ticket.sold)" max="100000" required />
         </div>
-        <p class="text-xs text-slate-500 sm:col-span-4">{{ ticket.sold }} já vendido(s): a quantidade não pode ser menor que isso.</p>
+        <p class="text-xs text-ink-mute sm:col-span-4">{{ ticket.sold }} já vendido(s): a quantidade não pode ser menor que isso.</p>
         <div class="flex gap-2 sm:col-span-4">
           <button class="btn-primary" :disabled="savingEdit">{{ savingEdit ? 'Salvando…' : 'Salvar' }}</button>
           <button type="button" class="btn-secondary" @click="editing = null">Cancelar</button>
@@ -197,7 +194,7 @@ onMounted(load)
        <div v-else class="flex items-center justify-between gap-4">
         <div>
           <p class="font-semibold">{{ ticket.name }}</p>
-          <p class="text-sm text-slate-500">
+          <p class="text-sm text-ink-mute">
             {{ ticket.available > 0 ? `${ticket.available} de ${ticket.quantity} disponíveis` : 'Esgotado' }}
           </p>
         </div>
@@ -218,16 +215,6 @@ onMounted(load)
 
     <section v-if="isOwner" class="card mt-10 space-y-4 p-5">
       <h2 class="text-lg font-bold">Gerenciar evento</h2>
-      <ImageUpload
-        label="Imagem de capa"
-        :src="event.banner"
-        :removable="!!event.banner"
-        :aspect="16 / 9"
-        :output-width="1280"
-        preview-class="aspect-video w-48"
-        :upload="uploadBanner"
-        :remove="removeBanner"
-      />
       <form class="grid gap-3 sm:grid-cols-4" @submit.prevent="addTicket">
         <div class="sm:col-span-2">
           <label class="label" for="t-name">Novo ingresso</label>
@@ -243,7 +230,10 @@ onMounted(load)
         </div>
         <button class="btn-primary sm:col-span-4 sm:w-fit" :disabled="savingTicket">Adicionar ingresso</button>
       </form>
-      <button class="btn-danger" @click="removeEvent">Desativar evento</button>
+      <div class="flex flex-wrap gap-2">
+        <RouterLink :to="{ name: 'event-edit', params: { id: event.id } }" class="btn-primary">Editar evento</RouterLink>
+        <button class="btn-danger" @click="removeEvent">Desativar evento</button>
+      </div>
     </section>
   </article>
 </template>

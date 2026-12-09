@@ -14,7 +14,7 @@ def _base(**over):
         "description": " desc ",
         "starts_at": start,
         "ends_at": start + timedelta(hours=1),
-        "address": {"uf": " sp ", "city": " Barueri "},
+        "address": {"uf": " sp ", "city": " Barueri ", "street": " Rua A "},
     }
     data.update(over)
     return data

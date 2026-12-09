@@ -18,6 +18,13 @@ export const routes = [
     meta: { requiresAuth: true, requiresOrganizer: true },
   },
   {
+    path: '/events/:id(\\d+)/edit',
+    name: 'event-edit',
+    component: () => import('@/views/EventFormView.vue'),
+    props: (route: RouteLocationNormalized) => ({ id: Number(route.params.id) }),
+    meta: { requiresAuth: true, requiresOrganizer: true },
+  },
+  {
     path: '/events/:id(\\d+)',
     name: 'event',
     component: () => import('@/views/EventView.vue'),

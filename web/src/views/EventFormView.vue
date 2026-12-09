@@ -1,18 +1,41 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { api, type Sport } from '@/api'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { RouterLink, useRouter } from 'vue-router'
+import { api, type EventItem, type Sport } from '@/api'
 import ErrorMessage from '@/components/ErrorMessage.vue'
-import { localInputToIso } from '@/lib/format'
-import RichTextEditor from '@/components/RichTextEditor.vue'
 import ImageCropper from '@/components/ImageCropper.vue'
+import ImageUpload from '@/components/ImageUpload.vue'
+import RichTextEditor from '@/components/RichTextEditor.vue'
+import { formatCep, lookupCep, onlyCepDigits } from '@/lib/cep'
+import { isoToLocalInput, localInputToIso } from '@/lib/format'
 import { validateImageFile } from '@/lib/media'
+
+// Sem `id` = criar evento; com `id` = editar.
+const props = defineProps<{ id?: number }>()
+const editing = computed(() => props.id !== undefined)
 
 const router = useRouter()
 const sports = ref<Sport[]>([])
+const original = ref<EventItem | null>(null)
 const error = ref('')
 const loading = ref(false)
+const loadingEvent = ref(false)
 
+const form = reactive({
+  title: '',
+  description: '',
+  sportId: '',
+  startsAt: '',
+  endsAt: '',
+  cep: '',
+  street: '',
+  houseNumber: '',
+  district: '',
+  city: '',
+  uf: '',
+})
+
+// ---------- capa (obrigatória) ----------
 const pickedBanner = ref<File | null>(null)
 const bannerFile = ref<File | null>(null)
 const bannerPreview = ref('')
@@ -22,9 +45,6 @@ function onBanner(e: Event) {
   const file = input.files?.[0] ?? null
   input.value = ''
   error.value = ''
-  if (bannerPreview.value) URL.revokeObjectURL(bannerPreview.value)
-  bannerPreview.value = ''
-  bannerFile.value = null
   if (!file) return
   const problem = validateImageFile(file)
   if (problem) {
@@ -37,72 +57,174 @@ function onBanner(e: Event) {
 function onBannerCropped(file: File) {
   pickedBanner.value = null
   bannerFile.value = file
+  if (bannerPreview.value) URL.revokeObjectURL(bannerPreview.value)
   bannerPreview.value = URL.createObjectURL(file)
 }
 
-const form = reactive({
-  title: '',
-  description: '',
-  sportId: '',
-  startsAt: '',
-  endsAt: '',
-  uf: '',
-  city: '',
-  street: '',
-  houseNumber: '',
-  district: '',
-  cep: '',
-})
+onBeforeUnmount(() => bannerPreview.value && URL.revokeObjectURL(bannerPreview.value))
 
-async function submit() {
-  if (!form.description.replace(/<[^>]*>|&nbsp;|\s/g, '')) {
-    error.value = 'Escreva a descrição do evento.'
-    return
-  }
-  loading.value = true
-  error.value = ''
-  try {
-    const created = await api.createEvent({
-      sport_id: Number(form.sportId),
-      title: form.title,
-      description: form.description,
-      starts_at: localInputToIso(form.startsAt),
-      ends_at: localInputToIso(form.endsAt),
-      address: {
-        uf: form.uf,
-        city: form.city,
-        // campos opcionais vazios não são enviados (a API recusa string vazia no CEP)
-        ...(form.street && { street: form.street }),
-        ...(form.houseNumber && { house_number: form.houseNumber }),
-        ...(form.district && { district: form.district }),
-        ...(form.cep && { cep: form.cep.replace(/\D/g, '') }),
-      },
-    })
-    if (bannerFile.value) {
-      // O evento já existe; se só a imagem falhar, dá para enviá-la de novo na página do evento.
-      await api.uploadEventBanner(created.id, bannerFile.value).catch(() => undefined)
+async function replaceBanner(file: File) {
+  original.value = await api.uploadEventBanner(props.id!, file)
+}
+
+// ---------- CEP ----------
+const cepStatus = ref<'idle' | 'loading' | 'ok' | 'notfound' | 'error'>('idle')
+
+watch(
+  () => form.cep,
+  async (value) => {
+    const digits = onlyCepDigits(value)
+    if (value !== formatCep(value)) form.cep = formatCep(value)
+    if (digits.length < 8) {
+      cepStatus.value = 'idle'
+      return
     }
-    await router.push({ name: 'event', params: { id: created.id } })
+    cepStatus.value = 'loading'
+    try {
+      const found = await lookupCep(digits)
+      if (onlyCepDigits(form.cep) !== digits) return // o usuário já mudou o CEP
+      if (!found) {
+        cepStatus.value = 'notfound'
+        return
+      }
+      // só preenche o que o CEP traz; ruas genéricas (CEP de cidade pequena) ficam para o usuário
+      if (found.street) form.street = found.street
+      if (found.district) form.district = found.district
+      form.city = found.city
+      form.uf = found.uf
+      cepStatus.value = 'ok'
+    } catch {
+      cepStatus.value = 'error'
+    }
+  },
+)
+
+// ---------- carregar (edição) ----------
+async function loadEvent() {
+  loadingEvent.value = true
+  try {
+    const ev = await api.getEvent(props.id!)
+    original.value = ev
+    Object.assign(form, {
+      title: ev.title,
+      description: ev.description,
+      sportId: String(ev.sport.id),
+      startsAt: isoToLocalInput(ev.starts_at),
+      endsAt: isoToLocalInput(ev.ends_at),
+      cep: formatCep(ev.address.cep ?? ''),
+      street: ev.address.street ?? '',
+      houseNumber: ev.address.house_number ?? '',
+      district: ev.address.district ?? '',
+      city: ev.address.city ?? '',
+      uf: ev.address.uf ?? '',
+    })
+    if (new Date(ev.starts_at) <= new Date()) error.value = 'Este evento já começou e não pode mais ser editado.'
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Não foi possível criar o evento'
+    error.value = e instanceof Error ? e.message : 'Erro ao carregar o evento'
   } finally {
-    loading.value = false
+    loadingEvent.value = false
   }
 }
 
 onMounted(async () => {
+  void (editing.value ? loadEvent() : Promise.resolve())
   try {
     sports.value = await api.listSports()
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'Erro ao carregar os esportes'
   }
 })
+
+// ---------- validação no navegador (mensagens claras antes de ir ao servidor) ----------
+const startsChanged = computed(
+  () => !editing.value || (original.value && localInputToIso(form.startsAt) !== new Date(original.value.starts_at).toISOString()),
+)
+
+function validate(): string {
+  if (!form.description.replace(/<[^>]*>|&nbsp;|\s/g, '')) return 'Escreva a descrição do evento.'
+  if (!editing.value && !bannerFile.value) return 'Escolha a imagem de capa do evento.'
+  if (editing.value && !original.value?.banner && !bannerFile.value) return 'Escolha a imagem de capa do evento.'
+  const start = new Date(form.startsAt)
+  const end = new Date(form.endsAt)
+  if (startsChanged.value && start.getTime() <= Date.now()) return 'O início do evento precisa ser em uma data e hora futuras.'
+  if (end.getTime() <= start.getTime()) return 'O fim do evento precisa ser depois do início.'
+  if (onlyCepDigits(form.cep).length !== 8 && form.cep) return 'CEP incompleto: informe os 8 números.'
+  return ''
+}
+
+function address() {
+  return {
+    uf: form.uf,
+    city: form.city,
+    street: form.street,
+    // opcionais vazios não são enviados (a API recusa string vazia no CEP)
+    ...(form.houseNumber && { house_number: form.houseNumber }),
+    ...(form.district && { district: form.district }),
+    ...(onlyCepDigits(form.cep).length === 8 && { cep: onlyCepDigits(form.cep) }),
+  }
+}
+
+async function submit() {
+  error.value = validate()
+  if (error.value) return
+  loading.value = true
+  try {
+    if (editing.value) {
+      const changes: Parameters<typeof api.updateEvent>[1] = {
+        sport_id: Number(form.sportId),
+        title: form.title,
+        description: form.description,
+        ends_at: localInputToIso(form.endsAt),
+        address: address(),
+      }
+      if (startsChanged.value) changes.starts_at = localInputToIso(form.startsAt)
+      await api.updateEvent(props.id!, changes)
+      if (bannerFile.value) await api.uploadEventBanner(props.id!, bannerFile.value)
+      await router.push({ name: 'event', params: { id: props.id } })
+      return
+    }
+
+    const created = await api.createEvent({
+      sport_id: Number(form.sportId),
+      title: form.title,
+      description: form.description,
+      starts_at: localInputToIso(form.startsAt),
+      ends_at: localInputToIso(form.endsAt),
+      address: address(),
+    })
+    try {
+      await api.uploadEventBanner(created.id, bannerFile.value!)
+    } catch (e) {
+      // a capa é obrigatória: sem ela o evento não fica no ar
+      await api.deleteEvent(created.id).catch(() => undefined)
+      throw e
+    }
+    await router.push({ name: 'event', params: { id: created.id } })
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : 'Não foi possível salvar o evento'
+  } finally {
+    loading.value = false
+  }
+}
+
+const cepHint = computed(
+  () =>
+    ({
+      idle: 'Digite o CEP para preencher o endereço automaticamente.',
+      loading: 'Buscando endereço…',
+      ok: 'Endereço preenchido pelo CEP. Confira e ajuste se precisar.',
+      notfound: 'CEP não encontrado. Preencha o endereço manualmente.',
+      error: 'Não foi possível consultar o CEP agora. Preencha o endereço manualmente.',
+    })[cepStatus.value],
+)
 </script>
 
 <template>
   <section class="mx-auto max-w-2xl">
-    <h1 class="text-2xl font-extrabold text-brand-700">Criar evento</h1>
-    <form class="card mt-6 space-y-4 p-6" @submit.prevent="submit">
+    <h1 class="text-2xl font-extrabold text-heading">{{ editing ? 'Editar evento' : 'Criar evento' }}</h1>
+    <p v-if="loadingEvent" class="mt-6 text-ink-mute">Carregando…</p>
+
+    <form v-else class="card mt-6 space-y-4 p-6" @submit.prevent="submit">
       <ErrorMessage v-if="error" :message="error" />
 
       <div>
@@ -113,24 +235,46 @@ onMounted(async () => {
         <label class="label" for="description">Descrição</label>
         <RichTextEditor id="description" v-model="form.description" placeholder="Conte os detalhes do evento…" />
       </div>
+
       <div>
-        <label class="label" for="banner">Imagem de capa (opcional)</label>
-        <input id="banner" type="file" accept="image/jpeg,image/png,image/webp" class="input" @change="onBanner" />
-        <ImageCropper
-          v-if="pickedBanner"
-          :file="pickedBanner"
-          :aspect="16 / 9"
-          :output-width="1280"
-          @confirm="onBannerCropped"
-          @cancel="pickedBanner = null"
-        />
-        <img v-if="bannerPreview" :src="bannerPreview" alt="Prévia da capa" class="mt-2 aspect-video w-56 rounded-xl object-cover" />
+        <template v-if="editing && original?.banner">
+          <ImageUpload
+            label="Imagem de capa"
+            :src="original.banner"
+            :removable="false"
+            :aspect="16 / 9"
+            :output-width="1280"
+            preview-class="aspect-video w-48"
+            :upload="replaceBanner"
+          />
+        </template>
+        <template v-else>
+          <label class="label" for="banner">Imagem de capa (obrigatória)</label>
+          <input
+            id="banner"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            class="input"
+            :required="!bannerFile"
+            @change="onBanner"
+          />
+          <img v-if="bannerPreview" :src="bannerPreview" alt="Prévia da capa" class="mt-2 aspect-video w-56 rounded-xl object-cover" />
+          <ImageCropper
+            v-if="pickedBanner"
+            :file="pickedBanner"
+            :aspect="16 / 9"
+            :output-width="1280"
+            @confirm="onBannerCropped"
+            @cancel="pickedBanner = null"
+          />
+        </template>
       </div>
+
       <div>
         <label class="label" for="sport">Esporte</label>
         <select id="sport" v-model="form.sportId" class="input" required>
           <option value="" disabled>Selecione</option>
-          <option v-for="sport in sports" :key="sport.id" :value="sport.id">{{ sport.name }}</option>
+          <option v-for="sport in sports" :key="sport.id" :value="String(sport.id)">{{ sport.name }}</option>
         </select>
       </div>
 
@@ -147,33 +291,39 @@ onMounted(async () => {
 
       <fieldset class="grid gap-4 sm:grid-cols-6">
         <legend class="label">Local</legend>
+        <div class="sm:col-span-6">
+          <label class="label" for="cep">CEP</label>
+          <input id="cep" v-model="form.cep" class="input sm:max-w-48" inputmode="numeric" maxlength="9" placeholder="06400-000" />
+          <p class="mt-1 text-xs text-ink-mute" role="status">{{ cepHint }}</p>
+        </div>
+        <div class="sm:col-span-4">
+          <label class="label" for="street">Rua</label>
+          <input id="street" v-model="form.street" class="input" minlength="2" maxlength="100" required />
+        </div>
         <div class="sm:col-span-2">
-          <label class="label" for="city">Cidade</label>
-          <input id="city" v-model="form.city" class="input" maxlength="60" required />
-        </div>
-        <div>
-          <label class="label" for="uf">UF</label>
-          <input id="uf" v-model="form.uf" class="input uppercase" minlength="2" maxlength="2" required />
-        </div>
-        <div class="sm:col-span-3">
-          <label class="label" for="street">Rua (opcional)</label>
-          <input id="street" v-model="form.street" class="input" maxlength="100" />
-        </div>
-        <div>
           <label class="label" for="number">Número</label>
           <input id="number" v-model="form.houseNumber" class="input" maxlength="6" />
         </div>
-        <div class="sm:col-span-3">
+        <div class="sm:col-span-6">
           <label class="label" for="district">Bairro</label>
           <input id="district" v-model="form.district" class="input" maxlength="100" />
         </div>
+        <div class="sm:col-span-4">
+          <label class="label" for="city">Cidade</label>
+          <input id="city" v-model="form.city" class="input" minlength="2" maxlength="60" required />
+        </div>
         <div class="sm:col-span-2">
-          <label class="label" for="cep">CEP</label>
-          <input id="cep" v-model="form.cep" class="input" inputmode="numeric" maxlength="9" placeholder="06400-000" />
+          <label class="label" for="uf">UF</label>
+          <input id="uf" v-model="form.uf" class="input uppercase" minlength="2" maxlength="2" required />
         </div>
       </fieldset>
 
-      <button class="btn-primary" :disabled="loading">{{ loading ? 'Criando…' : 'Criar evento' }}</button>
+      <div class="flex flex-wrap gap-2">
+        <button class="btn-primary" :disabled="loading">
+          {{ loading ? 'Salvando…' : editing ? 'Salvar alterações' : 'Criar evento' }}
+        </button>
+        <RouterLink v-if="editing" :to="{ name: 'event', params: { id: props.id } }" class="btn-secondary">Cancelar</RouterLink>
+      </div>
     </form>
   </section>
 </template>

@@ -123,7 +123,7 @@ def test_organizer_endpoint_requires_login(client):
 
 
 # ---------- PATCH /users/me ----------
-def _auth(db, **kw):
+def _mkuser(db, **kw):
     from app.core.security import create_access_token
     from app.models import AccountStatus
     from tests.factories import make_user
@@ -133,7 +133,7 @@ def _auth(db, **kw):
 
 
 def test_update_profile_changes_only_sent_fields(client, db):
-    user, h = _auth(db)
+    user, h = _mkuser(db)
     old_email = user.email
     r = client.patch("/users/me", json={"name": "  Novo Nome  ", "birth_date": "2000-05-17"}, headers=h)
     assert r.status_code == 200
@@ -143,8 +143,8 @@ def test_update_profile_changes_only_sent_fields(client, db):
 
 
 def test_update_profile_email_is_normalized_and_unique(client, db):
-    _, h = _auth(db)
-    other, _ = _auth(db)
+    _, h = _mkuser(db)
+    other, _ = _mkuser(db)
     assert client.patch("/users/me", json={"email": other.email}, headers=h).status_code == 409
     r = client.patch("/users/me", json={"email": "NOVO@Exemplo.COM"}, headers=h)
     assert r.status_code == 200 and r.json()["email"] == "novo@exemplo.com"
@@ -164,7 +164,7 @@ def test_update_profile_email_is_normalized_and_unique(client, db):
     ],
 )
 def test_update_profile_rejects_invalid_or_forbidden_fields(client, db, body):
-    _, h = _auth(db)
+    _, h = _mkuser(db)
     assert client.patch("/users/me", json=body, headers=h).status_code == 422
 
 
@@ -175,7 +175,7 @@ def test_update_profile_requires_login(client):
 # ---------- POST /users/me/password ----------
 def test_change_password_flow(client, db):
     from app.core.security import hash_password
-    user, h = _auth(db)
+    user, h = _mkuser(db)
     user.password_hash = hash_password("senha-antiga-1")
     db.flush()
     bad = client.post("/users/me/password", json={"current_password": "errada", "new_password": "senha-nova-123"}, headers=h)
@@ -188,6 +188,6 @@ def test_change_password_flow(client, db):
 
 
 def test_change_password_validates_new_password_and_login(client, db):
-    _, h = _auth(db)
+    _, h = _mkuser(db)
     assert client.post("/users/me/password", json={"current_password": "x", "new_password": "curta"}, headers=h).status_code == 422
     assert client.post("/users/me/password", json={"current_password": "x", "new_password": "senha-nova-123"}).status_code == 401

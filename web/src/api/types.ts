@@ -5,6 +5,7 @@ export interface User {
   name: string
   email: string
   permission: Permission
+  birth_date: string | null
   icon: string | null
   banner: string | null
   created_at: string
@@ -33,8 +34,8 @@ export interface Address {
 export interface AddressInput {
   uf: string
   city: string
+  street: string
   cep?: string
-  street?: string
   district?: string
   house_number?: string
   complement?: string
@@ -69,6 +70,14 @@ export interface EventInput {
   starts_at: string
   ends_at: string
   address: AddressInput
+}
+
+export type EventUpdateInput = Partial<EventInput>
+
+export interface ProfileInput {
+  name?: string
+  email?: string
+  birth_date?: string
 }
 
 export interface EventFilters {

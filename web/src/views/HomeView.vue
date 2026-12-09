@@ -144,7 +144,7 @@ onMounted(async () => {
     </div>
 
     <!-- Filtro rápido por esporte -->
-    <h2 class="mt-10 text-2xl font-extrabold text-brand-700">Escolha seu esporte</h2>
+    <h2 class="mt-10 text-2xl font-extrabold text-heading">Escolha seu esporte</h2>
     <div class="mt-4 flex gap-5 overflow-x-auto pb-3" role="group" aria-label="Filtro rápido por esporte">
       <button
         type="button"
@@ -153,7 +153,7 @@ onMounted(async () => {
         @click="pickSport('')"
       >
         <span
-          class="grid h-20 w-20 place-items-center rounded-full border-4 bg-white text-2xl shadow transition hover:scale-105"
+          class="grid h-20 w-20 place-items-center rounded-full border-4 bg-surface text-2xl shadow transition hover:scale-105"
           :class="filters.sportId === '' ? 'border-brand-500' : 'border-transparent'"
         >★</span>
         Todos
@@ -167,7 +167,7 @@ onMounted(async () => {
         @click="pickSport(sport.id)"
       >
         <span
-          class="grid h-20 w-20 place-items-center overflow-hidden rounded-full border-4 bg-white shadow transition hover:scale-105"
+          class="grid h-20 w-20 place-items-center overflow-hidden rounded-full border-4 bg-surface shadow transition hover:scale-105"
           :class="filters.sportId === String(sport.id) ? 'border-brand-500' : 'border-transparent'"
         >
           <img v-if="sportIconSrc(sport)" :src="sportIconSrc(sport)!" alt="" class="h-full w-full object-cover" />
@@ -193,12 +193,12 @@ onMounted(async () => {
       </div>
     </form>
 
-    <h2 class="mt-10 text-2xl font-extrabold text-brand-700">Próximos eventos</h2>
+    <h2 class="mt-10 text-2xl font-extrabold text-heading">Próximos eventos</h2>
     <ErrorMessage v-if="error" :message="error" class="mt-4" />
-    <p v-else-if="loading && !page" class="mt-6 text-slate-500">Carregando…</p>
+    <p v-else-if="loading && !page" class="mt-6 text-ink-mute">Carregando…</p>
 
     <template v-else-if="page">
-      <p v-if="page.items.length === 0" class="mt-6 rounded-2xl border-2 border-dashed border-slate-300 bg-white/60 p-10 text-center text-slate-500">
+      <p v-if="page.items.length === 0" class="mt-6 rounded-2xl border-2 border-dashed border-line bg-white/60 p-10 text-center text-ink-mute">
         Nenhum evento encontrado. Tente mudar os filtros.
       </p>
       <div v-else class="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" :class="{ 'opacity-60': loading }">
@@ -207,7 +207,7 @@ onMounted(async () => {
 
       <nav v-if="totalPages > 1" class="mt-8 flex items-center justify-center gap-4 text-sm">
         <button class="btn-secondary" :disabled="currentPage === 1 || loading" @click="go(-1)">Anterior</button>
-        <span class="font-medium text-slate-700">Página {{ currentPage }} de {{ totalPages }}</span>
+        <span class="font-medium text-ink-soft">Página {{ currentPage }} de {{ totalPages }}</span>
         <button class="btn-secondary" :disabled="currentPage === totalPages || loading" @click="go(1)">Próxima</button>
       </nav>
     </template>

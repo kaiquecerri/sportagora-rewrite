@@ -92,12 +92,12 @@ describe('extractMessage', () => {
   it('junta erros de validação do FastAPI (422) e remove o prefixo técnico', () => {
     const data = {
       detail: [
-        { loc: ['body', 'email'], msg: 'value is not a valid email address' },
-        { loc: ['body', 'starts_at'], msg: 'Value error, A data de início deve estar no futuro' },
+        { loc: ['body', 'email'], msg: 'value is not a valid email address', type: 'value_error' },
+        { loc: ['body', 'starts_at'], msg: 'Value error, A data de início deve estar no futuro', type: 'value_error' },
       ],
     }
     expect(extractMessage(data, 'fallback')).toBe(
-      'email: value is not a valid email address; starts_at: A data de início deve estar no futuro',
+      'E-mail: Value is not a valid email address; Início: A data de início deve estar no futuro',
     )
   })
 

@@ -9,7 +9,7 @@ const to = (meta: RouteLocationNormalized['meta'], fullPath = '/alvo') =>
   ({ meta, fullPath }) as RouteLocationNormalized
 
 const userWith = (permission: User['permission']): User => ({
-  id: 1, name: 'M', email: 'm@x.com', permission, icon: null, banner: null, created_at: '',
+  id: 1, name: 'M', email: 'm@x.com', permission, icon: null, banner: null, birth_date: null, created_at: '',
 })
 
 beforeEach(() => {
