@@ -24,6 +24,10 @@ class Settings(BaseSettings):
     login_ip_max_attempts: int = 20
     login_block_minutes: int = 15
 
+    # IPs que não sofrem limite de tentativas (separados por vírgula). TEMPORÁRIO, para testes:
+    # quem usa um IP daqui nunca é bloqueado, então deixe vazio em produção de verdade.
+    throttle_exempt_ips: str = ""
+
     # Links enviados por e-mail (validade em minutos)
     verify_token_minutes: int = 60 * 24
     reset_token_minutes: int = 60

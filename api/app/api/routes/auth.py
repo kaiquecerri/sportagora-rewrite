@@ -49,6 +49,12 @@ def client_ip(request: Request) -> str:
     return request.client.host if request.client else "desconhecido"
 
 
+def _hit(db, request: Request, key: str, *, limit: int, window: timedelta) -> None:
+    """Limite por chamada; IPs em THROTTLE_EXEMPT_IPS não são contados."""
+    if not throttle.is_exempt(client_ip(request)):
+        throttle.hit(db, key, limit=limit, window=window)
+
+
 @router.post("/register", response_model=Message, status_code=status.HTTP_202_ACCEPTED)
 def register(data: UserRegister, request: Request, db: DbSession, background: BackgroundTasks):
     """Cria a conta (inativa até confirmar o e-mail).
@@ -56,7 +62,7 @@ def register(data: UserRegister, request: Request, db: DbSession, background: Ba
     A resposta é a MESMA para e-mail novo ou já cadastrado: ninguém consegue descobrir quem tem conta.
     No caso já cadastrado, o dono do e-mail recebe um aviso.
     """
-    throttle.hit(db, throttle.key_for("register:ip", client_ip(request)), limit=10, window=HOUR)
+    _hit(db, request, throttle.key_for("register:ip", client_ip(request)), limit=10, window=HOUR)
     try:
         user = auth_service.register_user(db, data)
         mail = auth_service.verification_mail(db, user)
@@ -70,7 +76,7 @@ def register(data: UserRegister, request: Request, db: DbSession, background: Ba
 
 @router.post("/verify-email", status_code=status.HTTP_204_NO_CONTENT)
 def verify_email(data: LinkToken, request: Request, db: DbSession):
-    throttle.hit(db, throttle.key_for("link:ip", client_ip(request)), limit=30, window=HOUR)
+    _hit(db, request, throttle.key_for("link:ip", client_ip(request)), limit=30, window=HOUR)
     auth_service.verify_email(db, data.token)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
@@ -78,8 +84,8 @@ def verify_email(data: LinkToken, request: Request, db: DbSession):
 
 @router.post("/resend-verification", response_model=Message, status_code=status.HTTP_202_ACCEPTED)
 def resend_verification(data: EmailIn, request: Request, db: DbSession, background: BackgroundTasks):
-    throttle.hit(db, throttle.key_for("resend:ip", client_ip(request)), limit=10, window=HOUR)
-    throttle.hit(db, throttle.key_for("resend:email", data.email), limit=3, window=HOUR)
+    _hit(db, request, throttle.key_for("resend:ip", client_ip(request)), limit=10, window=HOUR)
+    _hit(db, request, throttle.key_for("resend:email", data.email), limit=3, window=HOUR)
     mail = auth_service.resend_verification_mail(db, data.email)
     db.commit()
     if mail:
@@ -119,8 +125,8 @@ def login(
 
 @router.post("/forgot-password", response_model=Message, status_code=status.HTTP_202_ACCEPTED)
 def forgot_password(data: EmailIn, request: Request, db: DbSession, background: BackgroundTasks):
-    throttle.hit(db, throttle.key_for("forgot:ip", client_ip(request)), limit=10, window=HOUR)
-    throttle.hit(db, throttle.key_for("forgot:email", data.email), limit=3, window=HOUR)
+    _hit(db, request, throttle.key_for("forgot:ip", client_ip(request)), limit=10, window=HOUR)
+    _hit(db, request, throttle.key_for("forgot:email", data.email), limit=3, window=HOUR)
     mail = auth_service.password_reset_mail(db, data.email)
     db.commit()
     if mail:
@@ -130,7 +136,7 @@ def forgot_password(data: EmailIn, request: Request, db: DbSession, background: 
 
 @router.post("/reset-password", status_code=status.HTTP_204_NO_CONTENT)
 def reset_password(data: ResetPasswordIn, request: Request, db: DbSession, background: BackgroundTasks):
-    throttle.hit(db, throttle.key_for("link:ip", client_ip(request)), limit=30, window=HOUR)
+    _hit(db, request, throttle.key_for("link:ip", client_ip(request)), limit=30, window=HOUR)
     try:
         mail = auth_service.reset_password(db, data.token, data.new_password)
     except WeakPasswordError as exc:
@@ -143,7 +149,7 @@ def reset_password(data: ResetPasswordIn, request: Request, db: DbSession, backg
 
 @router.post("/confirm-email-change", status_code=status.HTTP_204_NO_CONTENT)
 def confirm_email_change(data: LinkToken, request: Request, db: DbSession, background: BackgroundTasks):
-    throttle.hit(db, throttle.key_for("link:ip", client_ip(request)), limit=30, window=HOUR)
+    _hit(db, request, throttle.key_for("link:ip", client_ip(request)), limit=30, window=HOUR)
     try:
         mail = users_service.confirm_email_change(db, data.token)
     except EmailAlreadyRegisteredError:

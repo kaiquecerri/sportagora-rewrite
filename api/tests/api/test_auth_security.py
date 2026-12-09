@@ -312,3 +312,21 @@ def test_password_policy_blocks_common_and_personal_passwords(client):
     for pw in ("12345678", "password", "aaaaaaaa", "maria@teste.com", "maria123"):
         r = client.post("/auth/register", json={**base, "email": "maria@teste.com", "password": pw})
         assert r.status_code == 422, pw
+
+
+# ---------- IP liberado (uso temporário em testes) ----------
+def test_exempt_ip_is_never_blocked_but_others_still_are(client, db, monkeypatch):
+    monkeypatch.setattr(settings, "throttle_exempt_ips", "9.9.9.9, testclient")  # IP do TestClient
+    user = _real_user(db)
+    codes = [_login(client, user.email, f"errada-{i}-abc").status_code for i in range(10)]
+    assert set(codes) == {401}  # nunca vira 429
+    assert _login(client, user.email).status_code == 200
+    forgot = [client.post("/auth/forgot-password", json={"email": user.email}).status_code for _ in range(5)]
+    assert set(forgot) == {202}
+
+
+def test_exempt_list_does_not_match_other_ips(client, db, monkeypatch):
+    monkeypatch.setattr(settings, "throttle_exempt_ips", "9.9.9.9")
+    user = _real_user(db)
+    codes = [_login(client, user.email, f"errada-{i}-abc").status_code for i in range(6)]
+    assert codes[-1] == 429

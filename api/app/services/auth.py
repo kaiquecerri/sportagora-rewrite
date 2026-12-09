@@ -147,7 +147,9 @@ def authenticate(db: Session, email: str, password: str, ip: str = "desconhecido
     acct_key = throttle.key_for("login:acct", email)
     ip_key = throttle.key_for("login:ip", ip)
     # bloqueado = nem confere a senha (e a resposta é igual exista a conta ou não)
-    throttle.ensure_not_blocked(db, acct_key, ip_key)
+    exempt = throttle.is_exempt(ip)
+    if not exempt:
+        throttle.ensure_not_blocked(db, acct_key, ip_key)
 
     user = db.scalar(select(User).where(User.email == email))
     if user is None:
@@ -158,6 +160,8 @@ def authenticate(db: Session, email: str, password: str, ip: str = "desconhecido
         password_is_correct = verify_password(password, user.password_hash)
 
     if not password_is_correct or user is None or user.status is not AccountStatus.ATIVADA:
+        if exempt:
+            raise InvalidCredentialsError("E-mail ou senha incorretos")
         window = timedelta(minutes=settings.login_block_minutes)
         block = timedelta(minutes=settings.login_block_minutes)
         locked = throttle.register_failure(

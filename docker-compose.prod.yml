@@ -41,6 +41,8 @@ services:
       SMTP_USER: ${SMTP_USER:?}
       SMTP_PASSWORD: ${SMTP_PASSWORD:?}
       FRONTEND_URL: https://${DOMAIN}
+      # TEMPORÁRIO: IPs sem limite de tentativas (ex.: o seu, para testar). Deixe vazio no uso real.
+      THROTTLE_EXEMPT_IPS: ${THROTTLE_EXEMPT_IPS:-}
     # --workers 2: usa os 2 vCPUs da t3.micro (cada worker abre no máx. 20 conexões ao banco).
     # Tudo numa linha só: no YAML, quebras de linha dentro do sh -c cortariam o comando.
     # --proxy-headers: enxerga o IP real que o Caddy repassa; --root-path /api: o Swagger

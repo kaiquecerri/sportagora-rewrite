@@ -13,8 +13,15 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import delete, select, text
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.exceptions import TooManyAttemptsError
 from app.models import RateLimit
+
+
+def is_exempt(ip: str) -> bool:
+    """IP na lista THROTTLE_EXEMPT_IPS (uso temporário em testes)."""
+    allowed = {x.strip() for x in settings.throttle_exempt_ips.split(",") if x.strip()}
+    return ip in allowed
 
 
 def key_for(*parts: str) -> str:
