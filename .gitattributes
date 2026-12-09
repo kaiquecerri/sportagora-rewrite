@@ -1,0 +1,4 @@
+# Scripts e configs que rodam em Linux precisam de quebra de linha LF (o Windows converte para CRLF e quebra).
+*.sh text eol=lf
+Caddyfile text eol=lf
+*.yml text eol=lf
