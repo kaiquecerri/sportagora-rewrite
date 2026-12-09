@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     BigInteger,
@@ -13,9 +14,13 @@ from sqlalchemy import (
     func,
     true,
 )
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
+
+if TYPE_CHECKING:
+    from app.models.address import Address
+    from app.models.sport import Sport
 
 
 class Event(Base):
@@ -50,3 +55,7 @@ class Event(Base):
         DateTime(timezone=True), onupdate=func.now()
         )
     active: Mapped[bool] = mapped_column(Boolean, server_default=true())
+
+    # lazy="raise": esquecer o joinedload vira erro (e não uma query N+1 escondida)
+    sport: Mapped["Sport"] = relationship(lazy="raise")
+    address: Mapped["Address"] = relationship(lazy="raise")

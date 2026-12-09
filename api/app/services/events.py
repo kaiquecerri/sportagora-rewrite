@@ -1,0 +1,128 @@
+from datetime import UTC, datetime
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session, contains_eager, joinedload
+
+from app.core.exceptions import (
+    EventAlreadyStartedError,
+    EventNotFoundError,
+    InvalidEventDatesError,
+    NotEventOwnerError,
+    SportNotFoundError,
+)
+from app.models import Address, Event, PermissionType, Sport, User
+from app.schemas import EventCreate, EventFilters, EventUpdate
+
+
+def _escape_like(text: str) -> str:
+    return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+def _get_sport(db: Session, sport_id: int) -> Sport:
+    sport = db.get(Sport, sport_id)
+    if sport is None:
+        raise SportNotFoundError("Esporte não encontrado")
+    return sport
+
+
+def _check_can_manage(user: User, event: Event) -> None:
+    if event.user_id != user.id and user.permission is not PermissionType.ADMINISTRADOR:
+        raise NotEventOwnerError("Você não pode alterar este evento")
+
+
+def list_sports(db: Session) -> list[Sport]:
+    return list(db.scalars(select(Sport).order_by(Sport.name)))
+
+
+def create_event(db: Session, owner: User, data: EventCreate) -> Event:
+    sport = _get_sport(db, data.sport_id)
+    address = Address(**data.address.model_dump())
+    event = Event(
+        user_id=owner.id,
+        sport=sport,
+        address=address,
+        title=data.title,
+        description=data.description,
+        starts_at=data.starts_at,
+        ends_at=data.ends_at,
+    )
+    db.add(event)
+    db.flush()
+    return event
+
+
+def get_event(db: Session, event_id: int) -> Event:
+    """Evento ativo com esporte e endereço carregados (1 query)."""
+    event = db.scalar(
+        select(Event)
+        .options(joinedload(Event.sport), joinedload(Event.address))
+        .where(Event.id == event_id, Event.active.is_(True))
+    )
+    if event is None:
+        raise EventNotFoundError("Evento não encontrado")
+    return event
+
+
+def list_events(db: Session, filters: EventFilters) -> tuple[list[Event], int]:
+    """Eventos ativos que ainda não terminaram, ordenados por data de início."""
+    conditions = [Event.active.is_(True), Event.ends_at > datetime.now(UTC)]
+    if filters.sport_id is not None:
+        conditions.append(Event.sport_id == filters.sport_id)
+    if filters.uf is not None:
+        conditions.append(Address.uf == filters.uf.strip().upper())
+    if filters.city is not None:
+        conditions.append(func.lower(Address.city) == filters.city.strip().lower())
+    if filters.q is not None:
+        conditions.append(Event.title.ilike(f"%{_escape_like(filters.q.strip())}%", escape="\\"))
+    if filters.starts_from is not None:
+        conditions.append(Event.starts_at >= filters.starts_from)
+    if filters.starts_to is not None:
+        conditions.append(Event.starts_at <= filters.starts_to)
+
+    total = db.scalar(
+        select(func.count()).select_from(Event).join(Event.address).where(*conditions)
+    )
+    events = db.scalars(
+        select(Event)
+        .join(Event.address)
+        .options(contains_eager(Event.address), joinedload(Event.sport))
+        .where(*conditions)
+        .order_by(Event.starts_at, Event.id)
+        .limit(filters.limit)
+        .offset(filters.offset)
+    ).all()
+    return list(events), total
+
+
+def update_event(db: Session, user: User, event_id: int, data: EventUpdate) -> Event:
+    event = get_event(db, event_id)
+    _check_can_manage(user, event)
+    if event.starts_at <= datetime.now(UTC):
+        raise EventAlreadyStartedError("O evento já começou e não pode ser editado")
+
+    changes = data.model_dump(exclude_unset=True, exclude={"address"})
+    changes = {k: v for k, v in changes.items() if v is not None}
+
+    starts_at = changes.get("starts_at", event.starts_at)
+    ends_at = changes.get("ends_at", event.ends_at)
+    if ends_at <= starts_at:
+        raise InvalidEventDatesError("O fim do evento deve ser depois do início")
+
+    if "sport_id" in changes:
+        event.sport = _get_sport(db, changes.pop("sport_id"))
+    for field, value in changes.items():
+        setattr(event, field, value)
+    if data.address is not None:
+        for field, value in data.address.model_dump().items():
+            setattr(event.address, field, value)
+
+    db.flush()
+    return event
+
+
+def deactivate_event(db: Session, user: User, event_id: int) -> None:
+    """Soft delete: registrations e tickets dependem do evento."""
+    event = get_event(db, event_id)
+    _check_can_manage(user, event)
+    event.active = False
+    db.flush()
