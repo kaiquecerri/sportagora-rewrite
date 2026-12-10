@@ -40,6 +40,28 @@ class TicketUpdate(BaseModel):
         return _strip_name(value)
 
 
+class TicketBatchIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    quantity: int = Field(ge=1, le=100_000)
+    value: Decimal = Field(gt=0, max_digits=10, decimal_places=2)
+
+
+class TicketBatchRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    position: int
+    quantity: int
+    value: Decimal
+
+
+class SetBatchesIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    # vazio: remove os lotes, volta a ser preço fixo (ticket.value)
+    batches: list[TicketBatchIn] = Field(default_factory=list, max_length=10)
+
+
 class TicketRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -49,8 +71,22 @@ class TicketRead(BaseModel):
     value: Decimal
     quantity: int
     sold: int
+    # preço do PRÓXIMO ingresso a vender; igual a `value` quando o ingresso não tem lotes
+    current_price: Decimal
+    batches: list[TicketBatchRead] = []
 
     @computed_field
     @property
     def available(self) -> int:
         return self.quantity - self.sold
+
+    @classmethod
+    def build(cls, db, ticket) -> "TicketRead":
+        from app.services.tickets import current_price, list_batches
+
+        return cls(
+            id=ticket.id, event_id=ticket.event_id, name=ticket.name, value=ticket.value,
+            quantity=ticket.quantity, sold=ticket.sold,
+            current_price=current_price(db, ticket) or ticket.value,
+            batches=[TicketBatchRead.model_validate(b) for b in list_batches(db, ticket.id)],
+        )

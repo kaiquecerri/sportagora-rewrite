@@ -8,13 +8,14 @@ recebe SoldOutError. O CHECK `sold <= quantity` do banco é a última barreira.
 from datetime import UTC, datetime
 from decimal import Decimal
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import (
     AlreadyRegisteredError,
     EventClosedError,
     EventNotFoundError,
+    InvalidBatchesError,
     InvalidTicketQuantityError,
     RegistrationNotCancellableError,
     RegistrationNotFoundError,
@@ -24,7 +25,7 @@ from app.core.exceptions import (
     TicketNotPaidError,
     TransferNotAllowedError,
 )
-from app.models import Event, Registration, Ticket, User
+from app.models import Event, Registration, Ticket, TicketBatch, User
 from app.schemas import TicketCreate, TicketUpdate
 from app.services.events import check_can_manage
 
@@ -91,6 +92,33 @@ def update_ticket(db: Session, user: User, ticket_id: int, data: TicketUpdate) -
         from app.services import waitlist
 
         waitlist.promote(db, ticket)
+    return ticket
+
+
+def list_batches(db: Session, ticket_id: int) -> list[TicketBatch]:
+    return list(db.scalars(select(TicketBatch).where(TicketBatch.ticket_id == ticket_id).order_by(TicketBatch.position)))
+
+
+def set_batches(db: Session, user: User, ticket_id: int, batches: list[tuple[int, Decimal]]) -> Ticket:
+    """Define os lotes de preço do ingresso (1º lote vale até esgotar, depois o 2º, etc.).
+
+    Só antes da primeira venda: muda o preço dos lotes depois disso bagunçaria o preço já
+    travado em quem já comprou. Lista vazia remove os lotes: volta a ser preço fixo (ticket.value).
+    """
+    ticket = _lock_ticket(db, ticket_id)
+    event = _event_of(db, ticket)
+    check_can_manage(user, event)
+    if ticket.sold > 0:
+        raise InvalidBatchesError("Este ingresso já tem venda: não é possível mudar os lotes")
+    if batches and sum(q for q, _ in batches) != ticket.quantity:
+        raise InvalidBatchesError("A soma das quantidades dos lotes deve ser igual à quantidade do ingresso")
+
+    db.execute(delete(TicketBatch).where(TicketBatch.ticket_id == ticket.id))
+    for position, (quantity, value) in enumerate(batches, start=1):
+        db.add(TicketBatch(ticket_id=ticket.id, position=position, quantity=quantity, value=value))
+    if batches:
+        ticket.value = batches[0][1]  # preço "nominal" do ingresso: o do 1º lote
+    db.flush()
     return ticket
 
 
@@ -202,11 +230,31 @@ def has_registration(db: Session, user_id: int, event_id: int) -> bool:
     )
 
 
+def current_price(db: Session, ticket: Ticket) -> Decimal | None:
+    """Preço do PRÓXIMO ingresso a vender (olhando quantos já venderam). None: sem lote, usa
+    `ticket.value` direto (preço fixo de sempre)."""
+    batches = list(db.scalars(select(TicketBatch).where(TicketBatch.ticket_id == ticket.id).order_by(TicketBatch.position)))
+    if not batches:
+        return None
+    remaining = ticket.sold
+    for batch in batches:
+        if remaining < batch.quantity:
+            return batch.value
+        remaining -= batch.quantity
+    return batches[-1].value  # não deveria sobrar (soma dos lotes == quantity), mas não deixa sem preço
+
+
+def price_of(registration: Registration, ticket: Ticket) -> Decimal:
+    """Preço cobrado (ou a cobrar) desta inscrição: o lote travado nela, ou o valor fixo do ingresso."""
+    return registration.unit_price if registration.unit_price is not None else Decimal(ticket.value)
+
+
 def create_registration(db: Session, user: User, ticket: Ticket, *, count_as_sold: bool = True) -> Registration:
     """Ocupa uma vaga (ticket já travado e com vaga livre). Grátis nasce paga; os pagos aguardam o pagamento.
 
     `count_as_sold=False`: a vaga já tinha sido reservada antes (ex.: oferta da lista de espera
     confirmada em `waitlist.claim`) — não soma de novo."""
+    unit_price = current_price(db, ticket)  # antes de somar: é o preço de QUEM está comprando agora
     if count_as_sold:
         ticket.sold += 1
     free = ticket.value == 0
@@ -215,6 +263,7 @@ def create_registration(db: Session, user: User, ticket: Ticket, *, count_as_sol
         ticket_id=ticket.id,
         paid_at=_now() if free else None,
         price_paid=Decimal(0) if free else None,
+        unit_price=unit_price,
     )
     db.add(registration)
     db.flush()

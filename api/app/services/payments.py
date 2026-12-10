@@ -84,6 +84,7 @@ def own_pending(db: Session, user: User, registration_id: int) -> tuple[Registra
 def start_payment(db: Session, user: User, registration_id: int) -> Payment | None:
     """Inicia a cobrança. Devolve None quando um cupom de 100% já deixou o ingresso pago."""
     from app.services import coupons
+    from app.services.tickets import price_of
 
     registration, ticket, event = own_pending(db, user, registration_id)
     if registration.paid_at is not None or ticket.value <= 0:
@@ -92,13 +93,14 @@ def start_payment(db: Session, user: User, registration_id: int) -> Payment | No
     if expires <= _now():
         raise PaymentNotAllowedError("A reserva expirou: faça a inscrição novamente")
 
-    amount = Decimal(ticket.value)
+    base_price = price_of(registration, ticket)
+    amount = base_price
     if registration.coupon_id is not None:
         try:
             coupon = coupons.check_usable(db, registration.coupon, registration, event.id)
         except InvalidCouponError as exc:
             raise PaymentNotAllowedError(f"{exc}. Remova o cupom e tente de novo") from exc
-        amount = coupons.discounted(ticket.value, coupon)
+        amount = coupons.discounted(base_price, coupon)
         if amount <= 0:  # 100% de desconto: não há o que cobrar, o ingresso já sai pago
             registration.paid_at = _now()
             registration.price_paid = Decimal(0)

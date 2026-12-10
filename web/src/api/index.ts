@@ -139,6 +139,8 @@ export const api = {
     request<Ticket>(`/events/${eventId}/tickets`, { method: 'POST', body: data }),
   updateTicket: (ticketId: number, data: Partial<TicketInput>) =>
     request<Ticket>(`/tickets/${ticketId}`, { method: 'PATCH', body: data }),
+  setTicketBatches: (ticketId: number, batches: { quantity: number; value: string }[]) =>
+    request<Ticket>(`/tickets/${ticketId}/batches`, { method: 'PUT', body: { batches } }),
   register: (ticketId: number) =>
     request<Registration>(`/tickets/${ticketId}/registrations`, { method: 'POST' }),
   registerGroup: (ticketId: number, emails: string[]) =>

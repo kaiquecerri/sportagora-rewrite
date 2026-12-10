@@ -27,7 +27,14 @@ from app.schemas.registration import (
     TransferIn,
 )
 from app.schemas.sport import SportRead
-from app.schemas.ticket import TicketCreate, TicketRead, TicketUpdate
+from app.schemas.ticket import (
+    SetBatchesIn,
+    TicketBatchIn,
+    TicketBatchRead,
+    TicketCreate,
+    TicketRead,
+    TicketUpdate,
+)
 from app.schemas.user import (
     AccountDelete,
     MyPlan,
@@ -68,7 +75,10 @@ __all__ = [
     "RegistrationRead",
     "RepeatIn",
     "ResetPasswordIn",
+    "SetBatchesIn",
     "SportRead",
+    "TicketBatchIn",
+    "TicketBatchRead",
     "TicketCreate",
     "TicketRead",
     "TicketUpdate",

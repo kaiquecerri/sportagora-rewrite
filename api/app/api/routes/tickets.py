@@ -6,6 +6,7 @@ from app.core.exceptions import (
     AlreadyWaitingError,
     EventClosedError,
     EventNotFoundError,
+    InvalidBatchesError,
     InvalidTicketQuantityError,
     NotEventOwnerError,
     NotSoldOutError,
@@ -22,6 +23,7 @@ from app.schemas import (
     GroupRegistrationIn,
     GroupRegistrationItem,
     RegistrationRead,
+    SetBatchesIn,
     TicketCreate,
     TicketRead,
     TicketUpdate,
@@ -38,9 +40,10 @@ _FORBIDDEN = "Você não pode alterar este evento"
 @router.get("/events/{event_id}/tickets", response_model=list[TicketRead])
 def list_tickets(event_id: int, db: DbSession):
     try:
-        return tickets_service.list_tickets(db, event_id)
+        tickets = tickets_service.list_tickets(db, event_id)
     except EventNotFoundError:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Evento não encontrado")
+    return [TicketRead.build(db, t) for t in tickets]
 
 
 @router.post(
@@ -55,7 +58,7 @@ def create_ticket(event_id: int, data: TicketCreate, user: CurrentOrganizer, db:
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail=_FORBIDDEN)
     except EventClosedError as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc))
-    result = TicketRead.model_validate(ticket)
+    result = TicketRead.build(db, ticket)
     db.commit()
     return result
 
@@ -72,7 +75,23 @@ def update_ticket(ticket_id: int, data: TicketUpdate, user: CurrentOrganizer, db
         raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc))
     except InvalidTicketQuantityError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc))
-    result = TicketRead.model_validate(ticket)
+    result = TicketRead.build(db, ticket)
+    db.commit()
+    return result
+
+
+@router.put("/tickets/{ticket_id}/batches", response_model=TicketRead)
+def set_batches(ticket_id: int, data: SetBatchesIn, user: CurrentOrganizer, db: DbSession):
+    """Define os lotes de preço do ingresso (1º lote vale até esgotar, depois o 2º, etc.)."""
+    try:
+        ticket = tickets_service.set_batches(db, user, ticket_id, [(b.quantity, b.value) for b in data.batches])
+    except TicketNotFoundError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Ingresso não encontrado")
+    except NotEventOwnerError:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail=_FORBIDDEN)
+    except InvalidBatchesError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc))
+    result = TicketRead.build(db, ticket)
     db.commit()
     return result
 

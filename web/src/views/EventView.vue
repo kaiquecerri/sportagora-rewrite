@@ -119,6 +119,72 @@ async function saveEdit(ticket: Ticket) {
   }
 }
 
+// ---------- preço por lote ----------
+function batchLabel(ticket: Ticket): string {
+  let remaining = ticket.sold
+  for (const [i, b] of ticket.batches.entries()) {
+    if (remaining < b.quantity) return `${i + 1}º lote`
+    remaining -= b.quantity
+  }
+  return `${ticket.batches.length}º lote`
+}
+
+const batchesOpen = ref<number | null>(null)
+const batchRows = ref<{ quantity: number; value: number }[]>([])
+const batchesBusy = ref(false)
+const batchesError = ref('')
+
+function toggleBatches(ticket: Ticket) {
+  if (batchesOpen.value === ticket.id) {
+    batchesOpen.value = null
+    return
+  }
+  batchesOpen.value = ticket.id
+  batchesError.value = ''
+  batchRows.value = ticket.batches.length
+    ? ticket.batches.map((b) => ({ quantity: b.quantity, value: Number(b.value) }))
+    : [{ quantity: ticket.quantity, value: Number(ticket.value) }]
+}
+
+function addBatchRow() {
+  batchRows.value.push({ quantity: 1, value: 0 })
+}
+
+function removeBatchRow(i: number) {
+  batchRows.value.splice(i, 1)
+}
+
+async function saveBatches(ticket: Ticket) {
+  batchesBusy.value = true
+  batchesError.value = ''
+  try {
+    await api.setTicketBatches(
+      ticket.id,
+      batchRows.value.map((r) => ({ quantity: Number(r.quantity), value: Number(r.value).toFixed(2) })),
+    )
+    batchesOpen.value = null
+    tickets.value = await api.listTickets(props.id)
+  } catch (e) {
+    batchesError.value = e instanceof Error ? e.message : 'Não foi possível salvar os lotes'
+  } finally {
+    batchesBusy.value = false
+  }
+}
+
+async function clearBatches(ticket: Ticket) {
+  batchesBusy.value = true
+  batchesError.value = ''
+  try {
+    await api.setTicketBatches(ticket.id, [])
+    batchesOpen.value = null
+    tickets.value = await api.listTickets(props.id)
+  } catch (e) {
+    batchesError.value = e instanceof Error ? e.message : 'Não foi possível remover os lotes'
+  } finally {
+    batchesBusy.value = false
+  }
+}
+
 // ---------- minha inscrição neste evento ----------
 const myTicketIds = ref<number[]>([])
 async function loadMine() {
@@ -509,7 +575,10 @@ onMounted(load)
               </p>
             </div>
             <div class="flex flex-wrap items-center gap-3">
-              <span class="text-lg font-bold">{{ formatMoney(ticket.value) }}</span>
+              <span class="text-lg font-bold">{{ formatMoney(ticket.current_price) }}</span>
+              <span v-if="ticket.batches.length" class="rounded-full bg-sunken px-2 py-0.5 text-xs font-semibold text-ink-soft">
+                {{ batchLabel(ticket) }}
+              </span>
               <template v-if="registeredHere && !ended">
                 <RouterLink v-if="myTicketIds.includes(ticket.id)" :to="{ name: 'my-registrations' }" class="btn-secondary">
                   ✓ Você está inscrito
@@ -544,6 +613,37 @@ onMounted(load)
                 Comprar para o grupo
               </button>
               <button v-if="isOwner" type="button" class="btn-secondary" @click="startEdit(ticket)">Editar ingresso</button>
+              <button v-if="isOwner && ticket.sold === 0" type="button" class="btn-secondary" @click="toggleBatches(ticket)">
+                Preço por lote
+              </button>
+            </div>
+            <div v-if="batchesOpen === ticket.id" class="mt-3 w-full rounded-xl bg-sunken p-3">
+              <p class="text-sm text-ink-soft">
+                O 1º lote vale até esgotar a quantidade dele; depois o preço passa pro 2º, e assim por diante.
+                A soma das quantidades precisa ser igual à quantidade total do ingresso ({{ ticket.quantity }}).
+              </p>
+              <div v-for="(row, i) in batchRows" :key="i" class="mt-2 flex items-end gap-2">
+                <div>
+                  <label class="label" :for="`batch-qty-${ticket.id}-${i}`">{{ i + 1 }}º lote: quantidade</label>
+                  <input :id="`batch-qty-${ticket.id}-${i}`" v-model.number="row.quantity" class="input" type="number" min="1" />
+                </div>
+                <div>
+                  <label class="label" :for="`batch-value-${ticket.id}-${i}`">Preço (R$)</label>
+                  <input :id="`batch-value-${ticket.id}-${i}`" v-model.number="row.value" class="input" type="number" min="0" step="0.01" />
+                </div>
+                <button type="button" class="btn-secondary" :disabled="batchRows.length <= 1" @click="removeBatchRow(i)">Remover</button>
+              </div>
+              <ErrorMessage v-if="batchesError" :message="batchesError" class="mt-2" />
+              <div class="mt-3 flex flex-wrap gap-2">
+                <button type="button" class="btn-secondary" :disabled="batchRows.length >= 10" @click="addBatchRow">+ lote</button>
+                <button type="button" class="btn-primary" :disabled="batchesBusy" @click="saveBatches(ticket)">
+                  {{ batchesBusy ? '…' : 'Salvar lotes' }}
+                </button>
+                <button v-if="ticket.batches.length" type="button" class="btn-secondary" :disabled="batchesBusy" @click="clearBatches(ticket)">
+                  Remover lotes (preço fixo)
+                </button>
+                <button type="button" class="btn-secondary ml-auto" @click="batchesOpen = null">Fechar</button>
+              </div>
             </div>
             <form
               v-if="groupOpenTicket === ticket.id"

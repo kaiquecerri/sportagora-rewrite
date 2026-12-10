@@ -113,6 +113,8 @@ def _supersede_pending(db: Session, registration: Registration) -> None:
 
 
 def apply(db: Session, user: User, registration_id: int, code: str) -> CouponQuote:
+    from app.services.tickets import price_of
+
     registration, ticket, event = payments.own_pending(db, user, registration_id)
     if registration.paid_at is not None or ticket.value <= 0:
         raise InvalidCouponError("Esta inscrição não precisa de pagamento")
@@ -121,9 +123,10 @@ def apply(db: Session, user: User, registration_id: int, code: str) -> CouponQuo
     registration.coupon_id = coupon.id
     _supersede_pending(db, registration)
     db.flush()
+    base_price = price_of(registration, ticket)
     return CouponQuote(
         code=coupon.code, percent=coupon.percent, amount_off=coupon.amount_off,
-        original=Decimal(ticket.value), final=discounted(ticket.value, coupon),
+        original=base_price, final=discounted(base_price, coupon),
     )
 
 

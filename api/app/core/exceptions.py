@@ -177,3 +177,7 @@ class CouponNotFoundError(AppError):
 
 class TransferNotAllowedError(AppError):
     """Ingresso não pago, já usado, evento já começado, destinatário sem conta ou já inscrito."""
+
+
+class InvalidBatchesError(AppError):
+    """Lotes inválidos: soma diferente da quantidade do ingresso, ou já tem venda."""

@@ -95,6 +95,12 @@ export interface EventFilters {
   offset?: number
 }
 
+export interface TicketBatch {
+  position: number
+  quantity: number
+  value: string
+}
+
 export interface Ticket {
   id: number
   event_id: number
@@ -104,6 +110,9 @@ export interface Ticket {
   quantity: number
   sold: number
   available: number
+  /** preço do próximo a vender; igual a `value` quando não tem lotes */
+  current_price: string
+  batches: TicketBatch[]
 }
 
 export interface DashboardEvent {

@@ -12,6 +12,7 @@ from app.models.report import EventReport
 from app.models.review import Review
 from app.models.sport import Sport
 from app.models.ticket import Ticket
+from app.models.ticket_batch import TicketBatch
 from app.models.user import AccountStatus, PermissionType, User
 from app.models.waitlist import WaitlistEntry
 
@@ -35,6 +36,7 @@ __all__ = [
     "Review",
     "Sport",
     "Ticket",
+    "TicketBatch",
     "TokenPurpose",
     "User",
     "WaitlistEntry",
