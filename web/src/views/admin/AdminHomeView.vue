@@ -23,6 +23,7 @@ const cards = [
   { key: 'events_upcoming', label: 'Eventos futuros' },
   { key: 'registrations', label: 'Inscrições' },
   { key: 'sports', label: 'Esportes' },
+  { key: 'reports_open', label: 'Denúncias abertas' },
 ] as const
 </script>
 
@@ -41,6 +42,7 @@ const cards = [
       <RouterLink :to="{ name: 'admin-users' }" class="btn-primary">Pesquisar usuários</RouterLink>
       <RouterLink :to="{ name: 'admin-events' }" class="btn-primary">Pesquisar eventos</RouterLink>
       <RouterLink :to="{ name: 'admin-sports' }" class="btn-primary">Gerenciar esportes</RouterLink>
+      <RouterLink :to="{ name: 'admin-reports' }" class="btn-primary">Ver denúncias</RouterLink>
     </div>
   </section>
 </template>

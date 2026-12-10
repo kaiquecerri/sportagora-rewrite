@@ -59,6 +59,18 @@ class PaymentNotAllowedError(AppError):
     """Esta inscrição não precisa (ou não pode mais) de pagamento."""
 
 
+class ReportNotFoundError(AppError):
+    """Denúncia inexistente."""
+
+
+class AlreadyReportedError(AppError):
+    """A pessoa já denunciou este evento."""
+
+
+class OwnEventReportError(AppError):
+    """Ninguém denuncia o próprio evento."""
+
+
 class TicketNotPaidError(AppError):
     """O ingresso existe, mas o pagamento ainda não foi confirmado."""
 

@@ -96,6 +96,7 @@ export const routes = [
     meta: { requiresAuth: true, requiresAdmin: true },
   },
   { path: '/admin/events', name: 'admin-events', component: () => import('@/views/admin/AdminEventsView.vue'), meta: { requiresAuth: true, requiresAdmin: true } },
+  { path: '/admin/reports', name: 'admin-reports', component: () => import('@/views/admin/AdminReportsView.vue'), meta: { requiresAuth: true, requiresAdmin: true } },
   { path: '/admin/sports', name: 'admin-sports', component: () => import('@/views/admin/AdminSportsView.vue'), meta: { requiresAuth: true, requiresAdmin: true } },
   {
     path: '/forgot-password',

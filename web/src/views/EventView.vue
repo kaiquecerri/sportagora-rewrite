@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { api, type EventItem, type Ticket } from '@/api'
+import { api, type EventItem, type ReportReason, type Ticket } from '@/api'
 import { confirmDialog } from '@/lib/confirm'
 import ErrorMessage from '@/components/ErrorMessage.vue'
 import EventBanner from '@/components/EventBanner.vue'
@@ -21,6 +21,34 @@ const error = ref('')
 const actionError = ref('')
 const success = ref('')
 const busyTicket = ref<number | null>(null)
+
+// ---------- denúncia ----------
+const reporting = ref(false)
+const report = reactive({ reason: 'enganoso' as ReportReason, details: '' })
+const reportBusy = ref(false)
+const reportMsg = ref('')
+const reportError = ref('')
+
+async function sendReport() {
+  reportBusy.value = true
+  reportError.value = ''
+  try {
+    await api.reportEvent(props.id, report.reason, report.details.trim() || undefined)
+    reportMsg.value = 'Denúncia enviada. Obrigado: nossa equipe vai analisar.'
+    reporting.value = false
+  } catch (e) {
+    reportError.value = e instanceof Error ? e.message : 'Não foi possível enviar a denúncia'
+  } finally {
+    reportBusy.value = false
+  }
+}
+function startReport() {
+  if (!auth.isLoggedIn) {
+    void router.push({ name: 'login', query: { redirect: route.fullPath } })
+    return
+  }
+  reporting.value = !reporting.value
+}
 
 const editing = ref<number | null>(null)
 const edit = reactive({ name: '', value: 0, quantity: 1 })
@@ -236,6 +264,31 @@ onMounted(load)
         <RouterLink :to="{ name: 'event-edit', params: { id: event.id } }" class="btn-primary">Editar evento</RouterLink>
         <button class="btn-danger" @click="removeEvent">Desativar evento</button>
       </div>
+    </section>
+
+    <section v-if="!isOwner" class="mt-10 border-t border-line pt-6">
+      <p v-if="reportMsg" role="status" class="rounded-xl bg-brand-soft px-3 py-2 text-sm font-medium text-heading">{{ reportMsg }}</p>
+      <template v-else>
+        <button type="button" class="text-sm text-ink-mute underline hover:text-heading" @click="startReport">Denunciar este evento</button>
+        <form v-if="reporting" class="card mt-4 max-w-lg space-y-3 p-5" @submit.prevent="sendReport">
+          <ErrorMessage v-if="reportError" :message="reportError" />
+          <div>
+            <label class="label" for="rp-reason">Motivo</label>
+            <select id="rp-reason" v-model="report.reason" class="input">
+              <option value="enganoso">Informações enganosas</option>
+              <option value="ilegal">Conteúdo ilegal</option>
+              <option value="ofensivo">Conteúdo ofensivo</option>
+              <option value="spam">Spam</option>
+              <option value="outro">Outro</option>
+            </select>
+          </div>
+          <div>
+            <label class="label" for="rp-details">Detalhes (opcional)</label>
+            <textarea id="rp-details" v-model="report.details" class="input" rows="3" maxlength="500" />
+          </div>
+          <button class="btn-primary" :disabled="reportBusy">{{ reportBusy ? 'Enviando…' : 'Enviar denúncia' }}</button>
+        </form>
+      </template>
     </section>
   </article>
 </template>

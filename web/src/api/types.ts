@@ -225,4 +225,24 @@ export interface AdminStats {
   events_upcoming: number
   registrations: number
   sports: number
+  reports_open: number
+}
+
+export type ReportReason = 'enganoso' | 'ilegal' | 'ofensivo' | 'spam' | 'outro'
+export type ReportStatus = 'aberta' | 'resolvida' | 'descartada'
+
+export interface AdminReport {
+  id: number
+  reason: ReportReason
+  details: string | null
+  status: ReportStatus
+  created_at: string
+  resolved_at: string | null
+  event_id: number
+  event_title: string
+  event_active: boolean
+  owner_id: number
+  owner_name: string
+  reporter_name: string
+  open_for_event: number
 }

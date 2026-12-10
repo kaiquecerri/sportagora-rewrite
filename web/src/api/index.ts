@@ -3,7 +3,9 @@ import type {
   AdminEvent,
   AdminEventFilters,
   AdminPage,
+  AdminReport,
   AdminStats,
+  ReportReason,
   AdminUser,
   AdminUserFilters,
   AdminUserInput,
@@ -57,6 +59,12 @@ export const api = {
   removeMyImage: (field: 'icon' | 'banner') => request<User>(`/users/me/${field}`, { method: 'DELETE' }),
 
   // administração (só administrador)
+  reportEvent: (eventId: number, reason: ReportReason, details?: string) =>
+    request<void>(`/events/${eventId}/reports`, { method: 'POST', body: { reason, ...(details && { details }) } }),
+  adminReports: (f: { status?: string; limit?: number; offset?: number } = {}) =>
+    request<AdminPage<AdminReport>>('/admin/reports', { query: { ...f } }),
+  adminReportAction: (id: number, action: 'dismiss' | 'remove_event') =>
+    request<void>(`/admin/reports/${id}`, { method: 'POST', body: { action } }),
   adminStats: () => request<AdminStats>('/admin/stats'),
   adminUsers: (f: AdminUserFilters = {}) => request<AdminPage<AdminUser>>('/admin/users', { query: { ...f } }),
   adminUser: (id: number) => request<AdminUser>(`/admin/users/${id}`),

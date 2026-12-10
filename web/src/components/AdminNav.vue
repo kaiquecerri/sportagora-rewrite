@@ -6,6 +6,7 @@ const tabs = [
   { to: 'admin', label: 'Início' },
   { to: 'admin-users', label: 'Usuários' },
   { to: 'admin-events', label: 'Eventos' },
+  { to: 'admin-reports', label: 'Denúncias' },
   { to: 'admin-sports', label: 'Esportes' },
 ] as const
 </script>

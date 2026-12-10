@@ -7,6 +7,7 @@ from app.core.exceptions import (
     AdminSelfActionError,
     EmailAlreadyRegisteredError,
     EventNotFoundError,
+    ReportNotFoundError,
     UserNotFoundError,
     WeakPasswordError,
 )
@@ -20,8 +21,10 @@ from app.schemas.admin import (
     AdminUserRead,
     AdminUserUpdate,
 )
+from app.schemas.report import ReportAction, ReportFilters, ReportPage
 from app.services import admin as admin_service
 from app.services import images
+from app.services import reports as reports_service
 
 # Tudo aqui exige administrador (a dependência vale para o router inteiro).
 router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(require_admin)])
@@ -100,5 +103,22 @@ def restore_event(event_id: int, db: DbSession):
         admin_service.restore_event(db, event_id)
     except EventNotFoundError:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Evento não encontrado")
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+# ---------- denúncias ----------
+@router.get("/reports", response_model=ReportPage)
+def list_reports(filters: Annotated[ReportFilters, Query()], db: DbSession):
+    items, total = reports_service.list_reports(db, filters)
+    return ReportPage(items=items, total=total, limit=filters.limit, offset=filters.offset)
+
+
+@router.post("/reports/{report_id}", status_code=status.HTTP_204_NO_CONTENT)
+def act_on_report(report_id: int, data: ReportAction, admin: CurrentAdmin, db: DbSession):
+    try:
+        reports_service.act(db, admin, report_id, data)
+    except ReportNotFoundError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Denúncia não encontrada")
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
