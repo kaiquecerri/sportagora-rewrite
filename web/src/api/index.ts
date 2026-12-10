@@ -4,6 +4,7 @@ import type {
   AdminEventFilters,
   AdminPage,
   AdminReport,
+  AppNotification,
   MyPlan,
   Plan,
   AdminStats,
@@ -61,6 +62,9 @@ export const api = {
   removeMyImage: (field: 'icon' | 'banner') => request<User>(`/users/me/${field}`, { method: 'DELETE' }),
 
   // administração (só administrador)
+  notifications: () => request<{ items: AppNotification[]; unread: number }>('/users/me/notifications'),
+  markNotificationRead: (id: number) => request<void>(`/users/me/notifications/${id}/read`, { method: 'POST' }),
+  markAllNotificationsRead: () => request<void>('/users/me/notifications/read', { method: 'POST' }),
   listPlans: () => request<Plan[]>('/plans'),
   myPlan: () => request<MyPlan>('/users/me/plan'),
   planCheckout: (plan: string) =>

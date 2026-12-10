@@ -23,7 +23,7 @@ from app.core.exceptions import (
 )
 from app.models import Event, Payment, Registration, Ticket, User
 from app.models.payment import FAILED, PAID, PENDING, REFUNDED
-from app.services import payment_providers, plans
+from app.services import notifications, payment_providers, plans
 from app.services.events import check_can_manage
 
 
@@ -118,12 +118,14 @@ def _mark_paid(db: Session, payment: Payment, provider_payment_id: str) -> None:
     payment.provider_payment_id = provider_payment_id
     if payment.plan:
         plans.grant(db, payment)
+        notifications.notify(db, payment.user_id, "Plano ativado", f"Seu plano {plans.PLANS[payment.plan].name} está ativo por {plans.DAYS} dias.", "/planos")
         db.flush()
         return
     registration = db.get(Registration, payment.registration_id) if payment.registration_id else None
     if registration is not None and registration.paid_at is None:
         registration.paid_at = payment.paid_at
         registration.price_paid = payment.amount
+        notifications.notify(db, payment.user_id, "Pagamento confirmado", "Seu ingresso está liberado: abra Meus ingressos para ver o QR code.", "/me/registrations")
     elif registration is None:
         # pagou depois de a reserva vencer: devolvemos o dinheiro em vez de ficar com ele sem ingresso
         try:
@@ -234,6 +236,11 @@ def refund_registration(db: Session, actor: User, registration_id: int) -> None:
         payment_providers.get_provider().refund(payment.provider_payment_id)  # falhou = nada muda
         payment.status = REFUNDED
         payment.refunded_at = _now()
+        notifications.notify(
+            db, registration.user_id, "Ingresso estornado",
+            f"A inscrição em {event.title} foi cancelada e o valor será devolvido pelo meio de pagamento.",
+            "/me/registrations",
+        )
     if payment is not None:
         payment.registration_id = None
     locked = db.scalar(select(Ticket).where(Ticket.id == ticket.id).with_for_update())

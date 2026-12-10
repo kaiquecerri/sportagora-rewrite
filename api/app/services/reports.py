@@ -14,6 +14,7 @@ from app.core.exceptions import (
 from app.models import Event, EventReport, User
 from app.models.report import DISMISSED, OPEN, RESOLVED
 from app.schemas.report import ReportAction, ReportCreate, ReportFilters, ReportRead
+from app.services import notifications
 
 
 def create_report(db: Session, user: User, event_id: int, data: ReportCreate) -> EventReport:
@@ -79,7 +80,17 @@ def act(db: Session, admin: User, report_id: int, data: ReportAction) -> None:
     if data.action == "dismiss":
         report.status, report.resolved_at, report.resolved_by = DISMISSED, now, admin.id
     else:
-        db.query(Event).filter(Event.id == report.event_id).update({"active": False})
+        event = db.get(Event, report.event_id)
+        if event.active:
+            event.active = False
+            notifications.notify_event_registrants(
+                db, event, f"Evento cancelado: {event.title}",
+                "Este evento foi removido da plataforma. Se você pagou, o organizador ou o suporte falará sobre o estorno.",
+            )
+            notifications.notify(
+                db, event.user_id, "Seu evento foi removido",
+                f"{event.title} saiu do ar após denúncias analisadas pela moderação.", None,
+            )
         db.execute(
             update(EventReport)
             .where(EventReport.event_id == report.event_id, EventReport.status == OPEN)

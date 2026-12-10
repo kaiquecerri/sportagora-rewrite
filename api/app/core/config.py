@@ -36,6 +36,10 @@ class Settings(BaseSettings):
     payment_hold_minutes: int = 30  # quanto tempo o ingresso fica reservado aguardando o pagamento
     refund_deadline_hours: int = 24  # o participante pode cancelar e ser estornado até X h antes
 
+    # Segundo plano: avisos por e-mail e lembretes (0 desliga, usado nos testes)
+    notification_interval_seconds: int = 60
+    reminder_hours: int = 24
+
     # Versão vigente dos Termos de uso e da Política de privacidade (mude ao alterar os textos)
     terms_version: str = "2026-12"
 

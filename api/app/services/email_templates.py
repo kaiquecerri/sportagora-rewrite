@@ -95,3 +95,8 @@ def account_locked(to: str, name: str, minutes: int) -> Mail:
         ),
         "Se foi você, aguarde ou use 'Esqueci minha senha'. Se não foi, recomendamos trocar a senha.",
     ], None, "Este é um aviso automático de segurança.")
+
+
+def notification(to: str, name: str, title: str, body: str, url: str | None) -> Mail:
+    return _mail(to, title, [f"Olá, {name}!", body], ("Abrir no Sport Agora", url) if url else None,
+                 "Você recebe este e-mail por causa da sua atividade no Sport Agora.")

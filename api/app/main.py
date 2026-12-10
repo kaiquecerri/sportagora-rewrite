@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -9,6 +10,7 @@ from app.api.routes import (
     admin,
     auth,
     events,
+    notifications,
     payments,
     plans,
     registrations,
@@ -17,13 +19,22 @@ from app.api.routes import (
     tickets,
     users,
 )
+from app.core.config import settings
 from app.core.exceptions import InvalidLinkError, TooManyAttemptsError
 from app.db.session import SessionLocal
 from app.services import auth as auth_service
+from app.services import notifications as notifications_service
 from app.services import payments as payments_service
 from app.services import throttle
 from app.services.bootstrap import create_initial_admin
 from app.services.images import PUBLIC_PREFIX, upload_root
+
+
+async def _notification_worker() -> None:
+    """Envia e-mails pendentes e lembretes de tempos em tempos (sem fila externa)."""
+    while True:
+        await asyncio.to_thread(notifications_service.tick, SessionLocal)
+        await asyncio.sleep(settings.notification_interval_seconds)
 
 
 @asynccontextmanager
@@ -34,8 +45,12 @@ async def lifespan(_: FastAPI):
         throttle.purge_expired(db)
         auth_service.purge_old_tokens(db)
         payments_service.release_expired(db)
+        notifications_service.purge_old(db)
         db.commit()
+    worker = asyncio.create_task(_notification_worker()) if settings.notification_interval_seconds > 0 else None
     yield
+    if worker:
+        worker.cancel()
 
 
 app = FastAPI(title="SportAgora", version="0.1.0", lifespan=lifespan)
@@ -70,6 +85,7 @@ app.include_router(tickets.router)
 app.include_router(registrations.router)
 app.include_router(payments.router)
 app.include_router(plans.router)
+app.include_router(notifications.router)
 app.include_router(reports.router)
 
 # Imagens enviadas. Em produção o Caddy serve /uploads direto do volume; isto atende o dev.

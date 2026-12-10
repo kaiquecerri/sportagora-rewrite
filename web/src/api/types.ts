@@ -242,6 +242,15 @@ export interface MyPlan {
   active_events: number
 }
 
+export interface AppNotification {
+  id: number
+  title: string
+  body: string
+  link: string | null
+  read_at: string | null
+  created_at: string
+}
+
 export type ReportReason = 'enganoso' | 'ilegal' | 'ofensivo' | 'spam' | 'outro'
 export type ReportStatus = 'aberta' | 'resolvida' | 'descartada'
 

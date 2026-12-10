@@ -3,6 +3,7 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import logo from '@/assets/logo.png'
 import MenuIcon from '@/components/MenuIcon.vue'
+import NotificationBell from '@/components/NotificationBell.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
 import { useAuthStore } from '@/stores/auth'
@@ -62,6 +63,7 @@ const mobileLink = 'flex items-center gap-3 rounded-xl px-3 py-3 transition hove
           <RouterLink v-if="auth.isAdmin" :to="{ name: 'admin' }" class="hover:text-accent-400">Admin</RouterLink>
           <RouterLink v-if="auth.canOrganize" :to="{ name: 'my-events' }" class="hover:text-accent-400">Meus eventos</RouterLink>
           <RouterLink :to="{ name: 'my-registrations' }" class="hover:text-accent-400">Meus ingressos</RouterLink>
+          <NotificationBell />
           <RouterLink :to="{ name: 'profile' }" :title="auth.user?.name">
             <UserAvatar :icon="auth.user?.icon" alt="Meu perfil" class="h-10 w-10 ring-2 ring-accent-400" />
           </RouterLink>
@@ -76,6 +78,7 @@ const mobileLink = 'flex items-center gap-3 rounded-xl px-3 py-3 transition hove
 
       <!-- celular: tema + botão hambúrguer (as 3 barras viram um X) -->
       <div class="ml-auto flex items-center gap-2 lg:hidden">
+        <NotificationBell v-if="auth.isLoggedIn" />
         <ThemeToggle />
         <button
           type="button"

@@ -113,6 +113,13 @@ def register(db: Session, user: User, ticket_id: int) -> tuple[Registration, Tic
     db.add(registration)
     db.flush()
     db.refresh(registration)
+    if free:
+        from app.services import notifications
+
+        notifications.notify(
+            db, user.id, "Inscrição confirmada",
+            f"Você está inscrito em {event.title}. Seu QR code está em Meus ingressos.", "/me/registrations",
+        )
     return registration, ticket, event
 
 

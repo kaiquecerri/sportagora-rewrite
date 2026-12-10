@@ -125,6 +125,7 @@ def update_event(db: Session, user: User, event_id: int, data: EventUpdate) -> E
 
     changes = data.model_dump(exclude_unset=True, exclude={"address"})
     changes = {k: v for k, v in changes.items() if v is not None}
+    before = (event.starts_at, event.ends_at)
 
     starts_at = changes.get("starts_at", event.starts_at)
     ends_at = changes.get("ends_at", event.ends_at)
@@ -135,11 +136,21 @@ def update_event(db: Session, user: User, event_id: int, data: EventUpdate) -> E
         event.sport = _get_sport(db, changes.pop("sport_id"))
     for field, value in changes.items():
         setattr(event, field, value)
+    address_changed = False
     if data.address is not None:
-        for field, value in data.address.model_dump().items():
+        new_address = data.address.model_dump()
+        address_changed = any(getattr(event.address, f) != v for f, v in new_address.items())
+        for field, value in new_address.items():
             setattr(event.address, field, value)
 
     db.flush()
+    if before != (event.starts_at, event.ends_at) or address_changed:
+        from app.services import notifications
+
+        notifications.notify_event_registrants(
+            db, event, f"Evento alterado: {event.title}",
+            "A data, o horário ou o local mudou. Confira os detalhes do evento antes de ir.",
+        )
     return event
 
 
@@ -149,3 +160,9 @@ def deactivate_event(db: Session, user: User, event_id: int) -> None:
     check_can_manage(user, event)
     event.active = False
     db.flush()
+    from app.services import notifications
+
+    notifications.notify_event_registrants(
+        db, event, f"Evento cancelado: {event.title}",
+        "O organizador cancelou este evento. Se você pagou, entre em contato com o organizador sobre o estorno.",
+    )

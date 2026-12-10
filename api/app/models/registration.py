@@ -44,4 +44,5 @@ class Registration(Base):
     )
     paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    reminded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     price_paid: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))

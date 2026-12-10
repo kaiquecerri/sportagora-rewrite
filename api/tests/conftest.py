@@ -28,6 +28,8 @@ settings.admin_email = None
 settings.admin_password = None
 # e-mails dos testes ficam em memória (app.services.mailer.outbox)
 settings.mail_backend = "memory"
+# o trabalhador de segundo plano não roda nos testes (eles chamam as funções direto)
+settings.notification_interval_seconds = 0
 
 # --- 2) Agora é seguro importar o resto (engine, modelos, app) ---
 from alembic.config import Config
