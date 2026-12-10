@@ -65,19 +65,36 @@ def _shift(moment: datetime, frequency: str, n: int) -> datetime:
     return moment.replace(year=year, month=month, day=day)
 
 
+def _duplicate(db: Session, source: Event, starts_at: datetime) -> Event:
+    """Cria 1 cópia do evento (e seus ingressos, sem vendas) começando em `starts_at`.
+    O banner não é copiado: dois eventos apontando pro mesmo arquivo quebrariam se um deles
+    trocasse de banner depois (o upload novo apaga o antigo)."""
+    duration = source.ends_at - source.starts_at
+    tickets = list(db.scalars(select(Ticket).where(Ticket.event_id == source.id).order_by(Ticket.id)))
+    address = Address(**{c: getattr(source.address, c) for c in (
+        "cep", "street", "district", "house_number", "complement", "uf", "city", "latitude", "longitude")})
+    copy = Event(
+        user_id=source.user_id, sport=source.sport, address=address, title=source.title,
+        description=source.description, starts_at=starts_at, ends_at=starts_at + duration,
+    )
+    db.add(copy)
+    db.flush()
+    for t in tickets:
+        db.add(Ticket(event_id=copy.id, name=t.name, value=t.value, quantity=t.quantity))
+    db.flush()
+    return copy
+
+
 def repeat_event(db: Session, user: User, event_id: int, data: RepeatIn) -> list[Event]:
     """Copia o evento (e seus ingressos, sem vendas) para as próximas datas da série.
 
     As datas partem da data original e só entram as que ainda estão no futuro; cada cópia conta
-    no limite de eventos do plano (se estourar, nada é criado). O banner não é copiado.
-    """
+    no limite de eventos do plano (se estourar, nada é criado)."""
     from app.services import plans
 
     source = get_event(db, event_id)
     check_can_manage(user, source)
     owner = plans.lock_user(db, db.get(User, source.user_id))
-    duration = source.ends_at - source.starts_at
-    tickets = list(db.scalars(select(Ticket).where(Ticket.event_id == source.id).order_by(Ticket.id)))
     now, copies, step = datetime.now(UTC), [], 0
     while len(copies) < data.count:
         step += 1
@@ -85,19 +102,23 @@ def repeat_event(db: Session, user: User, event_id: int, data: RepeatIn) -> list
         if starts <= now:
             continue
         plans.ensure_can_create_event(db, owner)
-        address = Address(**{c: getattr(source.address, c) for c in (
-            "cep", "street", "district", "house_number", "complement", "uf", "city", "latitude", "longitude")})
-        copy = Event(
-            user_id=source.user_id, sport=source.sport, address=address, title=source.title,
-            description=source.description, starts_at=starts, ends_at=starts + duration,
-        )
-        db.add(copy)
-        db.flush()
-        for t in tickets:
-            db.add(Ticket(event_id=copy.id, name=t.name, value=t.value, quantity=t.quantity))
-        db.flush()
-        copies.append(copy)
+        copies.append(_duplicate(db, source, starts))
     return copies
+
+
+def clone_event(db: Session, user: User, event_id: int) -> Event:
+    """Duplica o evento (dados e ingressos) com 1 clique: útil para repetir um evento passado.
+    Nasce com data provisória (daqui a 7 dias, mesma hora) para o organizador ajustar."""
+    from app.services import plans
+
+    source = get_event(db, event_id)
+    check_can_manage(user, source)
+    owner = plans.lock_user(db, db.get(User, source.user_id))
+    plans.ensure_can_create_event(db, owner)
+    starts = datetime.now(UTC).replace(
+        hour=source.starts_at.hour, minute=source.starts_at.minute, second=0, microsecond=0
+    ) + timedelta(days=7)
+    return _duplicate(db, source, starts)
 
 
 def create_event(db: Session, owner: User, data: EventCreate) -> Event:

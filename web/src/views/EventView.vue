@@ -368,6 +368,21 @@ async function repeatEvent() {
   }
 }
 
+// ---------- clonar evento ----------
+const cloning = ref(false)
+
+async function cloneEvent() {
+  cloning.value = true
+  actionError.value = ''
+  try {
+    const copy = await api.cloneEvent(props.id)
+    await router.push({ name: 'event', params: { id: copy.id } })
+  } catch (e) {
+    actionError.value = e instanceof Error ? e.message : 'Não foi possível clonar o evento'
+    cloning.value = false
+  }
+}
+
 // ---------- favorito ----------
 const favorite = ref(false)
 async function loadFavorite() {
@@ -697,6 +712,9 @@ onMounted(load)
       <div class="flex flex-wrap items-center gap-2 border-t border-line pt-4">
         <RouterLink :to="{ name: 'event-edit', params: { id: event.id } }" class="btn-primary">Editar evento</RouterLink>
         <button type="button" class="btn-secondary" @click="repeat.open = !repeat.open">Repetir evento</button>
+        <button type="button" class="btn-secondary" :disabled="cloning" @click="cloneEvent">
+          {{ cloning ? 'Clonando…' : 'Clonar evento' }}
+        </button>
         <button class="btn-danger ml-auto" @click="removeEvent">Desativar evento</button>
       </div>
       <p v-if="repeatMsg" role="status" class="rounded-xl bg-brand-soft px-4 py-3 text-sm font-medium text-heading">{{ repeatMsg }}</p>

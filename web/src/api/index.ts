@@ -130,6 +130,7 @@ export const api = {
     request<EventItem>(`/events/${id}/banner`, { method: 'PUT', file }),
   repeatEvent: (id: number, data: { frequency: 'semanal' | 'quinzenal' | 'mensal'; count: number }) =>
     request<EventItem[]>(`/events/${id}/repeat`, { method: 'POST', body: data }),
+  cloneEvent: (id: number) => request<EventItem>(`/events/${id}/clone`, { method: 'POST' }),
   deleteEvent: (id: number) => request<void>(`/events/${id}`, { method: 'DELETE' }),
 
   // ingressos e inscrições

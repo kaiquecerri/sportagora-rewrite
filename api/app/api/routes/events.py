@@ -88,6 +88,23 @@ def repeat_event(event_id: int, data: RepeatIn, user: CurrentOrganizer, db: DbSe
     return [events_service.get_event(db, i) for i in ids]
 
 
+@router.post("/{event_id}/clone", response_model=EventRead, status_code=status.HTTP_201_CREATED)
+def clone_event(event_id: int, user: CurrentOrganizer, db: DbSession):
+    """Duplica o evento com 1 clique (mesmos dados e ingressos, data provisória para ajustar)."""
+    try:
+        with db.begin_nested():
+            copy = events_service.clone_event(db, user, event_id)
+    except EventNotFoundError:
+        raise NOT_FOUND
+    except NotEventOwnerError:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Você não pode alterar este evento")
+    except PlanLimitError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc))
+    copy_id = copy.id
+    db.commit()
+    return events_service.get_event(db, copy_id)
+
+
 @router.patch("/{event_id}", response_model=EventRead)
 def update_event(event_id: int, data: EventUpdate, user: CurrentOrganizer, db: DbSession):
     try:
