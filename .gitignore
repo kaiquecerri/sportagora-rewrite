@@ -10,3 +10,6 @@ __pycache__
 
 # imagens enviadas em desenvolvimento
 api/uploads/
+
+# instruções locais do Claude (não vão para o GitHub)
+CLAUDE.md
