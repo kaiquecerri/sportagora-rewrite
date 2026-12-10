@@ -192,7 +192,11 @@ async function remove(field: 'icon' | 'banner') {
       Você é organizador: já pode <RouterLink :to="{ name: 'event-new' }" class="font-semibold text-heading underline">criar eventos</RouterLink>.
     </p>
 
-    <div class="card mt-6 space-y-6 p-6">
+    <nav class="mt-6 flex flex-wrap gap-2 text-sm font-semibold" aria-label="Seções do perfil">
+      <a v-for="s in [['perfil', 'Perfil'], ['dados', 'Dados'], ['email', 'E-mail'], ['senha', 'Senha'], ['privacidade', 'Privacidade']]" :key="s[0]" :href="`#${s[0]}`" class="rounded-full bg-sunken px-3 py-1.5 text-ink-soft hover:bg-brand-soft hover:text-heading">{{ s[1] }}</a>
+    </nav>
+
+    <div id="perfil" class="card mt-4 scroll-mt-20 space-y-6 p-6">
       <h2 class="text-lg font-bold">Personalizar perfil</h2>
       <ImageUpload
         label="Foto de perfil"
@@ -218,7 +222,7 @@ async function remove(field: 'icon' | 'banner') {
       <p class="text-xs text-ink-mute">JPEG, PNG ou WebP, até 5 MB. A imagem é recortada e otimizada automaticamente.</p>
     </div>
 
-    <form class="card mt-6 space-y-4 p-6" @submit.prevent="saveProfile">
+    <form id="dados" class="card mt-6 scroll-mt-20 space-y-4 p-6" @submit.prevent="saveProfile">
       <h2 class="text-lg font-bold">Dados pessoais</h2>
       <ErrorMessage v-if="profileError" :message="profileError" />
       <p v-if="profileMsg" role="status" class="rounded-xl bg-brand-soft px-3 py-2 text-sm font-medium text-heading">{{ profileMsg }}</p>
@@ -237,7 +241,7 @@ async function remove(field: 'icon' | 'banner') {
       <button class="btn-primary" :disabled="profileBusy">{{ profileBusy ? 'Salvando…' : 'Salvar dados' }}</button>
     </form>
 
-    <form class="card mt-6 space-y-4 p-6" @submit.prevent="requestEmailChange">
+    <form id="email" class="card mt-6 scroll-mt-20 space-y-4 p-6" @submit.prevent="requestEmailChange">
       <h2 class="text-lg font-bold">Alterar e-mail</h2>
       <ErrorMessage v-if="mailError" :message="mailError" />
       <p v-if="mailMsg" role="status" class="rounded-xl bg-brand-soft px-3 py-2 text-sm font-medium text-heading">{{ mailMsg }}</p>
@@ -255,7 +259,7 @@ async function remove(field: 'icon' | 'banner') {
       <button class="btn-primary" :disabled="mailBusy">{{ mailBusy ? 'Enviando…' : 'Enviar link de confirmação' }}</button>
     </form>
 
-    <form class="card mt-6 space-y-4 p-6" @submit.prevent="savePassword">
+    <form id="senha" class="card mt-6 scroll-mt-20 space-y-4 p-6" @submit.prevent="savePassword">
       <h2 class="text-lg font-bold">Alterar senha</h2>
       <ErrorMessage v-if="pwError" :message="pwError" />
       <p v-if="pwMsg" role="status" class="rounded-xl bg-brand-soft px-3 py-2 text-sm font-medium text-heading">{{ pwMsg }}</p>
@@ -277,7 +281,7 @@ async function remove(field: 'icon' | 'banner') {
       <button class="btn-primary" :disabled="pwBusy">{{ pwBusy ? 'Salvando…' : 'Alterar senha' }}</button>
     </form>
 
-    <section class="card mt-6 space-y-4 p-6">
+    <section id="privacidade" class="card mt-6 scroll-mt-20 space-y-4 p-6">
       <h2 class="text-lg font-bold">Seus dados e privacidade</h2>
       <p class="text-sm text-ink-soft">
         Você pode baixar uma cópia dos seus dados ou excluir a conta. Veja a

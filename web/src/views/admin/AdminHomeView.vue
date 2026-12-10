@@ -17,14 +17,14 @@ onMounted(async () => {
 })
 
 const cards = [
-  { key: 'users', label: 'Usuários' },
-  { key: 'organizers', label: 'Organizadores' },
-  { key: 'events_active', label: 'Eventos ativos' },
-  { key: 'events_upcoming', label: 'Eventos futuros' },
-  { key: 'registrations', label: 'Inscrições' },
-  { key: 'sports', label: 'Esportes' },
-  { key: 'reports_open', label: 'Denúncias abertas' },
-  { key: 'places_pending', label: 'Locais pendentes' },
+  { key: 'users', label: 'Usuários', to: 'admin-users' },
+  { key: 'organizers', label: 'Organizadores', to: 'admin-users' },
+  { key: 'events_active', label: 'Eventos ativos', to: 'admin-events' },
+  { key: 'events_upcoming', label: 'Eventos futuros', to: 'admin-events' },
+  { key: 'registrations', label: 'Inscrições', to: 'admin-events' },
+  { key: 'sports', label: 'Esportes', to: 'admin-sports' },
+  { key: 'reports_open', label: 'Denúncias abertas', to: 'admin-reports' },
+  { key: 'places_pending', label: 'Locais pendentes', to: 'admin-places' },
 ] as const
 </script>
 
@@ -34,16 +34,16 @@ const cards = [
     <AdminNav class="mt-4" />
     <ErrorMessage v-if="error" :message="error" />
     <div v-else class="grid grid-cols-2 gap-4 sm:grid-cols-3">
-      <div v-for="c in cards" :key="c.key" class="card p-5">
+      <RouterLink
+        v-for="c in cards"
+        :key="c.key"
+        :to="{ name: c.to }"
+        class="card block p-5 transition hover:-translate-y-0.5 hover:shadow-lg"
+        :class="(c.key === 'reports_open' || c.key === 'places_pending') && stats && stats[c.key] > 0 && 'ring-2 ring-accent-400'"
+      >
         <p class="text-sm font-medium text-ink-soft">{{ c.label }}</p>
         <p class="mt-1 text-3xl font-extrabold text-heading">{{ stats ? stats[c.key] : '…' }}</p>
-      </div>
-    </div>
-    <div class="mt-6 grid gap-4 sm:grid-cols-3">
-      <RouterLink :to="{ name: 'admin-users' }" class="btn-primary">Pesquisar usuários</RouterLink>
-      <RouterLink :to="{ name: 'admin-events' }" class="btn-primary">Pesquisar eventos</RouterLink>
-      <RouterLink :to="{ name: 'admin-sports' }" class="btn-primary">Gerenciar esportes</RouterLink>
-      <RouterLink :to="{ name: 'admin-reports' }" class="btn-primary">Ver denúncias</RouterLink>
+      </RouterLink>
     </div>
   </section>
 </template>

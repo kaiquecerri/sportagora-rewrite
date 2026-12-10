@@ -222,13 +222,22 @@ const cepHint = computed(
 <template>
   <section class="mx-auto max-w-2xl">
     <h1 class="text-2xl font-extrabold text-heading">{{ editing ? 'Editar evento' : 'Criar evento' }}</h1>
-    <p v-if="loadingEvent" class="mt-6 text-ink-mute">Carregando…</p>
+    <div v-if="loadingEvent" class="mt-6 space-y-3" aria-busy="true">
+      <div class="h-12 animate-pulse rounded-xl bg-sunken" /><div class="h-48 animate-pulse rounded-xl bg-sunken" />
+    </div>
 
-    <form v-else class="card mt-6 space-y-4 p-6" @submit.prevent="submit">
+    <p v-if="!loadingEvent" class="mt-1 text-sm text-ink-mute">
+      Campos com <span class="font-bold text-brand-500">*</span> são obrigatórios.
+      <template v-if="!editing">Os ingressos você adiciona logo depois de criar o evento.</template>
+    </p>
+
+    <form v-if="!loadingEvent" class="card mt-4 space-y-4 p-6" @submit.prevent="submit">
       <ErrorMessage v-if="error" :message="error" />
 
+      <h2 class="border-b border-line pb-2 text-sm font-extrabold uppercase tracking-wide text-ink-mute">1 · Sobre o evento</h2>
+
       <div>
-        <label class="label" for="title">Título</label>
+        <label class="label" for="title">Título <span class="text-brand-500">*</span></label>
         <input id="title" v-model="form.title" class="input" minlength="3" maxlength="100" required />
       </div>
       <div>
@@ -249,7 +258,7 @@ const cepHint = computed(
           />
         </template>
         <template v-else>
-          <label class="label" for="banner">Imagem de capa (obrigatória)</label>
+          <label class="label" for="banner">Imagem de capa <span class="text-brand-500">*</span> <span class="font-normal text-ink-mute">· formato 16:9, JPG/PNG/WebP</span></label>
           <input
             id="banner"
             type="file"
@@ -271,33 +280,36 @@ const cepHint = computed(
       </div>
 
       <div>
-        <label class="label" for="sport">Esporte</label>
+        <label class="label" for="sport">Esporte <span class="text-brand-500">*</span></label>
         <select id="sport" v-model="form.sportId" class="input" required>
           <option value="" disabled>Selecione</option>
           <option v-for="sport in sports" :key="sport.id" :value="String(sport.id)">{{ sport.name }}</option>
         </select>
       </div>
 
+      <h2 class="border-b border-line pb-2 text-sm font-extrabold uppercase tracking-wide text-ink-mute">2 · Quando</h2>
+
       <div class="grid gap-4 sm:grid-cols-2">
         <div>
-          <label class="label" for="starts">Início</label>
+          <label class="label" for="starts">Início <span class="text-brand-500">*</span></label>
           <input id="starts" v-model="form.startsAt" class="input" type="datetime-local" required />
         </div>
         <div>
-          <label class="label" for="ends">Fim</label>
-          <input id="ends" v-model="form.endsAt" class="input" type="datetime-local" required />
+          <label class="label" for="ends">Fim <span class="text-brand-500">*</span></label>
+          <input id="ends" v-model="form.endsAt" class="input" type="datetime-local" :min="form.startsAt || undefined" required />
+          <p v-if="form.startsAt && form.endsAt && form.endsAt <= form.startsAt" role="alert" class="mt-1 text-xs font-semibold text-danger">O fim precisa ser depois do início.</p>
         </div>
       </div>
 
       <fieldset class="grid gap-4 sm:grid-cols-6">
-        <legend class="label">Local</legend>
+        <legend class="mb-2 w-full border-b border-line pb-2 text-sm font-extrabold uppercase tracking-wide text-ink-mute sm:col-span-6">3 · Onde</legend>
         <div class="sm:col-span-6">
           <label class="label" for="cep">CEP</label>
           <input id="cep" v-model="form.cep" class="input sm:max-w-48" inputmode="numeric" maxlength="9" placeholder="06400-000" />
           <p class="mt-1 text-xs text-ink-mute" role="status">{{ cepHint }}</p>
         </div>
         <div class="sm:col-span-4">
-          <label class="label" for="street">Rua</label>
+          <label class="label" for="street">Rua <span class="text-brand-500">*</span></label>
           <input id="street" v-model="form.street" class="input" minlength="2" maxlength="100" required />
         </div>
         <div class="sm:col-span-2">
@@ -309,11 +321,11 @@ const cepHint = computed(
           <input id="district" v-model="form.district" class="input" maxlength="100" />
         </div>
         <div class="sm:col-span-4">
-          <label class="label" for="city">Cidade</label>
+          <label class="label" for="city">Cidade <span class="text-brand-500">*</span></label>
           <input id="city" v-model="form.city" class="input" minlength="2" maxlength="60" required />
         </div>
         <div class="sm:col-span-2">
-          <label class="label" for="uf">UF</label>
+          <label class="label" for="uf">UF <span class="text-brand-500">*</span></label>
           <input id="uf" v-model="form.uf" class="input uppercase" minlength="2" maxlength="2" required />
         </div>
       </fieldset>

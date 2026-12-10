@@ -14,7 +14,7 @@ const tabs = [
 </script>
 
 <template>
-  <nav class="mb-6 flex gap-2 overflow-x-auto border-b border-line pb-3" aria-label="Administração">
+  <nav class="mb-6 flex gap-2 overflow-x-auto border-b border-line pb-3 [mask-image:linear-gradient(to_right,black_92%,transparent)] sm:[mask-image:none]" aria-label="Administração">
     <RouterLink
       v-for="tab in tabs"
       :key="tab.to"

@@ -48,7 +48,9 @@ onMounted(load)
       <button v-if="store.unread" class="btn-secondary" @click="readAll">Marcar todas como lidas</button>
     </div>
     <ErrorMessage v-if="error" :message="error" class="mt-4" />
-    <p v-if="loading" class="mt-6 text-ink-mute">Carregando…</p>
+    <div v-if="loading" class="mt-4 space-y-3" aria-busy="true">
+      <div v-for="n in 4" :key="n" class="h-20 animate-pulse rounded-2xl bg-sunken" />
+    </div>
     <p v-else-if="items.length === 0 && !error" class="mt-6 rounded-2xl border-2 border-dashed border-line-strong p-10 text-center text-ink-mute">
       Nada por aqui ainda. Avisos de inscrição, pagamento e eventos aparecem nesta página.
     </p>
@@ -57,12 +59,15 @@ onMounted(load)
         <button
           type="button"
           class="card w-full p-4 text-left transition hover:brightness-105"
-          :class="!n.read_at && 'border-l-4 !border-l-accent-400'"
+          :class="n.read_at ? 'opacity-75' : 'border-l-4 !border-l-accent-400'"
           @click="open(n)"
         >
           <p class="font-bold text-heading">{{ n.title }}</p>
           <p class="mt-1 text-sm text-ink-soft">{{ n.body }}</p>
-          <p class="mt-2 text-xs text-ink-mute">{{ formatDateTime(n.created_at) }}</p>
+          <p class="mt-2 flex items-center justify-between text-xs text-ink-mute">
+            <span>{{ formatDateTime(n.created_at) }}</span>
+            <span v-if="n.link" class="font-semibold text-heading">Abrir →</span>
+          </p>
         </button>
       </li>
     </ul>

@@ -23,6 +23,11 @@ const featured = ref<EventItem[]>([])
 const slide = ref(0)
 let slideTimer: ReturnType<typeof setInterval> | undefined
 
+const hasFilters = computed(() => !!(filters.q || filters.sportId || filters.uf || filters.city))
+function clearFilters() {
+  Object.assign(filters, { q: '', sportId: '', uf: '', city: '' })
+}
+
 function pickSport(id: number | '') {
   filters.sportId = String(id)
 }
@@ -65,7 +70,8 @@ async function loadFeatured() {
   try {
     const upcoming = await api.listEvents({ limit: 8 })
     const withBanner = upcoming.items.filter((e) => e.banner)
-    featured.value = (withBanner.length ? withBanner : upcoming.items).slice(0, 5)
+    // sem capa real o destaque vira só texto: a silhueta genérica não vende o evento
+    featured.value = withBanner.slice(0, 5)
   } catch {
     // o destaque é opcional
   }
@@ -146,7 +152,7 @@ onMounted(async () => {
 
     <!-- Filtro rápido por esporte -->
     <h2 class="mt-10 text-2xl font-extrabold text-heading">Escolha seu esporte</h2>
-    <div class="mt-4 flex gap-5 overflow-x-auto pb-3" role="group" aria-label="Filtro rápido por esporte">
+    <div class="mt-4 flex gap-5 overflow-x-auto pb-3 [mask-image:linear-gradient(to_right,black_94%,transparent)] sm:[mask-image:none]" role="group" aria-label="Filtro rápido por esporte">
       <button
         type="button"
         class="flex w-24 shrink-0 flex-col items-center gap-2 text-sm font-bold"
@@ -179,7 +185,7 @@ onMounted(async () => {
     </div>
 
     <!-- Filtros -->
-    <form class="card mt-6 grid gap-3 p-4 sm:grid-cols-3" @submit.prevent>
+    <form class="card mt-6 grid gap-3 p-4 sm:grid-cols-[2fr_1.5fr_5rem_auto] sm:items-end" @submit.prevent>
       <div>
         <label class="label" for="q">Buscar</label>
         <input id="q" v-model="filters.q" class="input" type="search" placeholder="Nome do evento" />
@@ -192,15 +198,24 @@ onMounted(async () => {
         <label class="label" for="uf">UF</label>
         <input id="uf" v-model="filters.uf" class="input uppercase" maxlength="2" placeholder="SP" />
       </div>
+      <button v-if="hasFilters" type="button" class="btn-secondary" @click="clearFilters">Limpar filtros</button>
+      <span v-else class="hidden sm:block" />
     </form>
 
-    <h2 class="mt-10 text-2xl font-extrabold text-heading">Próximos eventos</h2>
+    <h2 class="mt-10 flex flex-wrap items-baseline gap-3 text-2xl font-extrabold text-heading">
+      Próximos eventos
+      <span v-if="page" class="text-sm font-medium text-ink-mute">{{ page.total }} {{ page.total === 1 ? 'evento' : 'eventos' }}</span>
+    </h2>
     <ErrorMessage v-if="error" :message="error" class="mt-4" />
-    <p v-else-if="loading && !page" class="mt-6 text-ink-mute">Carregando…</p>
+    <div v-else-if="loading && !page" class="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
+      <div v-for="n in 6" :key="n" class="h-72 animate-pulse rounded-2xl bg-sunken" />
+    </div>
 
     <template v-else-if="page">
       <p v-if="page.items.length === 0" class="mt-6 rounded-2xl border-2 border-dashed border-line bg-surface p-10 text-center text-ink-mute">
-        Nenhum evento encontrado. Tente mudar os filtros.
+        <span class="block text-lg font-bold text-ink-soft">Nenhum evento encontrado</span>
+        <span class="mt-1 block">Tente outro esporte ou cidade.</span>
+        <button v-if="hasFilters" type="button" class="btn-primary mt-4" @click="clearFilters">Limpar filtros</button>
       </p>
       <div v-else class="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" :class="{ 'opacity-60': loading }">
         <EventCard v-for="event in page.items" :key="event.id" :event="event" />

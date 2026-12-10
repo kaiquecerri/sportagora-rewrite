@@ -35,13 +35,16 @@ async function remove(event: EventItem) {
   <section>
     <h1 class="text-2xl font-extrabold text-heading">Favoritos</h1>
     <ErrorMessage v-if="error" :message="error" class="mt-4" />
-    <p v-else-if="loading" class="mt-6 text-ink-mute">Carregando…</p>
+    <div v-else-if="loading" class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
+      <div v-for="n in 3" :key="n" class="h-72 animate-pulse rounded-2xl bg-sunken" />
+    </div>
     <p
       v-else-if="events.length === 0"
       class="mt-6 rounded-2xl border-2 border-dashed border-line-strong p-10 text-center text-ink-mute"
     >
-      Você ainda não salvou nenhum evento.
-      <RouterLink :to="{ name: 'home' }" class="font-semibold text-heading underline">Explorar eventos</RouterLink>
+      <span class="block text-lg font-bold text-ink-soft">Nenhum favorito ainda</span>
+      <span class="mt-1 block">Toque em "Favoritar" na página de um evento para guardá-lo aqui.</span>
+      <RouterLink :to="{ name: 'home' }" class="btn-primary mt-4">Explorar eventos</RouterLink>
     </p>
     <div v-else class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       <div v-for="event in events" :key="event.id" class="relative">

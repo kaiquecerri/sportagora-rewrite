@@ -47,10 +47,12 @@ const cards = computed(() =>
         { label: 'Inscrições confirmadas', value: String(data.value.confirmed) },
         { label: 'Presenças registradas', value: String(data.value.checked_in) },
         { label: 'Na lista de espera', value: String(data.value.waitlist) },
-        { label: 'Receita', value: formatMoney(data.value.revenue) },
+        { label: 'Receita', value: brl(data.value.revenue) },
       ]
     : [],
 )
+const brl = (v: number | string) => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+const hasSales = computed(() => (data.value?.last_days.some((d) => d.count > 0)) ?? false)
 const dayLabel = (iso: string) => iso.slice(8, 10) + '/' + iso.slice(5, 7)
 </script>
 
@@ -58,7 +60,10 @@ const dayLabel = (iso: string) => iso.slice(8, 10) + '/' + iso.slice(5, 7)
   <section>
     <h1 class="text-2xl font-extrabold text-heading">Painel do organizador</h1>
     <ErrorMessage v-if="error" :message="error" class="mt-4" />
-    <p v-else-if="loading" class="mt-6 text-ink-mute">Carregando…</p>
+    <div v-else-if="loading" class="mt-6 space-y-4" aria-busy="true">
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5"><div v-for="n in 5" :key="n" class="h-20 animate-pulse rounded-2xl bg-sunken" /></div>
+      <div class="h-48 animate-pulse rounded-2xl bg-sunken" />
+    </div>
     <template v-else-if="data">
       <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <div v-for="c in cards" :key="c.label" class="card p-4">
@@ -69,7 +74,10 @@ const dayLabel = (iso: string) => iso.slice(8, 10) + '/' + iso.slice(5, 7)
 
       <div class="card mt-6 p-5">
         <h2 class="font-bold text-heading">Inscrições confirmadas nos últimos 14 dias</h2>
-        <div class="mt-4 flex h-40 items-end gap-1.5" role="img" aria-label="Gráfico de inscrições por dia">
+        <p v-if="!hasSales" class="mt-3 rounded-xl bg-sunken p-6 text-center text-sm text-ink-mute">
+          Ainda sem inscrições neste período. Divulgue o link do evento para começar a vender.
+        </p>
+        <div v-else class="mt-4 flex h-40 items-end gap-1.5" role="img" aria-label="Gráfico de inscrições por dia">
           <div v-for="d in data.last_days" :key="d.day" class="flex h-full flex-1 flex-col items-center justify-end gap-1">
             <span class="text-[10px] text-ink-mute">{{ d.count || '' }}</span>
             <div
@@ -154,6 +162,7 @@ const dayLabel = (iso: string) => iso.slice(8, 10) + '/' + iso.slice(5, 7)
               <td class="py-2 pr-3">
                 <RouterLink :to="{ name: 'event', params: { id: e.event_id } }" class="font-semibold hover:underline">{{ e.title }}</RouterLink>
                 <p class="text-xs text-ink-mute">{{ formatDateTime(e.starts_at) }}</p>
+                <RouterLink :to="{ name: 'event-checkin', params: { id: e.event_id } }" class="text-xs font-semibold text-heading hover:underline">Portaria →</RouterLink>
               </td>
               <td class="px-3">{{ e.confirmed + e.pending }}/{{ e.capacity }}</td>
               <td class="px-3">{{ e.confirmed }}</td>

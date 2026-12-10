@@ -21,7 +21,7 @@
   --color-sunken: #f1f5f9;
   --color-ink: #0f172a;
   --color-ink-soft: #334155;
-  --color-ink-mute: #64748b;
+  --color-ink-mute: #5b6a80;
   --color-line: #e2e8f0;
   --color-line-strong: #94a3b8;
   --color-heading: #a31c29;
@@ -40,7 +40,7 @@
   --color-sunken: #262d3a;
   --color-ink: #f1f5f9;
   --color-ink-soft: #cbd5e1;
-  --color-ink-mute: #94a3b8;
+  --color-ink-mute: #a9b6c9;
   --color-line: #323a49;
   --color-line-strong: #5b6578;
   --color-heading: #ff7b86;
@@ -72,7 +72,7 @@
   @apply btn border border-danger-line bg-surface text-danger hover:bg-danger-bg;
 }
 @utility input {
-  @apply w-full rounded-xl border-2 border-line bg-surface px-3 py-2 text-sm shadow-sm
+  @apply w-full rounded-xl border-2 border-line-strong/60 bg-surface px-3 py-2 text-sm shadow-sm
     focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30;
 }
 @utility label {

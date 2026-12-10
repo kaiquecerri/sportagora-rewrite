@@ -117,15 +117,15 @@ onBeforeUnmount(stopScan)
 
     <div class="card mt-6 space-y-4 p-6">
       <ErrorMessage v-if="error" :message="error" />
-      <p v-if="ok" role="status" class="rounded-xl bg-brand-soft px-3 py-2 text-sm font-semibold text-heading">{{ ok }}</p>
+      <p v-if="ok" role="status" class="rounded-2xl bg-emerald-600 px-4 py-4 text-center text-lg font-extrabold text-white shadow">✓ {{ ok }}</p>
 
       <form class="flex flex-wrap gap-3" @submit.prevent="validate(code)">
-        <input v-model="code" class="input min-w-0 flex-1" placeholder="Código do ingresso" aria-label="Código do ingresso" autocomplete="off" maxlength="64" />
-        <button class="btn-primary" :disabled="busy">{{ busy ? 'Validando…' : 'Validar' }}</button>
+        <input v-model="code" class="input min-w-0 flex-1 !py-3 !text-base" placeholder="Código do ingresso" aria-label="Código do ingresso" autocomplete="off" maxlength="64" />
+        <button class="btn-primary !px-8 !py-3 !text-base" :disabled="busy">{{ busy ? 'Validando…' : 'Validar' }}</button>
       </form>
 
       <div v-if="canScan">
-        <button v-if="!scanning" type="button" class="btn-secondary" @click="startScan">Ler QR code com a câmera</button>
+        <button v-if="!scanning" type="button" class="btn-primary !py-3 !text-base" @click="startScan">📷 Ler QR code com a câmera</button>
         <div v-else class="space-y-2">
           <video ref="video" class="w-full max-w-sm rounded-xl bg-black" playsinline muted />
           <p class="text-xs text-ink-mute">Depois de cada leitura a câmera pausa por 3 segundos.</p>

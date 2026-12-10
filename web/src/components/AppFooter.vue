@@ -15,11 +15,11 @@ function toTop() {
 </script>
 
 <template>
-  <footer class="mt-12 bg-brand-700 text-white shadow-[0_-4px_10px_rgba(0,0,0,0.2)]">
+  <footer class="mt-10 bg-brand-700 text-white shadow-[0_-4px_10px_rgba(0,0,0,0.2)]">
     <!-- faixa de destaque no topo -->
     <div class="h-1 bg-gradient-to-r from-accent-400 via-brand-400 to-accent-400" />
 
-    <div class="mx-auto grid max-w-[1340px] gap-10 px-4 pb-8 pt-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]">
+    <div class="mx-auto grid max-w-[1340px] gap-6 px-4 pb-5 pt-7 sm:grid-cols-2 sm:gap-10 lg:grid-cols-[1.4fr_1fr_1fr]">
       <section>
         <RouterLink :to="{ name: 'home' }" class="inline-flex items-center gap-3" aria-label="Sport Agora - início">
           <img :src="logo" alt="" class="h-12 w-12" />
@@ -32,7 +32,7 @@ function toTop() {
 
       <nav aria-label="Rodapé: participe">
         <h4 :class="heading">Participe</h4>
-        <ul class="space-y-3">
+        <ul class="space-y-2">
           <template v-if="auth.isLoggedIn">
             <li><RouterLink :to="{ name: 'profile' }" :class="link">Meu perfil</RouterLink></li>
             <li v-if="auth.canOrganize"><RouterLink :to="{ name: 'my-events' }" :class="link">Meus eventos</RouterLink></li>

@@ -35,12 +35,13 @@ const isOver = (event: EventItem) => new Date(event.ends_at).getTime() <= Date.n
       v-else-if="events.length === 0"
       class="mt-6 rounded-2xl border-2 border-dashed border-line-strong p-10 text-center text-ink-mute"
     >
-      Você ainda não criou nenhum evento.
-      <RouterLink :to="{ name: 'event-new' }" class="font-semibold text-heading underline">Criar o primeiro</RouterLink>
+      <span class="block text-lg font-bold text-ink-soft">Nenhum evento por aqui ainda</span>
+      <span class="mt-1 block">Publique sua primeira partida, corrida ou treino em poucos minutos.</span>
+      <RouterLink :to="{ name: 'event-new' }" class="btn-primary mt-4">Criar o primeiro evento</RouterLink>
     </p>
     <div v-else class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       <div v-for="event in events" :key="event.id" class="relative">
-        <EventCard :event="event" :class="{ 'opacity-60': isOver(event) }" />
+        <EventCard :event="event" manage :class="{ 'opacity-60': isOver(event) }" />
         <span
           v-if="isOver(event)"
           class="absolute right-3 top-3 rounded-full bg-black/70 px-3 py-1 text-xs font-bold text-white"
@@ -55,7 +56,7 @@ const isOver = (event: EventItem) => new Date(event.ends_at).getTime() <= Date.n
           Editar
         </RouterLink>
         <RouterLink :to="{ name: 'event-checkin', params: { id: event.id } }" class="btn-secondary mt-2 w-full">
-          Portaria (validar ingressos)
+          Portaria · validar ingressos
         </RouterLink>
       </div>
     </div>

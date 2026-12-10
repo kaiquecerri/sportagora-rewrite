@@ -141,7 +141,7 @@ async function submit() {
 }
 
 onMounted(async () => {
-  map = L.map(mapEl.value!).setView([-14.2, -51.9], 4)
+  map = L.map(mapEl.value!).setView([-23.55, -46.65], 6)
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
@@ -173,8 +173,8 @@ watch(sportId, load)
           <option value="">Todos os esportes</option>
           <option v-for="s in sports" :key="s.id" :value="s.id">{{ s.name }}</option>
         </select>
-        <button type="button" class="btn-secondary" :disabled="locating" @click="locate">{{ locating ? 'Localizando…' : 'Perto de mim' }}</button>
-        <button type="button" class="btn-primary" @click="startSuggest">{{ suggesting ? 'Cancelar' : 'Sugerir um local' }}</button>
+        <button type="button" class="btn-secondary" title="Mostra os locais mais próximos da sua posição" :disabled="locating" @click="locate">{{ locating ? 'Localizando…' : '📍 Perto de mim' }}</button>
+        <button type="button" class="btn-primary" title="Indique no mapa uma quadra, parque ou pista que ainda não está aqui" @click="startSuggest">{{ suggesting ? 'Cancelar' : 'Sugerir um local' }}</button>
       </div>
     </div>
 

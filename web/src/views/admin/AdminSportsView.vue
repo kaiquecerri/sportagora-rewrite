@@ -76,7 +76,9 @@ onMounted(load)
     </form>
 
     <ErrorMessage v-if="error" :message="error" class="mt-4" />
-    <p v-if="loading" class="mt-6 text-ink-mute">Carregando…</p>
+    <div v-if="loading" class="mt-6 space-y-3" aria-busy="true">
+      <div v-for="n in 4" :key="n" class="h-16 animate-pulse rounded-2xl bg-sunken" />
+    </div>
     <ul v-else class="mt-4 space-y-3">
       <li v-for="s in sports" :key="s.id" class="card p-4">
         <div class="flex flex-wrap items-center gap-3">

@@ -295,6 +295,7 @@ async function removeReview() {
 const stars = (n: number) => '★'.repeat(n) + '☆'.repeat(5 - n)
 
 // ---------- repetir evento ----------
+const manageTab = ref<'ingressos' | 'cupons'>('ingressos')
 const repeat = reactive({ open: false, frequency: 'semanal' as 'semanal' | 'quinzenal' | 'mensal', count: 4 })
 const repeating = ref(false)
 const repeatMsg = ref('')
@@ -348,11 +349,22 @@ async function share() {
   setTimeout(() => (copied.value = false), 2500)
 }
 
+const mapsUrl = computed(() => {
+  const a = event.value?.address
+  if (!a) return '#'
+  const q = [a.street, a.house_number, a.district, a.city, a.uf].filter(Boolean).join(', ')
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`
+})
+
 onMounted(load)
 </script>
 
 <template>
-  <p v-if="loading" class="text-ink-mute">Carregando…</p>
+  <div v-if="loading" class="space-y-3" aria-busy="true">
+    <div class="h-72 animate-pulse rounded-2xl bg-sunken" />
+    <div class="h-8 w-2/3 animate-pulse rounded bg-sunken" />
+    <div class="h-4 w-1/2 animate-pulse rounded bg-sunken" />
+  </div>
 
   <section v-else-if="error">
     <ErrorMessage :message="error" />
@@ -373,6 +385,7 @@ onMounted(load)
           </button>
           <button type="button" class="btn-secondary" @click="share">{{ copied ? 'Link copiado!' : 'Compartilhar' }}</button>
           <a :href="calendarUrl" class="btn-secondary" download>Adicionar ao calendário</a>
+          <a :href="mapsUrl" class="btn-secondary" target="_blank" rel="noopener">📍 Como chegar</a>
         </div>
         <p class="mt-2 font-medium first-letter:uppercase text-ink-soft">
           {{ formatDateTime(event.starts_at) }} até {{ formatDateTime(event.ends_at) }}
@@ -449,7 +462,7 @@ onMounted(load)
           >
             {{ ended ? 'Encerrado' : busyTicket === ticket.id ? '…' : 'Inscrever-se' }}
           </button>
-          <button v-if="isOwner" type="button" class="btn-secondary" @click="startEdit(ticket)">Editar</button>
+          <button v-if="isOwner" type="button" class="btn-secondary" @click="startEdit(ticket)">Editar ingresso</button>
         </div>
        </div>
       </li>
@@ -490,7 +503,19 @@ onMounted(load)
 
     <section v-if="isOwner" class="card mt-10 space-y-4 p-5">
       <h2 class="text-lg font-bold">Gerenciar evento</h2>
-      <form class="grid gap-3 sm:grid-cols-4" @submit.prevent="addTicket">
+      <div class="flex gap-2 border-b border-line pb-3" role="tablist" aria-label="Gerenciar evento">
+        <button
+          v-for="t in ([['ingressos', 'Ingressos'], ['cupons', 'Cupons de desconto']] as const)"
+          :key="t[0]"
+          type="button"
+          role="tab"
+          :aria-selected="manageTab === t[0]"
+          class="rounded-full px-4 py-1.5 text-sm font-semibold transition"
+          :class="manageTab === t[0] ? 'bg-brand-500 text-white' : 'text-ink-soft hover:bg-brand-soft'"
+          @click="manageTab = t[0]"
+        >{{ t[1] }}</button>
+      </div>
+      <form v-show="manageTab === 'ingressos'" class="grid gap-3 sm:grid-cols-4" @submit.prevent="addTicket">
         <div class="sm:col-span-2">
           <label class="label" for="t-name">Novo ingresso</label>
           <input id="t-name" v-model="newTicket.name" class="input" maxlength="30" placeholder="Inteira" required />
@@ -505,13 +530,9 @@ onMounted(load)
         </div>
         <button class="btn-primary sm:col-span-4 sm:w-fit" :disabled="savingTicket">Adicionar ingresso</button>
       </form>
-      <div class="flex flex-wrap gap-2">
-        <RouterLink :to="{ name: 'event-edit', params: { id: event.id } }" class="btn-primary">Editar evento</RouterLink>
-        <button type="button" class="btn-secondary" @click="repeat.open = !repeat.open">Repetir evento</button>
-        <button class="btn-danger" @click="removeEvent">Desativar evento</button>
-      </div>
-      <div class="border-t border-line pt-4">
+      <div v-show="manageTab === 'cupons'">
         <h3 class="font-bold text-heading">Cupons de desconto</h3>
+        <p class="mt-1 text-xs text-ink-mute">Crie um código com desconto em % para divulgar aos participantes.</p>
         <form class="mt-2 grid gap-3 sm:grid-cols-5" @submit.prevent="addCoupon">
           <input v-model="couponForm.code" class="input uppercase" maxlength="20" placeholder="CÓDIGO" aria-label="Código" required />
           <input v-model.number="couponForm.percent" class="input" type="number" min="1" max="100" aria-label="Desconto (%)" title="Desconto (%)" required />
@@ -549,13 +570,18 @@ onMounted(load)
           Cada cópia conta no limite de eventos do seu plano.
         </p>
       </form>
+      <div class="flex flex-wrap items-center gap-2 border-t border-line pt-4">
+        <RouterLink :to="{ name: 'event-edit', params: { id: event.id } }" class="btn-primary">Editar evento</RouterLink>
+        <button type="button" class="btn-secondary" @click="repeat.open = !repeat.open">Repetir evento</button>
+        <button class="btn-danger ml-auto" @click="removeEvent">Desativar evento</button>
+      </div>
       <p v-if="repeatMsg" role="status" class="rounded-xl bg-brand-soft px-4 py-3 text-sm font-medium text-heading">{{ repeatMsg }}</p>
     </section>
 
     <section v-if="!isOwner" class="mt-10 border-t border-line pt-6">
       <p v-if="reportMsg" role="status" class="rounded-xl bg-brand-soft px-3 py-2 text-sm font-medium text-heading">{{ reportMsg }}</p>
       <template v-else>
-        <button type="button" class="text-sm text-ink-mute underline hover:text-heading" @click="startReport">Denunciar este evento</button>
+        <button type="button" class="text-sm text-ink-soft underline hover:text-heading" @click="startReport">Denunciar este evento</button>
         <form v-if="reporting" class="card mt-4 max-w-lg space-y-3 p-5" @submit.prevent="sendReport">
           <ErrorMessage v-if="reportError" :message="reportError" />
           <div>

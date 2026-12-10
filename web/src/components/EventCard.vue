@@ -4,7 +4,7 @@ import type { EventItem } from '@/api'
 import { formatDateTime } from '@/lib/format'
 import EventBanner from '@/components/EventBanner.vue'
 
-defineProps<{ event: EventItem }>()
+defineProps<{ event: EventItem; manage?: boolean }>()
 </script>
 
 <template>
@@ -22,7 +22,7 @@ defineProps<{ event: EventItem }>()
       <h3 class="text-lg font-bold leading-snug text-heading">{{ event.title }}</h3>
       <p class="mt-1 text-sm font-medium first-letter:uppercase text-ink-soft">{{ formatDateTime(event.starts_at) }}</p>
       <p class="mt-1 text-sm text-ink-mute">{{ event.address.city }} · {{ event.address.uf }}</p>
-      <span class="btn-primary mt-4 w-full">Participar</span>
+      <span class="mt-4 w-full" :class="manage ? 'btn-secondary' : 'btn-primary'">{{ manage ? 'Gerenciar evento' : 'Ver evento' }}</span>
     </div>
   </RouterLink>
 </template>

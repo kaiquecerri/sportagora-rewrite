@@ -91,7 +91,9 @@ onMounted(load)
     </form>
 
     <ErrorMessage v-if="error" :message="error" class="mt-4" />
-    <p v-if="loading" class="mt-6 text-ink-mute">Carregando…</p>
+    <div v-if="loading" class="mt-6 space-y-3" aria-busy="true">
+      <div v-for="n in 4" :key="n" class="h-16 animate-pulse rounded-2xl bg-sunken" />
+    </div>
     <p v-else-if="users.length === 0" class="mt-6 rounded-2xl border-2 border-dashed border-line-strong p-10 text-center text-ink-mute">
       Nenhum usuário encontrado.
     </p>

@@ -84,8 +84,8 @@ async function confirmReturn() {
 }
 
 const badge: Record<RegistrationStatus, string> = {
-  pendente: 'bg-amber-100 text-amber-800',
-  pago: 'bg-brand-soft text-heading',
+  pendente: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200',
+  pago: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200',
   usado: 'bg-sunken text-ink-soft',
 }
 
@@ -181,11 +181,14 @@ onMounted(load)
       </ul>
     </section>
 
-    <p v-if="loading" class="mt-4 text-ink-mute">Carregando…</p>
+    <div v-if="loading" class="mt-4 space-y-3" aria-busy="true">
+      <div v-for="n in 3" :key="n" class="h-20 animate-pulse rounded-2xl bg-sunken" />
+    </div>
 
-    <p v-else-if="!error && registrations.length === 0" class="mt-6 rounded-xl border border-dashed border-line p-10 text-center text-ink-mute">
-      Você ainda não tem inscrições.
-      <RouterLink :to="{ name: 'home' }" class="font-semibold text-heading hover:underline">Ver eventos</RouterLink>
+    <p v-else-if="!error && registrations.length === 0" class="mt-6 rounded-2xl border-2 border-dashed border-line-strong p-10 text-center text-ink-mute">
+      <span class="block text-lg font-bold text-ink-soft">Nenhum ingresso por aqui ainda</span>
+      <span class="mt-1 block">Escolha um evento e garanta sua vaga.</span>
+      <RouterLink :to="{ name: 'home' }" class="btn-primary mt-4">Ver eventos</RouterLink>
     </p>
 
     <ul v-else class="mt-6 space-y-3">
@@ -221,7 +224,7 @@ onMounted(load)
           <button v-if="r.code && r.status === 'pago'" class="btn-primary" @click="openId = openId === r.id ? null : r.id">
             {{ openId === r.id ? 'Ocultar' : 'Ver ingresso' }}
           </button>
-          <button v-if="r.status !== 'usado'" class="btn-danger" @click="cancel(r)">Cancelar</button>
+          <button v-if="r.status !== 'usado'" class="btn-secondary !text-danger" @click="cancel(r)">Cancelar</button>
         </div>
         <div v-if="r.status === 'usado' && openId === r.id" class="w-full border-t border-line pt-4 text-center">
           <p class="font-semibold text-heading">Ingresso utilizado: entrada confirmada na portaria.</p>

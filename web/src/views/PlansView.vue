@@ -80,11 +80,12 @@ onMounted(async () => {
 
     <div class="mt-8 grid gap-6 md:grid-cols-3">
       <article
-        v-for="p in plans"
+        v-for="(p, i) in plans"
         :key="p.code"
-        class="card flex flex-col p-6"
-        :class="mine?.plan.code === p.code && 'ring-2 ring-brand-500'"
+        class="card relative flex flex-col p-6"
+        :class="[mine?.plan.code === p.code && 'ring-2 ring-brand-500', i === 1 && mine?.plan.code !== p.code && 'ring-2 ring-accent-400 md:-translate-y-2']"
       >
+        <span v-if="i === 1" class="absolute -top-3 left-6 rounded-full bg-accent-400 px-3 py-0.5 text-xs font-extrabold text-slate-900 shadow">Mais popular</span>
         <h2 class="text-xl font-extrabold text-heading">{{ p.name }}</h2>
         <p class="mt-2 text-3xl font-extrabold">
           {{ Number(p.price) === 0 ? 'Grátis' : formatMoney(p.price) }}
@@ -99,7 +100,8 @@ onMounted(async () => {
         <button v-else-if="Number(p.price) > 0" class="btn-primary mt-4" :disabled="busy === p.code" @click="buy(p)">
           {{ busy === p.code ? 'Abrindo…' : 'Assinar' }}
         </button>
-        <RouterLink v-else-if="!auth.isLoggedIn" :to="{ name: 'register' }" class="btn-secondary mt-4">Criar conta</RouterLink>
+        <RouterLink v-else-if="!auth.isLoggedIn" :to="{ name: 'register' }" class="btn-secondary mt-4">Criar conta grátis</RouterLink>
+        <p v-else class="mt-4 text-center text-sm text-ink-mute">Incluído em toda conta</p>
       </article>
     </div>
     <p class="mt-6 text-center text-xs text-ink-mute">
