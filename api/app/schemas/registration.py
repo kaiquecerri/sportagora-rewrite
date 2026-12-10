@@ -64,6 +64,10 @@ class RegistrationRead(BaseModel):
         )
 
 
+class TransferIn(BaseModel):
+    to_email: str = Field(min_length=3, max_length=255)
+
+
 class GroupRegistrationIn(BaseModel):
     """Compra em grupo: 1 vaga para cada e-mail (cada um já precisa ter conta no Sport Agora)."""
 

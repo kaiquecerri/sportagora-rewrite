@@ -22,6 +22,7 @@ from app.core.exceptions import (
     TicketAlreadyUsedError,
     TicketNotFoundError,
     TicketNotPaidError,
+    TransferNotAllowedError,
 )
 from app.models import Event, Registration, Ticket, User
 from app.schemas import TicketCreate, TicketUpdate
@@ -295,3 +296,49 @@ def cancel_registration(db: Session, user: User, registration_id: int) -> None:
     from app.services import waitlist
 
     waitlist.promote(db, ticket)
+
+
+def transfer_registration(db: Session, user: User, registration_id: int, to_email: str) -> tuple[Registration, Ticket, Event]:
+    """Passa um ingresso PAGO para outra pessoa (já com conta no Sport Agora). O QR code continua
+    sendo o mesmo: só muda de quem é a inscrição."""
+    registration = db.scalar(select(Registration).where(Registration.id == registration_id).with_for_update())
+    if registration is None or registration.user_id != user.id:
+        raise RegistrationNotFoundError("Inscrição não encontrada")
+    if registration.used_at is not None:
+        raise TransferNotAllowedError("Ingresso já utilizado")
+    if registration.paid_at is None or not registration.price_paid or registration.price_paid <= 0:
+        raise TransferNotAllowedError("Só é possível transferir um ingresso pago")
+
+    ticket = db.get(Ticket, registration.ticket_id)
+    event = db.get(Event, ticket.event_id)
+    if event.starts_at <= _now():
+        raise TransferNotAllowedError("O evento já começou")
+
+    email = to_email.strip().lower()
+    recipient = db.scalar(select(User).where(User.email == email))
+    if recipient is None:
+        raise TransferNotAllowedError("Esse e-mail não tem conta no Sport Agora")
+    if recipient.id == user.id:
+        raise TransferNotAllowedError("Você já é o titular deste ingresso")
+    already = db.scalar(
+        select(Registration.id)
+        .join(Ticket, Registration.ticket_id == Ticket.id)
+        .where(Registration.user_id == recipient.id, Ticket.event_id == event.id)
+        .limit(1)
+    )
+    if already is not None:
+        raise TransferNotAllowedError("Esse e-mail já está inscrito neste evento")
+
+    registration.user_id = recipient.id
+    db.flush()
+    from app.services import notifications
+
+    notifications.notify(
+        db, recipient.id, "Você recebeu um ingresso",
+        f"{user.name} transferiu para você o ingresso de {event.title}. Veja em Meus ingressos.", "/me/registrations",
+    )
+    notifications.notify(
+        db, user.id, "Ingresso transferido",
+        f"Seu ingresso de {event.title} agora é de {recipient.email}.", "/me/registrations", email=False,
+    )
+    return registration, ticket, event

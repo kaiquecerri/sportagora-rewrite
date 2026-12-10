@@ -173,3 +173,7 @@ class PayoutNotAllowedError(AppError):
 
 class CouponNotFoundError(AppError):
     """Cupom inexistente."""
+
+
+class TransferNotAllowedError(AppError):
+    """Ingresso não pago, já usado, evento já começado, destinatário sem conta ou já inscrito."""

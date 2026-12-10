@@ -182,4 +182,6 @@ export const api = {
   simulatePayment: (paymentId: number) => request<void>(`/payments/${paymentId}/simulate`, { method: 'POST' }),
   refundRegistration: (registrationId: number) => request<void>(`/registrations/${registrationId}/refund`, { method: 'POST' }),
   cancelRegistration: (id: number) => request<void>(`/registrations/${id}`, { method: 'DELETE' }),
+  transferRegistration: (id: number, toEmail: string) =>
+    request<Registration>(`/registrations/${id}/transfer`, { method: 'POST', body: { to_email: toEmail } }),
 }

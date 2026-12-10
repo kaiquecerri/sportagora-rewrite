@@ -18,6 +18,27 @@ const route = useRoute()
 const router = useRouter()
 const notice = ref('')
 
+// ---------- transferir ingresso pago ----------
+const transferOpen = ref<number | null>(null)
+const transferEmail = ref('')
+const transferBusy = ref(false)
+
+async function transfer(registration: Registration) {
+  transferBusy.value = true
+  actionError.value = ''
+  try {
+    await api.transferRegistration(registration.id, transferEmail.value)
+    notice.value = `Ingresso transferido para ${transferEmail.value}.`
+    transferOpen.value = null
+    transferEmail.value = ''
+    registrations.value = await api.myRegistrations()
+  } catch (e) {
+    actionError.value = e instanceof Error ? e.message : 'Não foi possível transferir o ingresso'
+  } finally {
+    transferBusy.value = false
+  }
+}
+
 // ---------- cupom ----------
 const couponOpen = ref<number | null>(null)
 const couponCode = ref('')
@@ -255,8 +276,27 @@ onMounted(load)
           <button v-if="r.code && r.status === 'pago'" class="btn-primary" @click="openId = openId === r.id ? null : r.id">
             {{ openId === r.id ? 'Ocultar' : 'Ver ingresso' }}
           </button>
+          <button
+            v-if="r.status === 'pago' && r.price_paid && Number(r.price_paid) > 0"
+            type="button"
+            class="btn-secondary"
+            @click="transferOpen = transferOpen === r.id ? null : r.id"
+          >
+            Transferir
+          </button>
           <button v-if="r.status !== 'usado'" class="btn-secondary !text-danger" @click="cancel(r)">Cancelar</button>
         </div>
+        <form
+          v-if="transferOpen === r.id"
+          class="mt-2 flex w-full flex-wrap items-end gap-2 border-t border-line pt-3"
+          @submit.prevent="transfer(r)"
+        >
+          <div class="grow">
+            <label class="label" :for="`transfer-email-${r.id}`">E-mail de quem vai receber o ingresso (precisa já ter conta no Sport Agora)</label>
+            <input :id="`transfer-email-${r.id}`" v-model="transferEmail" class="input mt-1 w-full" type="email" required />
+          </div>
+          <button class="btn-primary" :disabled="transferBusy">{{ transferBusy ? '…' : 'Transferir' }}</button>
+        </form>
         <div v-if="r.status === 'usado' && openId === r.id" class="w-full border-t border-line pt-4 text-center">
           <p class="font-semibold text-heading">Ingresso utilizado: entrada confirmada na portaria.</p>
         </div>

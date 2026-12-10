@@ -24,6 +24,7 @@ from app.schemas.registration import (
     GroupRegistrationItem,
     PaymentCheckout,
     RegistrationRead,
+    TransferIn,
 )
 from app.schemas.sport import SportRead
 from app.schemas.ticket import TicketCreate, TicketRead, TicketUpdate
@@ -72,6 +73,7 @@ __all__ = [
     "TicketRead",
     "TicketUpdate",
     "Token",
+    "TransferIn",
     "UserCreate",
     "UserRead",
     "UserRegister",
