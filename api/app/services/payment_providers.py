@@ -78,7 +78,9 @@ class MercadoPagoProvider:
             data = r.json()
         except (httpx.HTTPError, ValueError) as exc:
             raise PaymentProviderError("Não foi possível iniciar o pagamento agora") from exc
-        return Checkout(ref=str(data["id"]), url=data["init_point"])
+        # credencial de teste (TEST-...) abre o checkout de teste; a de produção, o real
+        url = data.get("sandbox_init_point") if settings.mp_access_token.startswith("TEST-") else None
+        return Checkout(ref=str(data["id"]), url=url or data["init_point"])
 
     def fetch(self, provider_payment_id: str) -> RemotePayment:
         try:

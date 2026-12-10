@@ -188,3 +188,26 @@ def test_plan_sync_errors(client, db, mp):
     mp.fail = "preferences"
     other = make_user(db, status=AccountStatus.ATIVADA)
     assert client.post("/users/me/plan/checkout", json={"plan": "pro"}, headers=_h(other)).status_code == 502
+
+
+def test_test_credential_opens_the_sandbox_checkout(monkeypatch):
+    import httpx
+
+    from app.services.payment_providers import MercadoPagoProvider
+
+    def handler(request):
+        return httpx.Response(
+            201, json={"id": "p9", "init_point": "https://mp.test/real", "sandbox_init_point": "https://mp.test/sandbox"}
+        )
+
+    provider = MercadoPagoProvider(transport=httpx.MockTransport(handler))
+    from datetime import UTC, datetime
+
+    kwargs = {
+        "payment_id": 1, "title": "x", "amount": 10, "payer_email": "a@b.com",
+        "expires_at": datetime(2030, 1, 1, tzinfo=UTC),
+    }
+    monkeypatch.setattr(settings, "mp_access_token", "TEST-123")
+    assert provider.create_checkout(**kwargs).url == "https://mp.test/sandbox"
+    monkeypatch.setattr(settings, "mp_access_token", "APP_USR-123")
+    assert provider.create_checkout(**kwargs).url == "https://mp.test/real"
