@@ -1,11 +1,14 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { setToken } from '@/api/client'
 import { useAuthStore } from '@/stores/auth'
 
 const user = (permission: string) => ({
   id: 1, name: 'Maria', email: 'm@x.com', permission, icon: null, banner: null, created_at: '2030-01-01T00:00:00Z',
 })
+
+function clearCookies() {
+  document.cookie.split('; ').forEach((c) => (document.cookie = c.split('=')[0] + '=; max-age=0; path=/'))
+}
 
 /** fetch falso que responde por rota. */
 function mockApi(routes: Record<string, { status: number; body?: unknown }>) {
@@ -24,13 +27,13 @@ function mockApi(routes: Record<string, { status: number; body?: unknown }>) {
 
 beforeEach(() => {
   localStorage.clear()
-  setToken(null)
+  clearCookies()
   setActivePinia(createPinia())
 })
 afterEach(() => vi.unstubAllGlobals())
 
 describe('auth store', () => {
-  it('login guarda o token, carrega o usuário e libera permissões', async () => {
+  it('login carrega o usuário e libera permissões', async () => {
     mockApi({
       'POST /auth/token': { status: 200, body: { access_token: 'jwt', token_type: 'bearer' } },
       'GET /users/me': { status: 200, body: user('organizador') },
@@ -40,7 +43,7 @@ describe('auth store', () => {
     expect(auth.isLoggedIn).toBe(true)
     expect(auth.canOrganize).toBe(true)
     expect(auth.isAdmin).toBe(false)
-    expect(localStorage.getItem('sportagora.token')).toBe('jwt')
+    expect(localStorage.length).toBe(0) // o token nunca vai para o localStorage
   })
 
   it('usuário comum não pode organizar', async () => {
@@ -58,7 +61,6 @@ describe('auth store', () => {
     const auth = useAuthStore()
     await expect(auth.login('m@x.com', 'errada')).rejects.toThrow('E-mail ou senha incorretos')
     expect(auth.isLoggedIn).toBe(false)
-    expect(localStorage.getItem('sportagora.token')).toBeNull()
   })
 
   it('signUp cria a conta mas não entra (falta confirmar o e-mail)', async () => {
@@ -72,21 +74,57 @@ describe('auth store', () => {
     expect(fetchFn).toHaveBeenCalledTimes(1)
   })
 
-  it('init restaura a sessão do localStorage', async () => {
-    localStorage.setItem('sportagora.token', 'jwt')
+  it('init restaura a sessão quando há cookie de sessão', async () => {
+    document.cookie = 'sa_csrf=abc; path=/'
     mockApi({ 'GET /users/me': { status: 200, body: user('comum') } })
     const auth = useAuthStore()
     await auth.init()
     expect(auth.user?.name).toBe('Maria')
   })
 
-  it('init com token inválido limpa a sessão', async () => {
-    localStorage.setItem('sportagora.token', 'velho')
-    mockApi({ 'GET /users/me': { status: 401, body: { detail: 'Não foi possível validar as credenciais' } } })
+  it('init sem cookie não chama a API', async () => {
+    const fetchFn = mockApi({})
     const auth = useAuthStore()
     await auth.init()
     expect(auth.isLoggedIn).toBe(false)
-    expect(localStorage.getItem('sportagora.token')).toBeNull()
+    expect(fetchFn).not.toHaveBeenCalled()
+  })
+
+  it('token vencido: renova pelo refresh e repete o pedido', async () => {
+    document.cookie = 'sa_csrf=abc; path=/'
+    let me = 0
+    const fetchFn = vi.fn((url: URL, init?: RequestInit) => {
+      const key = `${init?.method ?? 'GET'} ${url.pathname.replace('/api', '')}`
+      let status = 200
+      let body: unknown = user('comum')
+      if (key === 'GET /users/me' && ++me === 1) { status = 401; body = { detail: 'expirou' } }
+      if (key === 'POST /auth/refresh') body = { access_token: 'novo' }
+      return Promise.resolve({ status, ok: status === 200, json: () => Promise.resolve(body) })
+    })
+    vi.stubGlobal('fetch', fetchFn)
+    const auth = useAuthStore()
+    await auth.init()
+    expect(auth.user?.name).toBe('Maria')
+    expect(fetchFn).toHaveBeenCalledTimes(3) // me (401) -> refresh -> me
+  })
+
+  it('refresh falhou: sessão encerrada', async () => {
+    document.cookie = 'sa_csrf=abc; path=/'
+    mockApi({
+      'GET /users/me': { status: 401, body: { detail: 'expirou' } },
+      'POST /auth/refresh': { status: 401, body: { detail: 'Sessão expirada' } },
+    })
+    const auth = useAuthStore()
+    await auth.init()
+    expect(auth.isLoggedIn).toBe(false)
+  })
+
+  it('pedidos que alteram dados levam o cabeçalho CSRF', async () => {
+    document.cookie = 'sa_csrf=abc; path=/'
+    const fetchFn = mockApi({ 'POST /auth/logout': { status: 204 } })
+    const auth = useAuthStore()
+    await auth.logout()
+    expect((fetchFn.mock.calls[0]![1] as RequestInit).headers).toMatchObject({ 'X-CSRF-Token': 'abc' })
   })
 
   it('logout limpa tudo', async () => {
@@ -96,9 +134,7 @@ describe('auth store', () => {
     })
     const auth = useAuthStore()
     await auth.login('m@x.com', 'senha-forte-123')
-    auth.logout()
+    await auth.logout()
     expect(auth.isLoggedIn).toBe(false)
-    expect(auth.token).toBeNull()
-    expect(localStorage.getItem('sportagora.token')).toBeNull()
   })
 })

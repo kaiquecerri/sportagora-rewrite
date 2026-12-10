@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ApiError, extractMessage, request, setToken, setUnauthorizedHandler } from '@/api/client'
+import { ApiError, extractMessage, request, setUnauthorizedHandler } from '@/api/client'
 
 function mockFetch(status: number, body: unknown = null) {
   const fn = vi.fn().mockResolvedValue({
@@ -11,8 +11,12 @@ function mockFetch(status: number, body: unknown = null) {
   return fn
 }
 
+function setSession(on: boolean) {
+  document.cookie = on ? 'sa_csrf=tok123; path=/' : 'sa_csrf=; max-age=0; path=/'
+}
+
 beforeEach(() => {
-  setToken(null)
+  setSession(false)
   setUnauthorizedHandler(null)
 })
 afterEach(() => vi.unstubAllGlobals())
@@ -30,14 +34,15 @@ describe('request', () => {
     expect(url.searchParams.has('x')).toBe(false)
   })
 
-  it('envia JSON e o token Bearer', async () => {
+  it('envia JSON e o cabeçalho CSRF (o token fica no cookie httpOnly)', async () => {
     const fetchFn = mockFetch(201, { id: 1 })
-    setToken('abc')
+    setSession(true)
     await request('/events', { method: 'POST', body: { title: 'x' } })
     const init = fetchFn.mock.calls[0]![1] as RequestInit
     expect(init.method).toBe('POST')
     expect(init.body).toBe('{"title":"x"}')
-    expect(init.headers).toMatchObject({ 'Content-Type': 'application/json', Authorization: 'Bearer abc' })
+    expect(init.headers).toMatchObject({ 'Content-Type': 'application/json', 'X-CSRF-Token': 'tok123' })
+    expect(init.headers).not.toHaveProperty('Authorization')
   })
 
   it('envia formulário (login OAuth2) sem Content-Type JSON', async () => {
@@ -78,8 +83,8 @@ describe('request', () => {
     await request('/auth/token').catch(() => undefined)
     expect(handler).not.toHaveBeenCalled()
 
-    setToken('expirado')
-    await request('/users/me').catch(() => undefined)
+    setSession(true)
+    await request('/users/me').catch(() => undefined) // 401 -> tenta renovar -> falha -> handler
     expect(handler).toHaveBeenCalledOnce()
   })
 })
@@ -109,7 +114,7 @@ describe('extractMessage', () => {
 
   it('envia arquivo como multipart, sem fixar o Content-Type', async () => {
     const fetchFn = mockFetch(200, { id: 1 })
-    setToken('abc')
+    setSession(true)
     const file = new File(['x'], 'foto.png', { type: 'image/png' })
     await request('/users/me/icon', { method: 'PUT', file })
     const init = fetchFn.mock.calls[0]![1] as RequestInit
@@ -117,6 +122,6 @@ describe('extractMessage', () => {
     expect(init.body).toBeInstanceOf(FormData)
     expect((init.body as FormData).get('file')).toBeInstanceOf(File)
     expect(init.headers).not.toHaveProperty('Content-Type') // o navegador põe o boundary
-    expect(init.headers).toMatchObject({ Authorization: 'Bearer abc' })
+    expect(init.headers).toMatchObject({ 'X-CSRF-Token': 'tok123' })
   })
 })

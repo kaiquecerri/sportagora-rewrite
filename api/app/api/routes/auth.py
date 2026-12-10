@@ -13,15 +13,16 @@ from fastapi import (
 from fastapi.security import OAuth2PasswordRequestForm
 from starlette.background import BackgroundTask
 
+from app.api import cookies
 from app.api.deps import DbSession
 from app.api.errors import too_many_response
 from app.core.exceptions import (
     EmailAlreadyRegisteredError,
     EmailNotVerifiedError,
     InvalidCredentialsError,
+    InvalidTokenError,
     WeakPasswordError,
 )
-from app.core.security import create_access_token
 from app.schemas import (
     EmailIn,
     LinkToken,
@@ -32,7 +33,7 @@ from app.schemas import (
 )
 from app.services import auth as auth_service
 from app.services import email_templates as tpl
-from app.services import throttle
+from app.services import sessions, throttle
 from app.services import users as users_service
 from app.services.auth import AccountJustLockedError
 from app.services.mailer import send_email
@@ -97,6 +98,7 @@ def resend_verification(data: EmailIn, request: Request, db: DbSession, backgrou
 def login(
     form: Annotated[OAuth2PasswordRequestForm, Depends()],
     request: Request,
+    response: Response,
     db: DbSession,
     background: BackgroundTasks,
 ):
@@ -119,8 +121,34 @@ def login(
         )
     except EmailNotVerifiedError:
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Confirme seu e-mail antes de entrar")
+    refresh = sessions.issue(db, user)
     db.commit()
-    return Token(access_token=create_access_token(user.id))
+    return Token(access_token=cookies.set_session(response, user, refresh))
+
+
+@router.post("/refresh", response_model=Token)
+def refresh(request: Request, response: Response, db: DbSession):
+    """Renova a sessão a partir do cookie de refresh (rotação: o token usado deixa de valer)."""
+    raw = request.cookies.get(cookies.REFRESH)
+    try:
+        if not raw:
+            raise InvalidTokenError("Sem sessão")
+        user, new_raw = sessions.rotate(db, raw)
+    except InvalidTokenError:
+        db.commit()  # grava a revogação da família, se houve reuso
+        cookies.clear_session(response)
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="Sessão expirada. Entre novamente.")
+    db.commit()
+    return Token(access_token=cookies.set_session(response, user, new_raw))
+
+
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+def logout(request: Request, response: Response, db: DbSession):
+    sessions.revoke(db, request.cookies.get(cookies.REFRESH))
+    db.commit()
+    cookies.clear_session(response)
+    response.status_code = status.HTTP_204_NO_CONTENT
+    return response
 
 
 @router.post("/forgot-password", response_model=Message, status_code=status.HTTP_202_ACCEPTED)

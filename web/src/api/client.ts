@@ -26,11 +26,32 @@ interface RequestOptions {
 
 const BASE_URL: string = import.meta.env.VITE_API_URL ?? '/api'
 
-let token: string | null = null
 let onUnauthorized: (() => void) | null = null
 
-export function setToken(value: string | null): void {
-  token = value
+/**
+ * A sessão vive em cookies httpOnly (o JavaScript nunca vê o token). O cookie "sa_csrf" é legível de
+ * propósito: ele devolve o valor no cabeçalho X-CSRF-Token (proteção CSRF) e avisa que há sessão.
+ */
+function readCookie(name: string): string | null {
+  const match = document.cookie.split('; ').find((c) => c.startsWith(name + '='))
+  return match ? decodeURIComponent(match.slice(name.length + 1)) : null
+}
+
+export function hasSession(): boolean {
+  return readCookie('sa_csrf') !== null
+}
+
+// várias requisições com o token vencido renovam UMA vez só e esperam o mesmo resultado
+let refreshing: Promise<boolean> | null = null
+
+function refreshSession(): Promise<boolean> {
+  refreshing ??= fetch(new URL(BASE_URL + '/auth/refresh', window.location.origin), { method: 'POST' })
+    .then((r) => r.ok)
+    .catch(() => false)
+    .finally(() => {
+      refreshing = null
+    })
+  return refreshing
 }
 
 /** Chamado quando a API devolve 401 para quem estava logado (token expirado, por exemplo). */
@@ -46,7 +67,7 @@ export function extractMessage(data: unknown, fallback: string): string {
   return fallback
 }
 
-export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+export async function request<T>(path: string, options: RequestOptions = {}, retried = false): Promise<T> {
   const url = new URL(BASE_URL + path, window.location.origin)
   for (const [key, value] of Object.entries(options.query ?? {})) {
     if (value !== undefined && value !== null && value !== '') {
@@ -65,7 +86,8 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     headers['Content-Type'] = 'application/json'
     body = JSON.stringify(options.body)
   }
-  if (token) headers['Authorization'] = `Bearer ${token}`
+  const csrf = readCookie('sa_csrf')
+  if (csrf && options.method && options.method !== 'GET') headers['X-CSRF-Token'] = csrf
 
   let response: Response
   try {
@@ -78,7 +100,11 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
 
   const data: unknown = await response.json().catch(() => null)
   if (!response.ok) {
-    if (response.status === 401 && token && onUnauthorized) onUnauthorized()
+    if (response.status === 401 && hasSession() && !path.startsWith('/auth/')) {
+      // access token vencido: renova com o refresh token e repete o pedido uma vez
+      if (!retried && (await refreshSession())) return request<T>(path, options, true)
+      onUnauthorized?.()
+    }
     throw new ApiError(response.status, extractMessage(data, `Erro ${response.status}`))
   }
   return data as T

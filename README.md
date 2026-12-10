@@ -130,7 +130,8 @@ Configuração passo a passo: [`docs/operacao.md`](docs/operacao.md).
 
 ## Segurança e LGPD
 
-- Senhas com argon2; JWT com revogação; limite de tentativas no login e cadastro (no Postgres).
+- **Sessão em cookies httpOnly** (o JavaScript nunca vê o token, nada no `localStorage`): access token de 15 min + **refresh token** de 30 dias com **rotação** e detecção de reuso (token já usado derruba a sessão inteira), `SameSite=Lax`, `Secure` em https e proteção **CSRF** por cabeçalho `X-CSRF-Token`. Trocar a senha derruba as outras sessões. Endpoints: `POST /auth/token`, `/auth/refresh`, `/auth/logout`. Clientes de API ainda podem usar `Authorization: Bearer`.
+- Senhas com argon2; limite de tentativas no login e cadastro (no Postgres).
 - Caddy com **CSP restritiva**, HSTS, `X-Frame-Options: DENY`, `nosniff`, Referrer-Policy, Permissions-Policy.
 - Upload de imagens validado (tipo, tamanho, reprocessamento).
 - Dados pessoais mínimos; exportação e exclusão pelo próprio titular; o Sentry (opcional) não envia e-mail/IP.

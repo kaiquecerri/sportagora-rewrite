@@ -6,6 +6,9 @@ import { router } from './router'
 import { useAuthStore } from './stores/auth'
 import './style.css'
 
+// versões antigas guardavam o token aqui; a sessão agora vive em cookies httpOnly
+localStorage.removeItem('sportagora.token')
+
 const app = createApp(App)
 app.use(createPinia())
 

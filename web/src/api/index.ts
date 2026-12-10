@@ -48,6 +48,7 @@ export const api = {
     request<Message>('/users/me/email', { method: 'POST', body: { new_email, current_password } }),
   confirmEmailChange: (token: string) =>
     request<void>('/auth/confirm-email-change', { method: 'POST', body: { token } }),
+  logout: () => request<void>('/auth/logout', { method: 'POST' }),
   login: (email: string, password: string) =>
     request<Token>('/auth/token', { method: 'POST', form: { username: email, password } }),
   me: () => request<User>('/users/me'),

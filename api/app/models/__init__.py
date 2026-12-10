@@ -1,5 +1,5 @@
 from app.models.address import Address
-from app.models.auth import AuthToken, RateLimit, TokenPurpose
+from app.models.auth import AuthToken, RateLimit, RefreshToken, TokenPurpose
 from app.models.event import Event
 from app.models.notification import Notification
 from app.models.payment import Payment
@@ -22,6 +22,7 @@ __all__ = [
     "Place",
     "PlaceSport",
     "RateLimit",
+    "RefreshToken",
     "Registration",
     "Sport",
     "Ticket",

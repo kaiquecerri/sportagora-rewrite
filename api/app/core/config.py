@@ -6,7 +6,11 @@ class Settings(BaseSettings):
     database_url: str
     secret_key: str
     algorithm: str = "HS256"
-    access_token_expire_minutes: int = 30
+    access_token_expire_minutes: int = 15
+    refresh_token_expire_days: int = 30
+    # Cookies da sessão. "Secure" liga sozinho quando o site é https. O refresh só viaja para
+    # {prefixo}/auth (o Caddy expõe a API em /api; nos testes o prefixo é vazio).
+    cookie_api_prefix: str = "/api"
 
     # Uploads de imagens (fotos e banners). Em produção é um volume do Docker.
     upload_dir: str = "uploads"
@@ -72,6 +76,11 @@ class Settings(BaseSettings):
         if isinstance(value, str) and not value.strip():
             return None
         return value
+
+
+    @property
+    def cookie_secure(self) -> bool:
+        return self.frontend_url.startswith("https://")
 
 
 settings = Settings()

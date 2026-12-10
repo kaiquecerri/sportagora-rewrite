@@ -1,6 +1,7 @@
+import secrets
 from typing import Annotated
 
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
@@ -9,12 +10,14 @@ from app.core.security import decode_access_token_claims
 from app.db.session import get_db
 from app.models import AccountStatus, PermissionType, User
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/token")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/token", auto_error=False)
+SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 
 DbSession = Annotated[Session, Depends(get_db)]
 
 def get_current_user(
-    token: Annotated[str, Depends(oauth2_scheme)],
+    request: Request,
+    bearer: Annotated[str | None, Depends(oauth2_scheme)],
     db: DbSession,
 ) -> User:
     credentials_error = HTTPException(
@@ -23,6 +26,17 @@ def get_current_user(
         headers={"WWW-Authenticate": "Bearer"},
     )
 
+    token = bearer
+    if token is None:
+        # sessão do navegador: cookie httpOnly. Pedidos que alteram dados exigem o cabeçalho
+        # X-CSRF-Token igual ao cookie sa_csrf (outro site não consegue ler o cookie para copiar).
+        token = request.cookies.get("sa_access")
+        if token and request.method not in SAFE_METHODS:
+            sent, expected = request.headers.get("x-csrf-token", ""), request.cookies.get("sa_csrf", "")
+            if not expected or not secrets.compare_digest(sent, expected):
+                raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Requisição bloqueada (CSRF)")
+    if not token:
+        raise credentials_error
     try:
         user_id, issued_at = decode_access_token_claims(token)
     except InvalidTokenError:

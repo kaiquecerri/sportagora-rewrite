@@ -10,6 +10,7 @@ from fastapi import (
 )
 from fastapi.responses import JSONResponse
 
+from app.api import cookies
 from app.api.deps import CurrentUser, DbSession
 from app.core.exceptions import (
     ImageTooLargeError,
@@ -29,7 +30,7 @@ from app.schemas import (
     UserUpdate,
 )
 from app.services import events as events_service
-from app.services import images, media
+from app.services import images, media, sessions
 from app.services import users as users_service
 from app.services.mailer import send_email
 
@@ -57,7 +58,9 @@ def update_me(data: UserUpdate, user: CurrentUser, db: DbSession):
 
 
 @router.post("/me/password", status_code=status.HTTP_204_NO_CONTENT)
-def change_my_password(data: PasswordChange, user: CurrentUser, db: DbSession, background: BackgroundTasks):
+def change_my_password(
+    data: PasswordChange, user: CurrentUser, db: DbSession, background: BackgroundTasks, response: Response
+):
     try:
         mail = users_service.change_password(db, user, data.current_password, data.new_password)
     except InvalidCredentialsError:
@@ -65,9 +68,13 @@ def change_my_password(data: PasswordChange, user: CurrentUser, db: DbSession, b
         raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="Senha atual incorreta")
     except WeakPasswordError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc))
+    # as outras sessões caíram (password_changed_at); esta continua com tokens novos
+    refresh = sessions.issue(db, user)
     db.commit()
+    cookies.set_session(response, user, refresh)
     background.add_task(send_email, mail)
-    return Response(status_code=status.HTTP_204_NO_CONTENT)
+    response.status_code = status.HTTP_204_NO_CONTENT
+    return response
 
 
 @router.get("/me/export")

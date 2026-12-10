@@ -1,14 +1,14 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { api, type SignUpInput, type User } from '@/api'
-import { setToken } from '@/api/client'
+import { hasSession } from '@/api/client'
 
-const STORAGE_KEY = 'sportagora.token'
-
+/**
+ * O token NÃO fica em localStorage: a API grava a sessão em cookies httpOnly (inacessíveis ao
+ * JavaScript, o que bloqueia o roubo por XSS) e renova sozinha com o refresh token.
+ */
 export const useAuthStore = defineStore('auth', () => {
-  const token = ref<string | null>(localStorage.getItem(STORAGE_KEY))
   const user = ref<User | null>(null)
-  setToken(token.value)
 
   const isLoggedIn = computed(() => user.value !== null)
   const isAdmin = computed(() => user.value?.permission === 'administrador')
@@ -16,30 +16,22 @@ export const useAuthStore = defineStore('auth', () => {
     () => user.value?.permission === 'organizador' || user.value?.permission === 'administrador',
   )
 
-  function setSession(value: string | null): void {
-    token.value = value
-    setToken(value)
-    if (value) localStorage.setItem(STORAGE_KEY, value)
-    else localStorage.removeItem(STORAGE_KEY)
-  }
-
-  /** Chamado uma vez ao iniciar o app: restaura o usuário se houver token salvo. */
+  /** Chamado uma vez ao iniciar o app: restaura o usuário se houver sessão (cookie). */
   async function init(): Promise<void> {
-    if (!token.value) return
+    if (!hasSession()) return
     try {
       user.value = await api.me()
     } catch {
-      logout()
+      user.value = null
     }
   }
 
   async function login(email: string, password: string): Promise<void> {
-    const { access_token } = await api.login(email, password)
-    setSession(access_token)
+    await api.login(email, password) // a resposta grava os cookies
     try {
       user.value = await api.me()
     } catch (error) {
-      logout()
+      await logout()
       throw error
     }
   }
@@ -54,10 +46,11 @@ export const useAuthStore = defineStore('auth', () => {
     user.value = value
   }
 
-  function logout(): void {
+  /** Encerra a sessão: a API revoga o refresh token e apaga os cookies. */
+  async function logout(): Promise<void> {
     user.value = null
-    setSession(null)
+    await api.logout().catch(() => undefined)
   }
 
-  return { user, token, isLoggedIn, isAdmin, canOrganize, init, setUser, login, signUp, logout }
+  return { user, isLoggedIn, isAdmin, canOrganize, init, setUser, login, signUp, logout }
 })
