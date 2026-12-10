@@ -35,6 +35,10 @@ class Registration(Base):
     ticket_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("tickets.id", ondelete="RESTRICT")
     )
+    # segredo do QR code; só o dono do ingresso e a portaria do evento o conhecem
+    code: Mapped[str] = mapped_column(
+        String(32), unique=True, server_default=text("replace(gen_random_uuid()::text, '-', '')")
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

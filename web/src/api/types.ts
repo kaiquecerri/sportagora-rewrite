@@ -128,6 +128,20 @@ export interface Registration {
 export interface Token {
   access_token: string
   token_type: string
+export interface CheckInResult {
+  attendee_name: string
+  ticket_name: string
+  used_at: string
+}
+
+export interface Attendee {
+  registration_id: number
+  name: string
+  ticket_name: string
+  paid_at: string | null
+  used_at: string | null
+}
+
 }
 
 export interface SignUpInput {

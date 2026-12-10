@@ -163,3 +163,68 @@ def test_sold_never_goes_negative_via_api(client, db):
     client.delete(f"/registrations/{reg_id}", headers=_h(me))
     assert client.delete(f"/registrations/{reg_id}", headers=_h(me)).status_code == 404
     assert db.scalar(select(Ticket.sold).where(Ticket.id == t.id)) == 0
+
+
+# ---------- QR code e portaria ----------
+def _setup_checkin(db, value=0):
+    from app.models import PermissionType
+
+    owner = make_user(db, status=AccountStatus.ATIVADA, permission=PermissionType.ORGANIZADOR)
+    event = make_event(db, owner=owner)
+    ticket = make_ticket(db, event, value=value, quantity=5)
+    guest = _user(db)
+    return owner, event, ticket, guest
+
+
+def test_free_ticket_has_code_and_paid_pending_has_none(client, db):
+    _owner, event, free, guest = _setup_checkin(db)
+    paid = make_ticket(db, event, value=30, quantity=5)
+    a = client.post(f"/tickets/{free.id}/registrations", headers=_h(guest)).json()
+    b = client.post(f"/tickets/{paid.id}/registrations", headers=_h(guest)).json()
+    assert len(a["code"]) == 32 and b["code"] is None
+    assert client.get("/users/me/registrations", headers=_h(guest)).json()[0]["code"] is not None
+
+
+def test_check_in_marks_used_once(client, db):
+    owner, event, ticket, guest = _setup_checkin(db)
+    code = client.post(f"/tickets/{ticket.id}/registrations", headers=_h(guest)).json()["code"]
+    r = client.post(f"/events/{event.id}/check-in", json={"code": code}, headers=_h(owner))
+    assert r.status_code == 200 and r.json()["ticket_name"] == ticket.name
+    again = client.post(f"/events/{event.id}/check-in", json={"code": code}, headers=_h(owner))
+    assert again.status_code == 409 and "utilizado" in again.json()["detail"]
+    status_now = client.get("/users/me/registrations", headers=_h(guest)).json()[0]["status"]
+    assert status_now == "usado"
+
+
+def test_check_in_rejects_wrong_event_unpaid_and_strangers(client, db):
+    owner, event, ticket, guest = _setup_checkin(db)
+    code = client.post(f"/tickets/{ticket.id}/registrations", headers=_h(guest)).json()["code"]
+    other_owner, other_event, _, _ = _setup_checkin(db)
+    # código de outro evento
+    assert client.post(f"/events/{other_event.id}/check-in", json={"code": code}, headers=_h(other_owner)).status_code == 404
+    # quem não organiza o evento não valida
+    assert client.post(f"/events/{event.id}/check-in", json={"code": code}, headers=_h(other_owner)).status_code == 403
+    assert client.post(f"/events/{event.id}/check-in", json={"code": code}, headers=_h(guest)).status_code == 403
+    assert client.post(f"/events/{event.id}/check-in", json={"code": code}).status_code == 401
+    # código inexistente
+    assert client.post(f"/events/{event.id}/check-in", json={"code": "x" * 32}, headers=_h(owner)).status_code == 404
+
+
+def test_check_in_rejects_unpaid_ticket(client, db):
+    owner, event, _, guest = _setup_checkin(db)
+    paid = make_ticket(db, event, value=30, quantity=5)
+    client.post(f"/tickets/{paid.id}/registrations", headers=_h(guest))
+    from sqlalchemy import select
+
+    from app.models import Registration
+
+    code = db.scalar(select(Registration.code).where(Registration.ticket_id == paid.id))
+    assert client.post(f"/events/{event.id}/check-in", json={"code": code}, headers=_h(owner)).status_code == 409
+
+
+def test_attendees_list_only_for_event_owner(client, db):
+    owner, event, ticket, guest = _setup_checkin(db)
+    client.post(f"/tickets/{ticket.id}/registrations", headers=_h(guest))
+    rows = client.get(f"/events/{event.id}/attendees", headers=_h(owner)).json()
+    assert len(rows) == 1 and rows[0]["name"] == guest.name and "email" not in rows[0]
+    assert client.get(f"/events/{event.id}/attendees", headers=_h(guest)).status_code == 403

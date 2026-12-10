@@ -54,6 +54,9 @@ const isOver = (event: EventItem) => new Date(event.ends_at).getTime() <= Date.n
         >
           Editar
         </RouterLink>
+        <RouterLink :to="{ name: 'event-checkin', params: { id: event.id } }" class="btn-secondary mt-2 w-full">
+          Portaria (validar ingressos)
+        </RouterLink>
       </div>
     </div>
   </section>

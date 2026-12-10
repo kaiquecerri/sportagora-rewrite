@@ -4,6 +4,7 @@ import { onMounted, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { api, type Registration, type RegistrationStatus } from '@/api'
 import ErrorMessage from '@/components/ErrorMessage.vue'
+import QrCode from '@/components/QrCode.vue'
 import { formatDateTime, formatMoney } from '@/lib/format'
 
 const registrations = ref<Registration[]>([])
@@ -82,3 +83,8 @@ onMounted(load)
   </section>
 </template>
     <p v-if="notice" role="status" class="mt-4 rounded-xl bg-brand-soft px-4 py-3 text-sm font-medium text-heading">{{ notice }}</p>
+        <div v-if="r.code && openId === r.id" class="flex w-full flex-col items-center gap-2 border-t border-line pt-4">
+          <QrCode :value="r.code" />
+          <p class="text-sm text-ink-soft">Mostre este QR code na portaria.</p>
+          <p class="break-all text-center font-mono text-xs text-ink-mute">{{ r.code }}</p>
+        </div>

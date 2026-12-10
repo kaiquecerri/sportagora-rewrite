@@ -18,7 +18,9 @@ from app.core.exceptions import (
     RegistrationNotCancellableError,
     RegistrationNotFoundError,
     SoldOutError,
+    TicketAlreadyUsedError,
     TicketNotFoundError,
+    TicketNotPaidError,
 )
 from app.models import Event, Registration, Ticket, User
 from app.schemas import TicketCreate, TicketUpdate
@@ -127,6 +129,41 @@ def cancel_registration(db: Session, user: User, registration_id: int) -> None:
     registration = db.scalar(
         select(Registration).where(Registration.id == registration_id).with_for_update()
     )
+def check_in(db: Session, user: User, event_id: int, code: str) -> tuple[Registration, Ticket, User]:
+    """Portaria: valida o QR e marca o ingresso como usado (uma única vez)."""
+    event = _active_event(db, event_id)
+    check_can_manage(user, event)
+    row = db.execute(
+        select(Registration, Ticket)
+        .join(Ticket, Registration.ticket_id == Ticket.id)
+        .where(Registration.code == code, Ticket.event_id == event.id)
+        .with_for_update(of=Registration)
+    ).first()
+    if row is None:
+        raise RegistrationNotFoundError("Ingresso inválido para este evento")
+    registration, ticket = row
+    if registration.paid_at is None:
+        raise TicketNotPaidError("Pagamento deste ingresso ainda não confirmado")
+    if registration.used_at is not None:
+        raise TicketAlreadyUsedError("Ingresso já utilizado")
+    registration.used_at = _now()
+    db.flush()
+    return registration, ticket, db.get(User, registration.user_id)
+
+
+def list_attendees(db: Session, user: User, event_id: int) -> list[tuple[Registration, Ticket, User]]:
+    event = _active_event(db, event_id)
+    check_can_manage(user, event)
+    rows = db.execute(
+        select(Registration, Ticket, User)
+        .join(Ticket, Registration.ticket_id == Ticket.id)
+        .join(User, Registration.user_id == User.id)
+        .where(Ticket.event_id == event.id)
+        .order_by(User.name, Registration.id)
+    ).all()
+    return [tuple(r) for r in rows]
+
+
     # de outra pessoa = "não encontrada" (não revela que existe)
     if registration is None or registration.user_id != user.id:
         raise RegistrationNotFoundError("Inscrição não encontrada")

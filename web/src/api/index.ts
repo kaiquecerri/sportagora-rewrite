@@ -14,6 +14,8 @@ import type {
   EventPage,
   ProfileInput,
   Message,
+  Attendee,
+  CheckInResult,
   Registration,
   SignUpInput,
   Sport,

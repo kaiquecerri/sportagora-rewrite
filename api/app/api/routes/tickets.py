@@ -8,7 +8,18 @@ from app.core.exceptions import (
     NotEventOwnerError,
     RegistrationNotFoundError,
     SoldOutError,
+    TicketAlreadyUsedError,
     TicketNotFoundError,
+    TicketNotPaidError,
+)
+from app.schemas import (
+    AttendeeRead,
+    CheckInIn,
+    CheckInResult,
+    RegistrationRead,
+    TicketCreate,
+    TicketRead,
+    TicketUpdate,
 )
 from app.services import tickets as tickets_service
 
@@ -74,3 +85,38 @@ def register(ticket_id: int, user: CurrentUser, db: DbSession):
     result = RegistrationRead.build(registration, ticket, event)
     db.commit()  # solta o lock da linha do ingresso
     return result
+
+
+@router.post("/events/{event_id}/check-in", response_model=CheckInResult)
+def check_in(event_id: int, data: CheckInIn, user: CurrentOrganizer, db: DbSession):
+    try:
+        registration, ticket, attendee = tickets_service.check_in(db, user, event_id, data.code)
+    except EventNotFoundError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Evento não encontrado")
+    except NotEventOwnerError:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail=_FORBIDDEN)
+    except RegistrationNotFoundError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc))
+    except (TicketNotPaidError, TicketAlreadyUsedError) as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc))
+    result = CheckInResult(
+        attendee_name=attendee.name, ticket_name=ticket.name, used_at=registration.used_at
+    )
+    db.commit()
+    return result
+
+
+@router.get("/events/{event_id}/attendees", response_model=list[AttendeeRead])
+def list_attendees(event_id: int, user: CurrentOrganizer, db: DbSession):
+    try:
+        rows = tickets_service.list_attendees(db, user, event_id)
+    except EventNotFoundError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Evento não encontrado")
+    except NotEventOwnerError:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail=_FORBIDDEN)
+    return [
+        AttendeeRead(
+            registration_id=r.id, name=u.name, ticket_name=t.name, paid_at=r.paid_at, used_at=r.used_at
+        )
+        for r, t, u in rows
+    ]
