@@ -105,7 +105,7 @@ def test_inactive_admin_gets_401(mini_client, db):
 
 
 def test_health_ready_checks_the_database(client, monkeypatch):
-    assert client.get("/health/ready").json() == {"status": "ok"}
+    assert client.get("/health/ready").json() == {"status": "ok", "worker": "desligado"}
     assert client.get("/health").json() == {"status": "ok"}
 
     from sqlalchemy.exc import OperationalError

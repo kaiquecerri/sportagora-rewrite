@@ -1,5 +1,6 @@
 import asyncio
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime
 
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
@@ -53,6 +54,7 @@ async def lifespan(_: FastAPI):
         payments_service.release_expired(db)
         notifications_service.purge_old(db)
         db.commit()
+    app.state.worker_started_at = datetime.now(UTC)
     worker = asyncio.create_task(_notification_worker()) if settings.notification_interval_seconds > 0 else None
     yield
     if worker:
@@ -114,6 +116,21 @@ def health():
     return {"status": "ok"}
 
 
+def _worker_status(response: Response) -> str:
+    """Rotina de e-mails/lembretes: 'desligado' (intervalo 0), 'ok' ou 'parado' (sem rodada completa há muito tempo)."""
+    interval = settings.notification_interval_seconds
+    if interval <= 0:
+        return "desligado"
+    last = notifications_service.last_tick_at
+    limit = max(5 * interval, 300)
+    started = getattr(app.state, "worker_started_at", None)
+    reference = last or started
+    if reference is not None and (datetime.now(UTC) - reference).total_seconds() > limit:
+        response.status_code = 503
+        return "parado"
+    return "ok"
+
+
 @app.get("/health/ready")
 def ready(response: Response):
     """Pronto para atender: confere que o banco responde (use este no monitor de disponibilidade)."""
@@ -123,4 +140,4 @@ def ready(response: Response):
     except SQLAlchemyError:
         response.status_code = 503
         return {"status": "db-indisponivel"}
-    return {"status": "ok"}
+    return {"status": "ok", "worker": _worker_status(response)}

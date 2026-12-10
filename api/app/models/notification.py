@@ -7,6 +7,7 @@ from sqlalchemy import (
     ForeignKey,
     Identity,
     Index,
+    SmallInteger,
     String,
     false,
     func,
@@ -33,5 +34,7 @@ class Notification(Base):
     link: Mapped[str | None] = mapped_column(String(200))
     send_email: Mapped[bool] = mapped_column(Boolean, server_default=false())
     emailed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    email_attempts: Mapped[int] = mapped_column(SmallInteger, server_default="0")  # tentativas que falharam
+    email_retry_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # próxima tentativa
     read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

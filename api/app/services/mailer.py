@@ -24,8 +24,10 @@ class Mail:
 outbox: list[Mail] = []
 
 
-def send_email(mail: Mail) -> None:
-    """Envia sem nunca levantar erro: falha de e-mail não pode derrubar a requisição nem vazar no resultado."""
+def send_email(mail: Mail) -> bool:
+    """Envia sem nunca levantar erro: falha de e-mail não pode derrubar a requisição nem vazar no resultado.
+
+    Devolve False quando o envio falhou (a caixa de saída usa isso para tentar de novo mais tarde)."""
     try:
         if settings.mail_backend == "memory":
             outbox.append(mail)
@@ -34,8 +36,10 @@ def send_email(mail: Mail) -> None:
         else:
             # destinatário e assunto bastam; o corpo tem links com token e não deve ir para o log
             logger.info("E-mail (console) para %s: %s", mail.to, mail.subject)
+        return True
     except Exception:
         logger.exception("Falha ao enviar e-mail para %s", mail.to)
+        return False
 
 
 class _IPv4SMTP(smtplib.SMTP):
