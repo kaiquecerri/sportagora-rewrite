@@ -54,6 +54,7 @@ def erase_user(db: Session, user: User) -> list[str | None]:
     user.email = f"removido+{user.id}@removido.invalid"
     user.icon = user.banner = None
     user.birth_date = None
+    user.pix_key = None
     user.password_hash = hash_password(f"x-{user.id}-{now.timestamp()}")  # inutiliza a senha
     db.query(AuthToken).filter(AuthToken.user_id == user.id).delete()
     db.query(Event).filter(Event.user_id == user.id).update({"active": False})
@@ -118,6 +119,7 @@ def export_data(db: Session, user: User) -> dict:
             "email_verified_at": iso(user.email_verified_at),
             "terms_accepted_at": iso(user.terms_accepted_at),
             "terms_version": user.terms_version,
+            "pix_key": user.pix_key,
         },
         "events_created": [
             {"id": e.id, "title": e.title, "starts_at": iso(e.starts_at), "active": e.active} for e in events

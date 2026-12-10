@@ -6,6 +6,7 @@ const tabs = [
   { to: 'admin', label: 'Início' },
   { to: 'admin-users', label: 'Usuários' },
   { to: 'admin-events', label: 'Eventos' },
+  { to: 'admin-payouts', label: 'Repasses' },
   { to: 'admin-reports', label: 'Denúncias' },
   { to: 'admin-places', label: 'Locais' },
   { to: 'admin-sports', label: 'Esportes' },

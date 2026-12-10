@@ -5,6 +5,7 @@ from app.models.event import Event
 from app.models.favorite import Favorite
 from app.models.notification import Notification
 from app.models.payment import Payment
+from app.models.payout import Payout
 from app.models.place import Place, PlaceSport
 from app.models.registration import Registration
 from app.models.report import EventReport
@@ -24,6 +25,7 @@ __all__ = [
     "Favorite",
     "Notification",
     "Payment",
+    "Payout",
     "PermissionType",
     "Place",
     "PlaceSport",

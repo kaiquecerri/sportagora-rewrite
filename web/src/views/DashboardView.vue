@@ -1,17 +1,37 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { api, type Dashboard } from '@/api'
+import { api, type Dashboard, type MyPayouts } from '@/api'
 import ErrorMessage from '@/components/ErrorMessage.vue'
 import { formatDateTime, formatMoney } from '@/lib/format'
 
 const data = ref<Dashboard | null>(null)
+const payouts = ref<MyPayouts | null>(null)
+const pix = ref('')
+const pixMsg = ref('')
+const statusLabel: Record<string, string> = {
+  aguardando: 'Aguardando liberação',
+  a_pagar: 'A receber',
+  quitado: 'Quitado',
+  acerto: 'Acerto no próximo repasse',
+}
+
+async function savePix() {
+  pixMsg.value = ''
+  try {
+    await api.setPix(pix.value.trim() || null)
+    pixMsg.value = 'Chave Pix salva.'
+  } catch (e) {
+    pixMsg.value = e instanceof Error ? e.message : 'Não foi possível salvar a chave'
+  }
+}
 const loading = ref(true)
 const error = ref('')
 
 onMounted(async () => {
   try {
-    data.value = await api.myDashboard()
+    ;[data.value, payouts.value] = await Promise.all([api.myDashboard(), api.myPayouts()])
+    pix.value = payouts.value.pix_key ?? ''
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'Erro ao carregar o painel'
   } finally {
@@ -59,6 +79,54 @@ const dayLabel = (iso: string) => iso.slice(8, 10) + '/' + iso.slice(5, 7)
             <span class="text-[10px] text-ink-mute">{{ dayLabel(d.day) }}</span>
           </div>
         </div>
+      </div>
+
+      <div v-if="payouts" class="card mt-6 space-y-4 p-5">
+        <h2 class="font-bold text-heading">Repasses</h2>
+        <p class="text-sm text-ink-soft">
+          Os pagamentos caem na conta da plataforma e são repassados a você por Pix
+          {{ payouts.hold_days }} dias depois do evento<template v-if="Number(payouts.fee_percent) > 0">, descontada a comissão de {{ payouts.fee_percent }}%</template>.
+        </p>
+        <form class="flex flex-wrap items-end gap-2" @submit.prevent="savePix">
+          <div class="min-w-64 flex-1">
+            <label class="label" for="pix">Sua chave Pix (CPF/CNPJ, e-mail, telefone ou aleatória)</label>
+            <input id="pix" v-model="pix" class="input" maxlength="140" autocomplete="off" />
+          </div>
+          <button class="btn-primary">Salvar chave</button>
+        </form>
+        <p v-if="pixMsg" role="status" class="text-sm text-ink-soft">{{ pixMsg }}</p>
+        <p v-if="!payouts.pix_key" class="text-sm text-amber-700">Cadastre a chave para receber os repasses.</p>
+        <div v-if="payouts.events.length" class="overflow-x-auto">
+          <table class="w-full min-w-[640px] text-left text-sm">
+            <thead class="text-ink-mute">
+              <tr>
+                <th class="py-2 pr-3 font-medium">Evento</th>
+                <th class="px-3 font-medium">Arrecadado</th>
+                <th class="px-3 font-medium">Comissão</th>
+                <th class="px-3 font-medium">Já recebido</th>
+                <th class="px-3 font-medium">A receber</th>
+                <th class="pl-3 font-medium">Situação</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="e in payouts.events" :key="e.event_id" class="border-t border-line">
+                <td class="py-2 pr-3 font-semibold">{{ e.title }}</td>
+                <td class="px-3">{{ formatMoney(e.gross) }}</td>
+                <td class="px-3">{{ formatMoney(e.fee) }}</td>
+                <td class="px-3">{{ formatMoney(e.paid) }}</td>
+                <td class="px-3 font-semibold">{{ formatMoney(e.balance) }}</td>
+                <td class="pl-3">
+                  {{ statusLabel[e.status] }}
+                  <span v-if="e.status === 'aguardando'" class="block text-xs text-ink-mute">liberado em {{ formatDateTime(e.available_at) }}</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p v-else class="text-sm text-ink-mute">Ainda não há vendas pagas nos seus eventos.</p>
+        <ul v-if="payouts.payouts.length" class="space-y-1 border-t border-line pt-3 text-sm">
+          <li v-for="p in payouts.payouts" :key="p.id">{{ formatDateTime(p.created_at) }} · <strong>{{ formatMoney(p.amount) }}</strong> recebido · {{ p.event_title }}</li>
+        </ul>
       </div>
 
       <div class="card mt-6 overflow-x-auto p-5">

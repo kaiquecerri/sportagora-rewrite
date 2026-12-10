@@ -28,6 +28,9 @@ import type {
   Sport,
   Ticket,
   TicketInput,
+  AdminBalance,
+  MyPayouts,
+  PayoutRead,
   Coupon,
   CouponInput,
   CouponQuote,
@@ -136,6 +139,12 @@ export const api = {
   saveReview: (id: number, data: { rating: number; comment?: string | null }) =>
     request<void>(`/events/${id}/reviews/me`, { method: 'PUT', body: data }),
   deleteReview: (id: number) => request<void>(`/events/${id}/reviews/me`, { method: 'DELETE' }),
+  myPayouts: () => request<MyPayouts>('/users/me/payouts'),
+  setPix: (pix_key: string | null) => request<void>('/users/me/pix', { method: 'PUT', body: { pix_key } }),
+  adminPayouts: (status?: string) => request<AdminBalance[]>(`/admin/payouts${status ? `?status=${status}` : ''}`),
+  adminPayoutHistory: () => request<PayoutRead[]>('/admin/payouts/history'),
+  registerPayout: (data: { event_id: number; amount: string | number; note?: string | null }) =>
+    request<PayoutRead>('/admin/payouts', { method: 'POST', body: data }),
   myDashboard: () => request<Dashboard>('/users/me/dashboard'),
   myFavorites: () => request<EventItem[]>('/users/me/favorites'),
   favoriteEvent: (id: number) => request<void>(`/events/${id}/favorite`, { method: 'PUT' }),

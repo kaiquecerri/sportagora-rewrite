@@ -50,6 +50,7 @@ class User(Base):
     terms_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     terms_version: Mapped[str | None] = mapped_column(String(10))
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    pix_key: Mapped[str | None] = mapped_column(String(140))  # onde o organizador recebe os repasses
     status: Mapped[AccountStatus] = mapped_column(
         Enum(AccountStatus, name="account_status", values_callable=_enum_values),
         server_default=AccountStatus.DESATIVADA.value,

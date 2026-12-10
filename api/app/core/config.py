@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -36,6 +38,10 @@ class Settings(BaseSettings):
     payment_provider: str = "fake"
     mp_access_token: str = ""  # credencial TEST-... para testes, APP_USR-... em produção
     payment_webhook_token: str = "troque-este-token"  # segredo na URL do webhook
+    # repasse aos organizadores: comissão da plataforma (inclua aqui a taxa do Mercado Pago, se quiser repassá-la)
+    # e quantos dias depois do fim do evento o saldo é liberado (prazo de estornos)
+    platform_fee_percent: Decimal = Decimal(0)
+    payout_hold_days: int = 7
     payment_hold_minutes: int = 30  # quanto tempo o ingresso fica reservado aguardando o pagamento
     refund_deadline_hours: int = 24  # o participante pode cancelar e ser estornado até X h antes
 

@@ -30,9 +30,11 @@ from app.schemas import (
     UserRead,
     UserUpdate,
 )
+from app.schemas.payout import MyPayouts, PixIn
 from app.services import dashboard as dashboard_service
 from app.services import events as events_service
 from app.services import images, media, sessions
+from app.services import payouts as payouts_service
 from app.services import users as users_service
 from app.services.mailer import send_email
 
@@ -50,6 +52,18 @@ def read_me(user: CurrentUser):
 def my_events(user: CurrentUser, db: DbSession):
     """Eventos criados por mim (ativos, passados e futuros)."""
     return events_service.list_user_events(db, user.id)
+
+
+@router.get("/me/payouts", response_model=MyPayouts)
+def my_payouts(user: CurrentOrganizer, db: DbSession):
+    """Quanto cada evento rendeu, a comissão, o que já foi repassado e o que falta."""
+    return payouts_service.my_payouts(db, user)
+
+
+@router.put("/me/pix", status_code=status.HTTP_204_NO_CONTENT)
+def set_pix(data: PixIn, user: CurrentOrganizer, db: DbSession):
+    payouts_service.set_pix_key(db, user, data.pix_key)
+    db.commit()
 
 
 @router.get("/me/dashboard", response_model=Dashboard)

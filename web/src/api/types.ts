@@ -168,6 +168,44 @@ export interface CouponQuote {
   final: string
 }
 
+export type PayoutStatus = 'aguardando' | 'a_pagar' | 'quitado' | 'acerto'
+
+export interface EventBalance {
+  event_id: number
+  title: string
+  ends_at: string
+  gross: string
+  fee: string
+  net: string
+  paid: string
+  balance: string
+  available_at: string
+  status: PayoutStatus
+}
+
+export interface AdminBalance extends EventBalance {
+  organizer_id: number
+  organizer_name: string
+  pix_key: string | null
+}
+
+export interface PayoutRead {
+  id: number
+  event_id: number
+  event_title: string
+  amount: string
+  note: string | null
+  created_at: string
+}
+
+export interface MyPayouts {
+  fee_percent: string
+  hold_days: number
+  pix_key: string | null
+  events: EventBalance[]
+  payouts: PayoutRead[]
+}
+
 export interface WaitlistEntry {
   ticket_id: number
   ticket_name: string

@@ -7,6 +7,7 @@ from app.core.exceptions import (
     AdminSelfActionError,
     EmailAlreadyRegisteredError,
     EventNotFoundError,
+    PayoutNotAllowedError,
     PlaceNotFoundError,
     ReportNotFoundError,
     UserNotFoundError,
@@ -22,10 +23,12 @@ from app.schemas.admin import (
     AdminUserRead,
     AdminUserUpdate,
 )
+from app.schemas.payout import AdminBalance, PayoutCreate, PayoutRead, PayoutStatus
 from app.schemas.place import PlaceAction, PlaceFilters, PlaceRead
 from app.schemas.report import ReportAction, ReportFilters, ReportPage
 from app.services import admin as admin_service
 from app.services import images
+from app.services import payouts as payouts_service
 from app.services import places as places_service
 from app.services import reports as reports_service
 
@@ -141,3 +144,28 @@ def admin_act_on_place(place_id: int, data: PlaceAction, db: DbSession):
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Local não encontrado")
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+# ---------- repasses aos organizadores ----------
+@router.get("/payouts", response_model=list[AdminBalance])
+def payout_balances(db: DbSession, status: PayoutStatus | None = None):
+    """Saldo por evento (a pagar, aguardando liberação, quitado ou com acerto pendente)."""
+    return payouts_service.admin_balances(db, status)
+
+
+@router.get("/payouts/history", response_model=list[PayoutRead])
+def payout_history(db: DbSession):
+    return payouts_service.history(db)
+
+
+@router.post("/payouts", response_model=PayoutRead, status_code=status.HTTP_201_CREATED)
+def register_payout(data: PayoutCreate, admin: CurrentAdmin, db: DbSession):
+    """Registra um repasse que você já fez por Pix (o site não movimenta dinheiro)."""
+    try:
+        result = payouts_service.register_payout(db, admin, data)
+    except EventNotFoundError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Evento não encontrado")
+    except PayoutNotAllowedError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc))
+    db.commit()
+    return result

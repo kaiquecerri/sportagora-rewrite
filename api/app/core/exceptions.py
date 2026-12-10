@@ -167,5 +167,9 @@ class CouponExistsError(AppError):
     """Já existe um cupom com este código neste evento."""
 
 
+class PayoutNotAllowedError(AppError):
+    """Repasse acima do saldo, antes da liberação ou para evento sem valor a receber."""
+
+
 class CouponNotFoundError(AppError):
     """Cupom inexistente."""

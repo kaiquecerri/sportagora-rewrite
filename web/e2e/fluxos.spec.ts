@@ -73,3 +73,14 @@ test('pegar a última vaga não oferece fila de espera e o ingresso aparece mesm
   await page.getByRole('alertdialog').getByRole('button', { name: 'Cancelar inscrição' }).click()
   await page.getByRole('button', { name: 'Sair da fila' }).click()
 })
+
+test('organizador cadastra a chave Pix no painel de repasses', async ({ page }) => {
+  await login(page, 'e2e.org@teste.local')
+  await page.goto('/me/painel')
+  await expect(page.getByRole('heading', { name: 'Repasses' })).toBeVisible()
+  await page.getByLabel(/Sua chave Pix/).fill('e2e.org@teste.local')
+  await page.getByRole('button', { name: 'Salvar chave' }).click()
+  await expect(page.getByText('Chave Pix salva.')).toBeVisible()
+  await page.reload()
+  await expect(page.getByLabel(/Sua chave Pix/)).toHaveValue('e2e.org@teste.local')
+})

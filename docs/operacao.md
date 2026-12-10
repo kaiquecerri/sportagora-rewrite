@@ -80,10 +80,16 @@ O site envia por SMTP (`MAIL_BACKEND=smtp`). O SES é barato (US$ 0,10 por mil e
 - [ ] Cupons que deixam o valor entre R$ 0,01 e R$ 0,99 podem ser recusados pelo MP (valor mínimo): prefira cupons de 100 % ou que mantenham o valor ≥ R$ 1.
 - [ ] Veja `docker compose logs api` logo após a primeira venda real para garantir que nenhum erro de provedor apareceu.
 
-## 8. Repasse aos organizadores (processo manual, até automatizar)
-O dinheiro dos ingressos cai na conta Mercado Pago da plataforma. Enquanto não houver split automático:
-1. Defina a regra (ex.: repasse em até 7 dias após o evento, menos a taxa do MP e a comissão da plataforma, se houver).
-2. Para ver quanto cada organizador tem a receber, use o **Painel do organizador** (receita por evento) ou, para conferir como administrador:
+## 8. Repasse aos organizadores (Pix manual, com controle no site)
+O dinheiro dos ingressos cai na conta Mercado Pago da plataforma e **você** paga o organizador por Pix. O site calcula e controla:
+- **Organizador** (Painel do organizador > Repasses): cadastra a chave Pix e vê, por evento, arrecadado, comissão, já recebido, saldo e situação.
+- **Administrador** (Admin > Repasses): vê o que está **A pagar** (evento terminou há `PAYOUT_HOLD_DAYS` dias ou mais), copia a chave Pix, faz o Pix no banco e **registra o repasse** (valor + comprovante). O organizador é avisado por notificação e e-mail.
+- **Cálculo:** arrecadado = soma do que os participantes pagaram (já sem estornos e com cupons) − comissão (`PLATFORM_FEE_PERCENT`) − repasses já registrados. O site recusa repasse acima do saldo ou antes do prazo.
+- **Estorno depois do repasse:** o saldo fica **negativo** (situação *Acerto*): desconte do próximo repasse do mesmo organizador.
+- **Taxa do Mercado Pago:** o site não a conhece; se quiser repassá-la, some-a ao `PLATFORM_FEE_PERCENT`.
+- O site **não movimenta dinheiro**: registrar só anota que você já pagou.
+
+Consulta SQL equivalente (conferência direta no banco):
    ```sql
    SELECT e.id, e.title, u.email AS organizador,
           COUNT(*) FILTER (WHERE r.paid_at IS NOT NULL AND r.price_paid > 0) AS pagas,
