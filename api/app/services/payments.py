@@ -148,7 +148,7 @@ def apply_remote(db: Session, remote: payment_providers.RemotePayment) -> Paymen
         return None
     if remote.amount != payment.amount:
         return None  # valor diferente do cobrado: ignora
-    if remote.status == "approved" and payment.status == PENDING:
+    if remote.status == "approved" and payment.status in (PENDING, FAILED):  # FAILED: pagou depois de a reserva vencer
         _mark_paid(db, payment, remote.id)
     elif remote.status in ("refunded", "charged_back") and payment.status == PAID:
         payment.status = REFUNDED

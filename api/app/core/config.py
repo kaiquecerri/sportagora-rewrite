@@ -40,6 +40,9 @@ class Settings(BaseSettings):
     notification_interval_seconds: int = 60
     reminder_hours: int = 24
 
+    # Monitoramento de erros (Sentry): vazio = desligado
+    sentry_dsn: str = ""
+
     # Versão vigente dos Termos de uso e da Política de privacidade (mude ao alterar os textos)
     terms_version: str = "2026-12"
 

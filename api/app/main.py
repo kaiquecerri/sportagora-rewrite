@@ -1,9 +1,11 @@
 import asyncio
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.errors import too_many_response
 from app.api.routes import (
@@ -54,6 +56,11 @@ async def lifespan(_: FastAPI):
         worker.cancel()
 
 
+if settings.sentry_dsn:  # erros inesperados chegam ao Sentry; sem dados pessoais (e-mail, IP, cabeçalhos)
+    import sentry_sdk
+
+    sentry_sdk.init(dsn=settings.sentry_dsn, send_default_pii=False, traces_sample_rate=0.0)
+
 app = FastAPI(title="SportAgora", version="0.1.0", lifespan=lifespan)
 
 @app.exception_handler(TooManyAttemptsError)
@@ -97,4 +104,16 @@ app.mount(PUBLIC_PREFIX, StaticFiles(directory=upload_root()), name="uploads")
 
 @app.get("/health")
 def health():
+    return {"status": "ok"}
+
+
+@app.get("/health/ready")
+def ready(response: Response):
+    """Pronto para atender: confere que o banco responde (use este no monitor de disponibilidade)."""
+    try:
+        with SessionLocal() as db:
+            db.execute(text("SELECT 1"))
+    except SQLAlchemyError:
+        response.status_code = 503
+        return {"status": "db-indisponivel"}
     return {"status": "ok"}

@@ -102,3 +102,23 @@ def test_role_is_read_from_db_not_token(mini_client, db):
 def test_inactive_admin_gets_401(mini_client, db):
     user = make_user(db, status=AccountStatus.DESATIVADA, permission=A)
     assert mini_client.get("/adm", headers=_headers(user)).status_code == 401
+
+
+def test_health_ready_checks_the_database(client, monkeypatch):
+    assert client.get("/health/ready").json() == {"status": "ok"}
+    assert client.get("/health").json() == {"status": "ok"}
+
+    from sqlalchemy.exc import OperationalError
+
+    from app import main
+
+    class Broken:
+        def __enter__(self):
+            raise OperationalError("SELECT 1", {}, Exception("down"))
+
+        def __exit__(self, *a):
+            return False
+
+    monkeypatch.setattr(main, "SessionLocal", lambda: Broken())
+    r = client.get("/health/ready")
+    assert r.status_code == 503 and r.json()["status"] == "db-indisponivel"
