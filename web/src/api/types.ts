@@ -175,6 +175,8 @@ export interface EventBalance {
   title: string
   ends_at: string
   gross: string
+  platform_fee: string
+  gateway_fee: string
   fee: string
   net: string
   paid: string
@@ -199,6 +201,8 @@ export interface PayoutRead {
 }
 
 export interface MyPayouts {
+  platform_fee_percent: string
+  gateway_fee_percent: string
   fee_percent: string
   hold_days: number
   pix_key: string | null

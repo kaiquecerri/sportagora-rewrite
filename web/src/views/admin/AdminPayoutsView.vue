@@ -98,7 +98,7 @@ onMounted(load)
         </div>
         <dl class="grid grid-cols-2 gap-2 text-sm sm:grid-cols-5">
           <div><dt class="text-ink-mute">Arrecadado</dt><dd class="font-semibold">{{ formatMoney(r.gross) }}</dd></div>
-          <div><dt class="text-ink-mute">Comissão</dt><dd class="font-semibold">{{ formatMoney(r.fee) }}</dd></div>
+          <div><dt class="text-ink-mute">Comissão + taxa MP</dt><dd class="font-semibold" :title="`Comissão ${formatMoney(r.platform_fee)} + taxa do Mercado Pago ${formatMoney(r.gateway_fee)}`">{{ formatMoney(r.fee) }}</dd></div>
           <div><dt class="text-ink-mute">Já repassado</dt><dd class="font-semibold">{{ formatMoney(r.paid) }}</dd></div>
           <div><dt class="text-ink-mute">Saldo</dt><dd class="font-bold" :class="Number(r.balance) < 0 ? 'text-red-600' : ''">{{ formatMoney(r.balance) }}</dd></div>
           <div><dt class="text-ink-mute">Liberado em</dt><dd class="font-semibold">{{ formatDateTime(r.available_at) }}</dd></div>

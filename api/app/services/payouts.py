@@ -47,11 +47,13 @@ def _balances(db: Session, organizer_id: int | None = None, event_id: int | None
     if event_id is not None:
         q = q.where(Event.id == event_id)
     now = datetime.now(UTC)
-    fee_pct = Decimal(settings.platform_fee_percent)
+    platform_pct, gateway_pct = Decimal(settings.platform_fee_percent), Decimal(settings.mp_fee_percent)
     out = []
     for event, organizer, g, p in db.execute(q).all():
         g, p = Decimal(g), Decimal(p)
-        fee = (g * fee_pct / 100).quantize(CENT, rounding=ROUND_HALF_UP)
+        platform_fee = (g * platform_pct / 100).quantize(CENT, rounding=ROUND_HALF_UP)
+        gateway_fee = (g * gateway_pct / 100).quantize(CENT, rounding=ROUND_HALF_UP)
+        fee = platform_fee + gateway_fee
         net = g - fee
         balance = net - p
         available_at = event.ends_at + timedelta(days=settings.payout_hold_days)
@@ -62,7 +64,7 @@ def _balances(db: Session, organizer_id: int | None = None, event_id: int | None
         else:
             status = "a_pagar" if available_at <= now else "aguardando"
         out.append((event, organizer, EventBalance(
-            event_id=event.id, title=event.title, ends_at=event.ends_at, gross=g, fee=fee, net=net,
+            event_id=event.id, title=event.title, ends_at=event.ends_at, gross=g, platform_fee=platform_fee, gateway_fee=gateway_fee, fee=fee, net=net,
             paid=p, balance=balance, available_at=available_at, status=status,
         )))
     return out
@@ -78,7 +80,9 @@ def my_payouts(db: Session, user: User) -> MyPayouts:
         select(Payout, Event.title).join(Event, Event.id == Payout.event_id).where(Payout.user_id == user.id).order_by(Payout.id.desc()).limit(100)
     ).all()
     return MyPayouts(
-        fee_percent=Decimal(settings.platform_fee_percent),
+        platform_fee_percent=Decimal(settings.platform_fee_percent),
+        gateway_fee_percent=Decimal(settings.mp_fee_percent),
+        fee_percent=Decimal(settings.platform_fee_percent) + Decimal(settings.mp_fee_percent),
         hold_days=settings.payout_hold_days,
         pix_key=user.pix_key,
         events=[b for _, _, b in _balances(db, organizer_id=user.id)],

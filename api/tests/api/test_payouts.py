@@ -16,7 +16,8 @@ def _h(user):
 
 @pytest.fixture(autouse=True)
 def _fee(monkeypatch):
-    monkeypatch.setattr(settings, "platform_fee_percent", Decimal(10))
+    monkeypatch.setattr(settings, "platform_fee_percent", Decimal(6))
+    monkeypatch.setattr(settings, "mp_fee_percent", Decimal(4))  # 6% + 4% = 10% no total
     monkeypatch.setattr(settings, "payout_hold_days", 7)
 
 
@@ -44,6 +45,7 @@ def test_balance_fee_and_register_payout(client, db):
     row = _row(client, admin, event.id)
     assert (Decimal(row["gross"]), Decimal(row["fee"]), Decimal(row["net"]), Decimal(row["balance"])) == (
         Decimal("150.00"), Decimal("15.00"), Decimal("135.00"), Decimal("135.00"))
+    assert (Decimal(row["platform_fee"]), Decimal(row["gateway_fee"])) == (Decimal("9.00"), Decimal("6.00"))
     assert row["status"] == "a_pagar" and row["pix_key"] == "organizador@pix.com" and row["organizer_id"] == org.id
 
     r = client.post("/admin/payouts", json={"event_id": event.id, "amount": "100.00", "note": " Pix 123 "}, headers=_h(admin))
@@ -98,7 +100,7 @@ def test_organizer_sees_only_own_balances_and_sets_pix(client, db):
     assert client.put("/users/me/pix", json={"pix_key": "  11999998888  "}, headers=_h(org)).status_code == 204
     client.post("/admin/payouts", json={"event_id": event.id, "amount": "50"}, headers=_h(admin))
     data = client.get("/users/me/payouts", headers=_h(org)).json()
-    assert data["pix_key"] == "11999998888" and Decimal(data["fee_percent"]) == 10 and data["hold_days"] == 7
+    assert data["pix_key"] == "11999998888" and Decimal(data["fee_percent"]) == 10 and Decimal(data["platform_fee_percent"]) == 6 and Decimal(data["gateway_fee_percent"]) == 4 and data["hold_days"] == 7
     assert [e["event_id"] for e in data["events"]] == [event.id]
     assert [p["amount"] for p in data["payouts"]] == ["50.00"]
     assert client.put("/users/me/pix", json={"pix_key": ""}, headers=_h(org)).status_code == 204

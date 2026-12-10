@@ -14,7 +14,9 @@ class EventBalance(BaseModel):
     title: str
     ends_at: datetime
     gross: Decimal  # soma do que os participantes pagaram (já sem estornos e com cupons)
-    fee: Decimal  # comissão da plataforma
+    platform_fee: Decimal  # comissão da plataforma
+    gateway_fee: Decimal  # taxa do Mercado Pago repassada ao organizador
+    fee: Decimal  # platform_fee + gateway_fee
     net: Decimal  # gross - fee
     paid: Decimal  # já repassado
     balance: Decimal  # net - paid (negativo = repasse a maior: desconte do próximo)
@@ -62,7 +64,9 @@ class PixIn(BaseModel):
 
 
 class MyPayouts(BaseModel):
-    fee_percent: Decimal
+    platform_fee_percent: Decimal
+    gateway_fee_percent: Decimal
+    fee_percent: Decimal  # soma das duas
     hold_days: int
     pix_key: str | None
     events: list[EventBalance]

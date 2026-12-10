@@ -85,7 +85,7 @@ const dayLabel = (iso: string) => iso.slice(8, 10) + '/' + iso.slice(5, 7)
         <h2 class="font-bold text-heading">Repasses</h2>
         <p class="text-sm text-ink-soft">
           Os pagamentos caem na conta da plataforma e são repassados a você por Pix
-          {{ payouts.hold_days }} dias depois do evento<template v-if="Number(payouts.fee_percent) > 0">, descontada a comissão de {{ payouts.fee_percent }}%</template>.
+          {{ payouts.hold_days }} dias depois do evento<template v-if="Number(payouts.platform_fee_percent) > 0">, descontada a comissão da plataforma de {{ payouts.platform_fee_percent }}%</template><template v-if="Number(payouts.gateway_fee_percent) > 0">{{ Number(payouts.platform_fee_percent) > 0 ? ' e' : ', descontada' }} a taxa do Mercado Pago de {{ payouts.gateway_fee_percent }}%</template>.
         </p>
         <form class="flex flex-wrap items-end gap-2" @submit.prevent="savePix">
           <div class="min-w-64 flex-1">
@@ -103,6 +103,7 @@ const dayLabel = (iso: string) => iso.slice(8, 10) + '/' + iso.slice(5, 7)
                 <th class="py-2 pr-3 font-medium">Evento</th>
                 <th class="px-3 font-medium">Arrecadado</th>
                 <th class="px-3 font-medium">Comissão</th>
+                <th class="px-3 font-medium">Taxa MP</th>
                 <th class="px-3 font-medium">Já recebido</th>
                 <th class="px-3 font-medium">A receber</th>
                 <th class="pl-3 font-medium">Situação</th>
@@ -112,7 +113,8 @@ const dayLabel = (iso: string) => iso.slice(8, 10) + '/' + iso.slice(5, 7)
               <tr v-for="e in payouts.events" :key="e.event_id" class="border-t border-line">
                 <td class="py-2 pr-3 font-semibold">{{ e.title }}</td>
                 <td class="px-3">{{ formatMoney(e.gross) }}</td>
-                <td class="px-3">{{ formatMoney(e.fee) }}</td>
+                <td class="px-3">{{ formatMoney(e.platform_fee) }}</td>
+                <td class="px-3">{{ formatMoney(e.gateway_fee) }}</td>
                 <td class="px-3">{{ formatMoney(e.paid) }}</td>
                 <td class="px-3 font-semibold">{{ formatMoney(e.balance) }}</td>
                 <td class="pl-3">

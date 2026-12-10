@@ -40,6 +40,7 @@ services:
       SENTRY_DSN: ${SENTRY_DSN:-}
       # repasse aos organizadores (comissão em %, e dias de espera depois do evento)
       PLATFORM_FEE_PERCENT: ${PLATFORM_FEE_PERCENT:-0}
+      MP_FEE_PERCENT: ${MP_FEE_PERCENT:-0}
       PAYOUT_HOLD_DAYS: ${PAYOUT_HOLD_DAYS:-7}
       PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:?defina PAYMENT_PROVIDER (mercadopago) no .env do servidor}
       MP_ACCESS_TOKEN: ${MP_ACCESS_TOKEN:-}

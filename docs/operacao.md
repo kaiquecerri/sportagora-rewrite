@@ -84,9 +84,9 @@ O site envia por SMTP (`MAIL_BACKEND=smtp`). O SES é barato (US$ 0,10 por mil e
 O dinheiro dos ingressos cai na conta Mercado Pago da plataforma e **você** paga o organizador por Pix. O site calcula e controla:
 - **Organizador** (Painel do organizador > Repasses): cadastra a chave Pix e vê, por evento, arrecadado, comissão, já recebido, saldo e situação.
 - **Administrador** (Admin > Repasses): vê o que está **A pagar** (evento terminou há `PAYOUT_HOLD_DAYS` dias ou mais), copia a chave Pix, faz o Pix no banco e **registra o repasse** (valor + comprovante). O organizador é avisado por notificação e e-mail.
-- **Cálculo:** arrecadado = soma do que os participantes pagaram (já sem estornos e com cupons) − comissão (`PLATFORM_FEE_PERCENT`) − repasses já registrados. O site recusa repasse acima do saldo ou antes do prazo.
+- **Cálculo:** arrecadado = soma do que os participantes pagaram (já sem estornos e com cupons) − comissão da plataforma (`PLATFORM_FEE_PERCENT`) − taxa do Mercado Pago (`MP_FEE_PERCENT`) − repasses já registrados. Cada taxa é um percentual sobre o arrecadado e aparece separada para o organizador. O site recusa repasse acima do saldo ou antes do prazo.
 - **Estorno depois do repasse:** o saldo fica **negativo** (situação *Acerto*): desconte do próximo repasse do mesmo organizador.
-- **Taxa do Mercado Pago:** o site não a conhece; se quiser repassá-la, some-a ao `PLATFORM_FEE_PERCENT`.
+- **Taxa do Mercado Pago:** o site não a consulta no Mercado Pago; você informa o percentual em `MP_FEE_PERCENT` (confira a sua taxa real no painel: Pix e cartão diferem, então use uma média). Deixe 0 se a plataforma absorver a taxa.
 - O site **não movimenta dinheiro**: registrar só anota que você já pagou.
 
 Consulta SQL equivalente (conferência direta no banco):
