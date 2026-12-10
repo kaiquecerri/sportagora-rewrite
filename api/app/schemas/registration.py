@@ -17,6 +17,10 @@ class RegistrationRead(BaseModel):
     paid_at: datetime | None
     used_at: datetime | None
     price_paid: Decimal | None
+    # só existe para ingresso pago (é o conteúdo do QR code)
+    code: str | None = None
+    pay_until: datetime | None = None  # prazo para pagar (só ingresso pago ainda pendente)
+    needs_payment: bool = False
 
     @computed_field
     @property
@@ -40,4 +44,34 @@ class RegistrationRead(BaseModel):
             paid_at=registration.paid_at,
             used_at=registration.used_at,
             price_paid=registration.price_paid,
+            code=registration.code if registration.paid_at is not None else None,
+            needs_payment=registration.paid_at is None and ticket.value > 0,
+            pay_until=(
+                registration.created_at + timedelta(minutes=settings.payment_hold_minutes)
+                if registration.paid_at is None and ticket.value > 0
+                else None
+            ),
         )
+
+
+class PaymentCheckout(BaseModel):
+    payment_id: int
+    checkout_url: str
+
+
+class CheckInIn(BaseModel):
+    code: str = Field(min_length=8, max_length=64)
+
+
+class CheckInResult(BaseModel):
+    attendee_name: str
+    ticket_name: str
+    used_at: datetime
+
+
+class AttendeeRead(BaseModel):
+    registration_id: int
+    name: str
+    ticket_name: str
+    paid_at: datetime | None
+    used_at: datetime | None

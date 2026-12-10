@@ -51,6 +51,22 @@ class RegistrationNotFoundError(AppError):
     """Inscrição inexistente (ou de outra pessoa)."""
 
 
+class PaymentProviderError(AppError):
+    """O provedor de pagamento recusou ou não respondeu."""
+
+
+class PaymentNotAllowedError(AppError):
+    """Esta inscrição não precisa (ou não pode mais) de pagamento."""
+
+
+class TicketNotPaidError(AppError):
+    """O ingresso existe, mas o pagamento ainda não foi confirmado."""
+
+
+class TicketAlreadyUsedError(AppError):
+    """O ingresso já foi validado na portaria."""
+
+
 class RegistrationNotCancellableError(AppError):
     """Inscrição já usada, paga ou de evento que já começou."""
 
@@ -87,6 +103,10 @@ class UserNotFoundError(AppError):
     """Usuário inexistente (ou já excluído)."""
 
 
+class LastAdminError(AppError):
+    """O único administrador tentou excluir a própria conta."""
+
+
 class AdminSelfActionError(AppError):
     """O administrador tentou rebaixar, desativar ou excluir a própria conta."""
 
@@ -97,7 +117,3 @@ class SportNameTakenError(AppError):
 
 class SportInUseError(AppError):
     """O esporte tem eventos e não pode ser excluído."""
-class LastAdminError(AppError):
-    """O único administrador tentou excluir a própria conta."""
-
-

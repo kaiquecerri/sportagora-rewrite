@@ -2,6 +2,7 @@ from fastapi import APIRouter, HTTPException, Response, status
 
 from app.api.deps import CurrentUser, DbSession
 from app.core.exceptions import (
+    PaymentProviderError,
     RegistrationNotCancellableError,
     RegistrationNotFoundError,
 )
@@ -25,5 +26,8 @@ def cancel_registration(registration_id: int, user: CurrentUser, db: DbSession):
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Inscrição não encontrada")
     except RegistrationNotCancellableError as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc))
+    except PaymentProviderError as exc:
+        db.rollback()
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail=str(exc))
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

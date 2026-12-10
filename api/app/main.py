@@ -5,10 +5,20 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.api.errors import too_many_response
-from app.api.routes import admin, auth, events, registrations, sports, tickets, users
+from app.api.routes import (
+    admin,
+    auth,
+    events,
+    payments,
+    registrations,
+    sports,
+    tickets,
+    users,
+)
 from app.core.exceptions import InvalidLinkError, TooManyAttemptsError
 from app.db.session import SessionLocal
 from app.services import auth as auth_service
+from app.services import payments as payments_service
 from app.services import throttle
 from app.services.bootstrap import create_initial_admin
 from app.services.images import PUBLIC_PREFIX, upload_root
@@ -21,6 +31,7 @@ async def lifespan(_: FastAPI):
     with SessionLocal() as db:  # limpeza de contadores e tokens vencidos
         throttle.purge_expired(db)
         auth_service.purge_old_tokens(db)
+        payments_service.release_expired(db)
         db.commit()
     yield
 
@@ -55,6 +66,7 @@ app.include_router(sports.router)
 app.include_router(events.router)
 app.include_router(tickets.router)
 app.include_router(registrations.router)
+app.include_router(payments.router)
 
 # Imagens enviadas. Em produção o Caddy serve /uploads direto do volume; isto atende o dev.
 upload_root().mkdir(parents=True, exist_ok=True)

@@ -36,6 +36,11 @@ services:
       # e-mail de verdade (ex.: Amazon SES, porta 587). Sem isso ninguém consegue confirmar o cadastro.
       MAIL_BACKEND: ${MAIL_BACKEND:-smtp}
       MAIL_FROM: ${MAIL_FROM:?defina MAIL_FROM no .env do servidor}
+      # pagamentos: em produção use mercadopago ("fake" aprova pagamentos de mentira e NUNCA vai ao ar)
+      PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:?defina PAYMENT_PROVIDER (mercadopago) no .env do servidor}
+      MP_ACCESS_TOKEN: ${MP_ACCESS_TOKEN:-}
+      PAYMENT_WEBHOOK_TOKEN: ${PAYMENT_WEBHOOK_TOKEN:?defina PAYMENT_WEBHOOK_TOKEN (texto aleatório longo)}
+      PUBLIC_API_URL: ${PUBLIC_API_URL:?defina PUBLIC_API_URL (URL https da API, ex.: https://seudominio.com/api)}
       SMTP_HOST: ${SMTP_HOST:?}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USER: ${SMTP_USER:?}

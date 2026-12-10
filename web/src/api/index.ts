@@ -50,11 +50,11 @@ export const api = {
   updateMe: (data: ProfileInput) => request<User>('/users/me', { method: 'PATCH', body: data }),
   changePassword: (current_password: string, new_password: string) =>
     request<void>('/users/me/password', { method: 'POST', body: { current_password, new_password } }),
-  becomeOrganizer: () => request<User>('/users/me/organizer', { method: 'POST' }),
-  removeMyImage: (field: 'icon' | 'banner') => request<User>(`/users/me/${field}`, { method: 'DELETE' }),
   exportMyData: () => request<Record<string, unknown>>('/users/me/export'),
   deleteMyAccount: (password: string) =>
     request<void>('/users/me/delete', { method: 'POST', body: { password } }),
+  becomeOrganizer: () => request<User>('/users/me/organizer', { method: 'POST' }),
+  removeMyImage: (field: 'icon' | 'banner') => request<User>(`/users/me/${field}`, { method: 'DELETE' }),
 
   // administração (só administrador)
   adminStats: () => request<AdminStats>('/admin/stats'),
@@ -95,5 +95,14 @@ export const api = {
   register: (ticketId: number) =>
     request<Registration>(`/tickets/${ticketId}/registrations`, { method: 'POST' }),
   myRegistrations: () => request<Registration[]>('/users/me/registrations'),
+  checkIn: (eventId: number, code: string) =>
+    request<CheckInResult>(`/events/${eventId}/check-in`, { method: 'POST', body: { code } }),
+  attendees: (eventId: number) => request<Attendee[]>(`/events/${eventId}/attendees`),
+  startPayment: (registrationId: number) =>
+    request<{ payment_id: number; checkout_url: string }>(`/registrations/${registrationId}/payment`, { method: 'POST' }),
+  syncPayment: (registrationId: number, paymentId: string) =>
+    request<Registration>(`/registrations/${registrationId}/payment/sync?payment_id=${encodeURIComponent(paymentId)}`, { method: 'POST' }),
+  simulatePayment: (paymentId: number) => request<void>(`/payments/${paymentId}/simulate`, { method: 'POST' }),
+  refundRegistration: (registrationId: number) => request<void>(`/registrations/${registrationId}/refund`, { method: 'POST' }),
   cancelRegistration: (id: number) => request<void>(`/registrations/${id}`, { method: 'DELETE' }),
 }

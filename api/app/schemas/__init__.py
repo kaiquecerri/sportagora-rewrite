@@ -14,35 +14,42 @@ from app.schemas.event import (
     EventRead,
     EventUpdate,
 )
-from app.schemas.registration import RegistrationRead
+from app.schemas.registration import (
+    AttendeeRead,
+    CheckInIn,
+    CheckInResult,
+    PaymentCheckout,
+    RegistrationRead,
+)
 from app.schemas.sport import SportRead
 from app.schemas.ticket import TicketCreate, TicketRead, TicketUpdate
 from app.schemas.user import (
+    AccountDelete,
     PasswordChange,
     UserCreate,
     UserRead,
     UserRegister,
     UserUpdate,
 )
-    AccountDelete,
 
 __all__ = [
+    "AccountDelete",
     "AddressIn",
     "AddressRead",
+    "AttendeeRead",
+    "CheckInIn",
+    "CheckInResult",
     "EmailChangeIn",
     "EmailIn",
     "EventCreate",
     "EventFilters",
-    "AccountDelete",
     "EventPage",
     "EventRead",
-    "AttendeeRead",
-    "CheckInIn",
-    "CheckInResult",
     "EventUpdate",
     "LinkToken",
     "Message",
     "PasswordChange",
+    "PaymentCheckout",
     "RegistrationRead",
     "ResetPasswordIn",
     "SportRead",

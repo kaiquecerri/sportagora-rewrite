@@ -28,6 +28,17 @@ class Settings(BaseSettings):
     # quem usa um IP daqui nunca é bloqueado, então deixe vazio em produção de verdade.
     throttle_exempt_ips: str = ""
 
+    # Pagamentos: "fake" (desenvolvimento/testes, aprovação simulada) ou "mercadopago"
+    payment_provider: str = "fake"
+    mp_access_token: str = ""  # credencial TEST-... para testes, APP_USR-... em produção
+    payment_webhook_token: str = "troque-este-token"  # segredo na URL do webhook
+    public_api_url: str = "http://localhost:8000"  # como o provedor enxerga a API (HTTPS em produção)
+    payment_hold_minutes: int = 30  # quanto tempo o ingresso fica reservado aguardando o pagamento
+    refund_deadline_hours: int = 24  # o participante pode cancelar e ser estornado até X h antes
+
+    # Versão vigente dos Termos de uso e da Política de privacidade (mude ao alterar os textos)
+    terms_version: str = "2026-12"
+
     # Links enviados por e-mail (validade em minutos)
     verify_token_minutes: int = 60 * 24
     reset_token_minutes: int = 60

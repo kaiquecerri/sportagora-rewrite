@@ -40,6 +40,99 @@ def update_profile(db: Session, user: User, data: UserUpdate) -> User:
     return user
 
 
+def erase_user(db: Session, user: User) -> list[str | None]:
+    """Exclusão lógica (LGPD): apaga os dados pessoais, libera o e-mail e encerra o acesso.
+
+    Eventos dela saem do ar; ingressos grátis de eventos futuros voltam ao estoque;
+    inscrições pagas ou já usadas ficam como histórico anônimo. Devolve as imagens a apagar
+    do disco depois do commit."""
+    now = datetime.now(UTC)
+    old = [user.icon, user.banner]
+    user.status = AccountStatus.EXCLUIDA
+    user.deleted_at = now
+    user.name = "Usuário removido"
+    user.email = f"removido+{user.id}@removido.invalid"
+    user.icon = user.banner = None
+    user.birth_date = None
+    user.password_hash = hash_password(f"x-{user.id}-{now.timestamp()}")  # inutiliza a senha
+    db.query(AuthToken).filter(AuthToken.user_id == user.id).delete()
+    db.query(Event).filter(Event.user_id == user.id).update({"active": False})
+    rows = db.execute(
+        select(Registration, Ticket)
+        .join(Ticket, Registration.ticket_id == Ticket.id)
+        .join(Event, Ticket.event_id == Event.id)
+        .where(
+            Registration.user_id == user.id,
+            Registration.used_at.is_(None),
+            Registration.price_paid == 0,
+            Event.starts_at > now,
+        )
+        .with_for_update(of=Ticket)
+    ).all()
+    for registration, ticket in rows:
+        ticket.sold -= 1
+        db.delete(registration)
+    db.flush()
+    return old
+
+
+def delete_own_account(db: Session, user: User, password: str) -> list[str | None]:
+    _require_password(db, user, password, "pwcheck")
+    if user.permission == PermissionType.ADMINISTRADOR:
+        others = db.scalar(
+            select(func.count(User.id)).where(
+                User.permission == PermissionType.ADMINISTRADOR,
+                User.status == AccountStatus.ATIVADA,
+                User.id != user.id,
+            )
+        )
+        if not others:
+            raise LastAdminError("Você é o único administrador: promova outra pessoa antes de excluir a conta")
+    return erase_user(db, user)
+
+
+def export_data(db: Session, user: User) -> dict:
+    """Cópia dos dados da pessoa (LGPD: acesso e portabilidade)."""
+    events = db.scalars(select(Event).where(Event.user_id == user.id).order_by(Event.id)).all()
+    regs = db.execute(
+        select(Registration, Ticket, Event)
+        .join(Ticket, Registration.ticket_id == Ticket.id)
+        .join(Event, Ticket.event_id == Event.id)
+        .where(Registration.user_id == user.id)
+        .order_by(Registration.id)
+    ).all()
+    iso = lambda v: v.isoformat() if v else None
+    return {
+        "exported_at": datetime.now(UTC).isoformat(),
+        "profile": {
+            "id": user.id,
+            "name": user.name,
+            "email": user.email,
+            "birth_date": iso(user.birth_date),
+            "permission": user.permission.value,
+            "created_at": iso(user.created_at),
+            "email_verified_at": iso(user.email_verified_at),
+            "terms_accepted_at": iso(user.terms_accepted_at),
+            "terms_version": user.terms_version,
+        },
+        "events_created": [
+            {"id": e.id, "title": e.title, "starts_at": iso(e.starts_at), "active": e.active} for e in events
+        ],
+        "registrations": [
+            {
+                "id": r.id,
+                "event": e.title,
+                "ticket": t.name,
+                "created_at": iso(r.created_at),
+                "paid_at": iso(r.paid_at),
+                "used_at": iso(r.used_at),
+                "price_paid": str(r.price_paid) if r.price_paid is not None else None,
+            }
+            for r, t, e in regs
+        ],
+    }
+
+
 def _require_password(db: Session, user: User, password: str, key_name: str) -> None:
     """Confere a senha atual com limite de erros (quem roubou uma sessão não pode adivinhar a senha)."""
     key = throttle.key_for(key_name, str(user.id))

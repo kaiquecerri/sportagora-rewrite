@@ -63,6 +63,23 @@ export const routes = [
     meta: { guestOnly: true },
   },
   {
+    path: '/termos',
+    name: 'terms',
+    component: () => import('@/views/TermsView.vue'),
+  },
+  {
+    path: '/privacidade',
+    name: 'privacy',
+    component: () => import('@/views/PrivacyView.vue'),
+  },
+  {
+    path: '/pay/fake/:id(\\d+)',
+    name: 'pay-fake',
+    component: () => import('@/views/FakePayView.vue'),
+    props: (route: RouteLocationNormalized) => ({ id: Number(route.params.id) }),
+    meta: { requiresAuth: true },
+  },
+  {
     path: '/register',
     name: 'register',
     component: () => import('@/views/RegisterView.vue'),

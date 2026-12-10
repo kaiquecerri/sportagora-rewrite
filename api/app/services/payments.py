@@ -1,0 +1,229 @@
+"""Pagamento de ingressos: reserva, cobrança, confirmação (webhook/consulta) e estorno.
+
+Regras:
+- ingresso pago nasce "pendente" e fica reservado por `payment_hold_minutes`; passado esse prazo a
+  reserva é desfeita e a vaga volta ao estoque;
+- quem confirma o pagamento é sempre a CONSULTA ao provedor (nunca o corpo do webhook), conferindo
+  a referência e o valor: um webhook forjado não libera ingresso;
+- estorno: o organizador/admin pode a qualquer momento; o participante até `refund_deadline_hours`
+  antes do evento. O provedor é chamado primeiro: se falhar, nada muda aqui.
+"""
+from datetime import UTC, datetime, timedelta
+from decimal import Decimal
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.core.config import settings
+from app.core.exceptions import (
+    PaymentNotAllowedError,
+    PaymentProviderError,
+    RegistrationNotCancellableError,
+    RegistrationNotFoundError,
+)
+from app.models import Event, Payment, Registration, Ticket, User
+from app.models.payment import FAILED, PAID, PENDING, REFUNDED
+from app.services import payment_providers
+from app.services.events import check_can_manage
+
+
+def _now() -> datetime:
+    return datetime.now(UTC)
+
+
+def hold_until(registration: Registration) -> datetime:
+    return registration.created_at + timedelta(minutes=settings.payment_hold_minutes)
+
+
+def release_expired(db: Session, ticket_id: int | None = None) -> int:
+    """Desfaz reservas pendentes vencidas (devolve a vaga). Chame com a linha do ingresso travada
+    ou na inicialização."""
+    cutoff = _now() - timedelta(minutes=settings.payment_hold_minutes)
+    query = (
+        select(Registration, Ticket)
+        .join(Ticket, Registration.ticket_id == Ticket.id)
+        .where(
+            Registration.paid_at.is_(None),
+            Registration.created_at < cutoff,
+            Ticket.value > 0,
+        )
+        .with_for_update(of=Ticket)
+    )
+    if ticket_id is not None:
+        query = query.where(Ticket.id == ticket_id)
+    rows = db.execute(query).all()
+    for registration, ticket in rows:
+        for payment in db.scalars(select(Payment).where(Payment.registration_id == registration.id)):
+            payment.registration_id = None
+            if payment.status == PENDING:
+                payment.status = FAILED
+        ticket.sold -= 1
+        db.delete(registration)
+    db.flush()
+    return len(rows)
+
+
+def _own_pending(db: Session, user: User, registration_id: int) -> tuple[Registration, Ticket, Event]:
+    row = db.execute(
+        select(Registration, Ticket, Event)
+        .join(Ticket, Registration.ticket_id == Ticket.id)
+        .join(Event, Ticket.event_id == Event.id)
+        .where(Registration.id == registration_id, Registration.user_id == user.id)
+        .with_for_update(of=Registration)
+    ).first()
+    if row is None:
+        raise RegistrationNotFoundError("Inscrição não encontrada")
+    return tuple(row)
+
+
+def start_payment(db: Session, user: User, registration_id: int) -> Payment:
+    registration, ticket, event = _own_pending(db, user, registration_id)
+    if registration.paid_at is not None or ticket.value <= 0:
+        raise PaymentNotAllowedError("Esta inscrição já está paga")
+    expires = hold_until(registration)
+    if expires <= _now():
+        raise PaymentNotAllowedError("A reserva expirou: faça a inscrição novamente")
+
+    # reaproveita a cobrança em aberto (o usuário pode voltar à página de pagamento)
+    existing = db.scalar(
+        select(Payment).where(Payment.registration_id == registration.id, Payment.status == PENDING)
+    )
+    if existing is not None and existing.checkout_url:
+        return existing
+
+    payment = Payment(
+        registration_id=registration.id,
+        user_id=user.id,
+        amount=Decimal(ticket.value),
+        provider=settings.payment_provider,
+    )
+    db.add(payment)
+    db.flush()
+    checkout = payment_providers.get_provider().create_checkout(
+        payment_id=payment.id,
+        title=f"{event.title} - {ticket.name}",
+        amount=payment.amount,
+        payer_email=user.email,
+        expires_at=expires,
+    )
+    payment.provider_ref = checkout.ref
+    payment.checkout_url = checkout.url
+    db.flush()
+    return payment
+
+
+def _mark_paid(db: Session, payment: Payment, provider_payment_id: str) -> None:
+    payment.status = PAID
+    payment.paid_at = _now()
+    payment.provider_payment_id = provider_payment_id
+    registration = db.get(Registration, payment.registration_id) if payment.registration_id else None
+    if registration is not None and registration.paid_at is None:
+        registration.paid_at = payment.paid_at
+        registration.price_paid = payment.amount
+    elif registration is None:
+        # pagou depois de a reserva vencer: devolvemos o dinheiro em vez de ficar com ele sem ingresso
+        try:
+            payment_providers.get_provider().refund(provider_payment_id)
+            payment.status = REFUNDED
+            payment.refunded_at = _now()
+        except PaymentProviderError:
+            pass  # fica "pago" sem inscrição: aparece para o administrador resolver
+    db.flush()
+
+
+def apply_remote(db: Session, remote: payment_providers.RemotePayment) -> Payment | None:
+    """Aplica o estado que o PROVEDOR informou (idempotente). Valor e referência são conferidos."""
+    if not remote.external_reference.isdigit():
+        return None
+    payment = db.scalar(
+        select(Payment).where(Payment.id == int(remote.external_reference)).with_for_update()
+    )
+    if payment is None or payment.provider != settings.payment_provider:
+        return None
+    if remote.amount != payment.amount:
+        return None  # valor diferente do cobrado: ignora
+    if remote.status == "approved" and payment.status == PENDING:
+        _mark_paid(db, payment, remote.id)
+    elif remote.status in ("refunded", "charged_back") and payment.status == PAID:
+        payment.status = REFUNDED
+        payment.refunded_at = _now()
+        registration = db.get(Registration, payment.registration_id) if payment.registration_id else None
+        if registration is not None and registration.used_at is None:
+            ticket = db.get(Ticket, registration.ticket_id)
+            ticket.sold -= 1
+            payment.registration_id = None
+            db.delete(registration)
+        db.flush()
+    elif remote.status in ("rejected", "cancelled") and payment.status == PENDING:
+        payment.status = FAILED
+        db.flush()
+    return payment
+
+
+def sync_from_provider(db: Session, user: User, registration_id: int, provider_payment_id: str) -> None:
+    """Chamado ao voltar do checkout (e útil quando o webhook não alcança a API, como em localhost)."""
+    registration, _, _ = _own_pending(db, user, registration_id)
+    remote = payment_providers.get_provider().fetch(provider_payment_id)
+    payment = apply_remote(db, remote)
+    if payment is None or payment.user_id != user.id:
+        raise PaymentNotAllowedError("Pagamento não encontrado para esta inscrição")
+    db.refresh(registration)
+
+
+def handle_webhook(db: Session, provider_payment_id: str) -> None:
+    remote = payment_providers.get_provider().fetch(provider_payment_id)
+    apply_remote(db, remote)
+
+
+def simulate_approval(db: Session, user: User, payment_id: int) -> Payment:
+    """Só com o provedor de teste: aprova a cobrança como se o pagamento tivesse acontecido."""
+    if settings.payment_provider != "fake":
+        raise PaymentNotAllowedError("Simulação indisponível")
+    payment = db.scalar(select(Payment).where(Payment.id == payment_id, Payment.user_id == user.id).with_for_update())
+    if payment is None:
+        raise RegistrationNotFoundError("Pagamento não encontrado")
+    if payment.status == PENDING:
+        _mark_paid(db, payment, f"fake-{payment.id}")
+    return payment
+
+
+def refund_registration(db: Session, actor: User, registration_id: int) -> None:
+    """Estorna e cancela uma inscrição paga (ou só cancela, se for grátis)."""
+    row = db.execute(
+        select(Registration, Ticket, Event)
+        .join(Ticket, Registration.ticket_id == Ticket.id)
+        .join(Event, Ticket.event_id == Event.id)
+        .where(Registration.id == registration_id)
+        .with_for_update(of=Registration)
+    ).first()
+    if row is None:
+        raise RegistrationNotFoundError("Inscrição não encontrada")
+    registration, ticket, event = row
+    own = registration.user_id == actor.id
+    if not own:
+        try:
+            check_can_manage(actor, event)
+        except Exception as exc:  # de outra pessoa = "não encontrada"
+            raise RegistrationNotFoundError("Inscrição não encontrada") from exc
+    if registration.used_at is not None:
+        raise RegistrationNotCancellableError("Ingresso já utilizado")
+    if own and event.starts_at - _now() < timedelta(hours=settings.refund_deadline_hours):
+        raise RegistrationNotCancellableError(
+            f"O cancelamento com estorno vai até {settings.refund_deadline_hours} h antes do evento"
+        )
+
+    payment = db.scalar(
+        select(Payment).where(Payment.registration_id == registration.id, Payment.status == PAID)
+    )
+    if registration.paid_at is not None and (registration.price_paid or 0) > 0:
+        if payment is None or not payment.provider_payment_id:
+            raise RegistrationNotCancellableError("Pagamento não localizado: peça o estorno ao suporte")
+        payment_providers.get_provider().refund(payment.provider_payment_id)  # falhou = nada muda
+        payment.status = REFUNDED
+        payment.refunded_at = _now()
+    if payment is not None:
+        payment.registration_id = None
+    locked = db.scalar(select(Ticket).where(Ticket.id == ticket.id).with_for_update())
+    locked.sold -= 1
+    db.delete(registration)
+    db.flush()

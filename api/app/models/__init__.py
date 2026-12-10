@@ -1,6 +1,7 @@
 from app.models.address import Address
 from app.models.auth import AuthToken, RateLimit, TokenPurpose
 from app.models.event import Event
+from app.models.payment import Payment
 from app.models.registration import Registration
 from app.models.sport import Sport
 from app.models.ticket import Ticket
@@ -11,6 +12,7 @@ __all__ = [
     "Address",
     "AuthToken",
     "Event",
+    "Payment",
     "PermissionType",
     "RateLimit",
     "Registration",

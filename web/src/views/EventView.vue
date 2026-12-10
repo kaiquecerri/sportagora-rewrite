@@ -79,7 +79,13 @@ async function register(ticket: Ticket) {
   actionError.value = ''
   success.value = ''
   try {
-    await api.register(ticket.id)
+    const registration = await api.register(ticket.id)
+    if (registration.needs_payment) {
+      // ingresso pago: segue direto para a página de pagamento (a vaga fica reservada por um tempo)
+      const { checkout_url } = await api.startPayment(registration.id)
+      window.location.href = checkout_url
+      return
+    }
     success.value =
       Number(ticket.value) === 0
         ? 'Inscrição confirmada! Veja em "Meus ingressos".'

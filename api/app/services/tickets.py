@@ -94,6 +94,10 @@ def register(db: Session, user: User, ticket_id: int) -> tuple[Registration, Tic
     event = _event_of(db, ticket)
     if event.ends_at <= _now():
         raise EventClosedError("O evento já terminou")
+    if ticket.value > 0:
+        from app.services import payments
+
+        payments.release_expired(db, ticket.id)  # reservas vencidas devolvem a vaga antes de contar
     if ticket.sold >= ticket.quantity:
         raise SoldOutError("Ingressos esgotados")
 
@@ -125,10 +129,6 @@ def list_user_registrations(
     return [tuple(row) for row in rows]
 
 
-def cancel_registration(db: Session, user: User, registration_id: int) -> None:
-    registration = db.scalar(
-        select(Registration).where(Registration.id == registration_id).with_for_update()
-    )
 def check_in(db: Session, user: User, event_id: int, code: str) -> tuple[Registration, Ticket, User]:
     """Portaria: valida o QR e marca o ingresso como usado (uma única vez)."""
     event = _active_event(db, event_id)
@@ -164,13 +164,20 @@ def list_attendees(db: Session, user: User, event_id: int) -> list[tuple[Registr
     return [tuple(r) for r in rows]
 
 
+def cancel_registration(db: Session, user: User, registration_id: int) -> None:
+    registration = db.scalar(
+        select(Registration).where(Registration.id == registration_id).with_for_update()
+    )
     # de outra pessoa = "não encontrada" (não revela que existe)
     if registration is None or registration.user_id != user.id:
         raise RegistrationNotFoundError("Inscrição não encontrada")
     if registration.used_at is not None:
         raise RegistrationNotCancellableError("Ingresso já utilizado")
     if registration.price_paid is not None and registration.price_paid > 0:
-        raise RegistrationNotCancellableError("Inscrição paga: o estorno ainda não é suportado")
+        from app.services import payments
+
+        payments.refund_registration(db, user, registration_id)
+        return
 
     ticket = _lock_ticket(db, registration.ticket_id)
     event = db.get(Event, ticket.event_id)

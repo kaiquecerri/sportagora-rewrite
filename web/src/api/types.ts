@@ -122,12 +122,12 @@ export interface Registration {
   paid_at: string | null
   used_at: string | null
   price_paid: string | null
+  code: string | null
+  pay_until: string | null
+  needs_payment: boolean
   status: RegistrationStatus
 }
 
-export interface Token {
-  access_token: string
-  token_type: string
 export interface CheckInResult {
   attendee_name: string
   ticket_name: string
@@ -142,6 +142,9 @@ export interface Attendee {
   used_at: string | null
 }
 
+export interface Token {
+  access_token: string
+  token_type: string
 }
 
 export interface SignUpInput {
@@ -149,6 +152,7 @@ export interface SignUpInput {
   email: string
   password: string
   birth_date: string
+  accept_terms: boolean
 }
 
 // ---------- administração ----------
@@ -166,7 +170,6 @@ export interface AdminUser {
   created_at: string
   events_count: number
   registrations_count: number
-  accept_terms: boolean
 }
 
 export interface AdminPage<T> {
