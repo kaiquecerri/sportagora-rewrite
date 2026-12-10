@@ -57,10 +57,32 @@ async function load() {
   }
 }
 
+let me: L.CircleMarker | null = null
+
 function locate() {
-  navigator.geolocation?.getCurrentPosition(
-    (pos) => map?.setView([pos.coords.latitude, pos.coords.longitude], 13),
-    () => (error.value = 'Não foi possível obter sua localização.'),
+  error.value = ''
+  if (!navigator.geolocation) {
+    error.value = 'Seu navegador não oferece localização. Use a busca no mapa.'
+    return
+  }
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const at: [number, number] = [pos.coords.latitude, pos.coords.longitude]
+      map?.setView(at, 13)
+      me?.remove()
+      me = L.circleMarker(at, { radius: 9, color: '#fff', weight: 3, fillColor: '#2563eb', fillOpacity: 1 })
+        .bindTooltip('Você está aqui')
+        .addTo(map!)
+    },
+    (err) => {
+      error.value =
+        err.code === err.PERMISSION_DENIED
+          ? 'A localização está bloqueada. Libere o acesso à localização para este site nas configurações do navegador (cadeado ao lado do endereço) e tente de novo.'
+          : err.code === err.TIMEOUT
+            ? 'Demorou demais para obter sua localização. Tente de novo (ative o GPS/Wi-Fi do aparelho).'
+            : 'Não foi possível obter sua localização agora.'
+    },
+    { enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 },
   )
 }
 

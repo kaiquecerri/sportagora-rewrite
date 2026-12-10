@@ -164,8 +164,6 @@ onMounted(load)
     <ErrorMessage v-if="error" :message="error" class="mt-4" />
     <ErrorMessage v-if="actionError" :message="actionError" class="mt-4" />
     <p v-if="notice" role="status" class="mt-4 rounded-xl bg-brand-soft px-4 py-3 text-sm font-medium text-heading">{{ notice }}</p>
-    <p v-if="loading" class="mt-4 text-ink-mute">Carregando…</p>
-
     <section v-if="waitlist.length" class="mt-6">
       <h2 class="text-lg font-bold text-heading">Lista de espera</h2>
       <p class="text-sm text-ink-soft">Quando abrir uma vaga, o primeiro da fila recebe o ingresso automaticamente e é avisado.</p>
@@ -182,6 +180,8 @@ onMounted(load)
         </li>
       </ul>
     </section>
+
+    <p v-if="loading" class="mt-4 text-ink-mute">Carregando…</p>
 
     <p v-else-if="!error && registrations.length === 0" class="mt-6 rounded-xl border border-dashed border-line p-10 text-center text-ink-mute">
       Você ainda não tem inscrições.

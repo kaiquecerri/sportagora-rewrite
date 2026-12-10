@@ -76,6 +76,14 @@ async function saveEdit(ticket: Ticket) {
   }
 }
 
+// ---------- minha inscrição neste evento ----------
+const myTicketIds = ref<number[]>([])
+async function loadMine() {
+  const rows = auth.isLoggedIn ? await api.myRegistrations().catch(() => []) : []
+  myTicketIds.value = rows.filter((r) => r.event_id === props.id).map((r) => r.ticket_id)
+}
+const registeredHere = computed(() => myTicketIds.value.length > 0)
+
 // ---------- lista de espera ----------
 const waitlist = ref<WaitlistEntry[]>([])
 const waitBusy = ref<number | null>(null)
@@ -98,6 +106,7 @@ async function joinQueue(ticket: Ticket) {
   waitError.value = ''
   try {
     await api.joinWaitlist(ticket.id)
+    await loadMine()
     await loadWaitlist()
     await loadFavorite()
     await loadReviews()
@@ -166,6 +175,7 @@ async function register(ticket: Ticket) {
         ? 'Inscrição confirmada! Veja em "Meus ingressos".'
         : 'Vaga reservada! Pague em "Meus ingressos".'
     tickets.value = await api.listTickets(props.id)
+    await loadMine()
   } catch (e) {
     actionError.value = e instanceof Error ? e.message : 'Não foi possível se inscrever'
     tickets.value = await api.listTickets(props.id).catch(() => tickets.value)
@@ -414,7 +424,13 @@ onMounted(load)
         </div>
         <div class="flex items-center gap-4">
           <span class="text-lg font-bold">{{ formatMoney(ticket.value) }}</span>
-          <template v-if="ticket.available === 0 && !ended">
+          <template v-if="registeredHere && !ended">
+            <RouterLink v-if="myTicketIds.includes(ticket.id)" :to="{ name: 'my-registrations' }" class="btn-secondary">
+              ✓ Você está inscrito
+            </RouterLink>
+            <button v-else type="button" class="btn-secondary" disabled title="Você já tem inscrição neste evento">Já inscrito no evento</button>
+          </template>
+          <template v-else-if="ticket.available === 0 && !ended">
             <template v-if="waitingFor(ticket)">
               <span class="rounded-full bg-sunken px-3 py-1 text-xs font-semibold text-ink-soft">
                 Na fila: {{ waitingFor(ticket)!.position }}º
