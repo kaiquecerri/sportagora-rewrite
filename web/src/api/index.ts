@@ -28,6 +28,9 @@ import type {
   Sport,
   Ticket,
   TicketInput,
+  Coupon,
+  CouponInput,
+  CouponQuote,
   ReviewSummary,
   MyReview,
   Dashboard,
@@ -144,7 +147,14 @@ export const api = {
     request<CheckInResult>(`/events/${eventId}/check-in`, { method: 'POST', body: { code } }),
   attendees: (eventId: number) => request<Attendee[]>(`/events/${eventId}/attendees`),
   startPayment: (registrationId: number) =>
-    request<{ payment_id: number; checkout_url: string }>(`/registrations/${registrationId}/payment`, { method: 'POST' }),
+    request<{ payment_id: number | null; checkout_url: string | null; paid: boolean }>(`/registrations/${registrationId}/payment`, { method: 'POST' }),
+  applyCoupon: (registrationId: number, code: string) =>
+    request<CouponQuote>(`/registrations/${registrationId}/coupon`, { method: 'PUT', body: { code } }),
+  removeCoupon: (registrationId: number) => request<void>(`/registrations/${registrationId}/coupon`, { method: 'DELETE' }),
+  eventCoupons: (eventId: number) => request<Coupon[]>(`/events/${eventId}/coupons`),
+  createCoupon: (eventId: number, data: CouponInput) =>
+    request<Coupon>(`/events/${eventId}/coupons`, { method: 'POST', body: data }),
+  deactivateCoupon: (id: number) => request<void>(`/coupons/${id}`, { method: 'DELETE' }),
   syncPayment: (registrationId: number) =>
     request<Registration>(`/registrations/${registrationId}/payment/sync`, { method: 'POST' }),
   simulatePayment: (paymentId: number) => request<void>(`/payments/${paymentId}/simulate`, { method: 'POST' }),

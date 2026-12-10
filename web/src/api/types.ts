@@ -144,6 +144,30 @@ export interface MyReview {
   comment: string | null
 }
 
+export interface Coupon {
+  id: number
+  code: string
+  percent: number
+  max_uses: number | null
+  used: number
+  expires_at: string | null
+  active: boolean
+}
+
+export interface CouponInput {
+  code: string
+  percent: number
+  max_uses?: number | null
+  expires_at?: string | null
+}
+
+export interface CouponQuote {
+  code: string
+  percent: number
+  original: string
+  final: string
+}
+
 export interface WaitlistEntry {
   ticket_id: number
   ticket_name: string
@@ -176,6 +200,9 @@ export interface Registration {
   code: string | null
   pay_until: string | null
   needs_payment: boolean
+  coupon_code: string | null
+  /** valor a pagar já com o cupom (só pendentes) */
+  amount_due: string | null
   status: RegistrationStatus
 }
 

@@ -18,11 +18,48 @@ const route = useRoute()
 const router = useRouter()
 const notice = ref('')
 
+// ---------- cupom ----------
+const couponOpen = ref<number | null>(null)
+const couponCode = ref('')
+const couponBusy = ref(false)
+
+async function applyCoupon(registration: Registration) {
+  couponBusy.value = true
+  actionError.value = ''
+  try {
+    await api.applyCoupon(registration.id, couponCode.value)
+    couponOpen.value = null
+    couponCode.value = ''
+    registrations.value = await api.myRegistrations()
+  } catch (e) {
+    actionError.value = e instanceof Error ? e.message : 'Não foi possível aplicar o cupom'
+  } finally {
+    couponBusy.value = false
+  }
+}
+
+async function removeCoupon(registration: Registration) {
+  actionError.value = ''
+  try {
+    await api.removeCoupon(registration.id)
+    registrations.value = await api.myRegistrations()
+  } catch (e) {
+    actionError.value = e instanceof Error ? e.message : 'Não foi possível remover o cupom'
+  }
+}
+
 async function pay(registration: Registration) {
   payingId.value = registration.id
   actionError.value = ''
   try {
-    const { checkout_url } = await api.startPayment(registration.id)
+    const { checkout_url, paid } = await api.startPayment(registration.id)
+    if (paid || !checkout_url) {
+      // cupom de 100%: o ingresso já saiu pago, sem passar pelo provedor
+      notice.value = 'Inscrição confirmada com o cupom! Seu ingresso está abaixo.'
+      await load()
+      payingId.value = null
+      return
+    }
     window.location.href = checkout_url // página de pagamento do provedor
   } catch (e) {
     actionError.value = e instanceof Error ? e.message : 'Não foi possível iniciar o pagamento'
@@ -86,6 +123,7 @@ async function leaveQueue(entry: WaitlistEntry) {
 }
 
 async function load() {
+  if (route.query.reservado) notice.value = 'Vaga reservada! Se tiver um cupom, aplique abaixo e depois clique em Pagar agora.'
   try {
     registrations.value = await api.myRegistrations()
     waitlist.value = await api.myWaitlist().catch(() => [])
@@ -158,6 +196,19 @@ onMounted(load)
           </RouterLink>
           <p class="text-sm first-letter:uppercase text-ink-mute">{{ formatDateTime(r.event_starts_at) }} · {{ r.ticket_name }}</p>
           <p v-if="r.pay_until" class="text-xs text-amber-700">Reservado até {{ formatDateTime(r.pay_until) }}: pague para garantir a vaga.</p>
+          <div v-if="r.needs_payment" class="mt-1 text-sm">
+            <p v-if="r.coupon_code" class="text-ink-soft">
+              Cupom <strong>{{ r.coupon_code }}</strong> aplicado: pague {{ formatMoney(r.amount_due ?? 0) }}
+              <button type="button" class="ml-2 underline" @click="removeCoupon(r)">remover</button>
+            </p>
+            <template v-else>
+              <button v-if="couponOpen !== r.id" type="button" class="underline text-ink-soft" @click="couponOpen = r.id">Tenho um cupom</button>
+              <form v-else class="flex gap-2" @submit.prevent="applyCoupon(r)">
+                <input v-model="couponCode" class="input !py-1 uppercase" maxlength="20" placeholder="CÓDIGO" aria-label="Código do cupom" required />
+                <button class="btn-secondary" :disabled="couponBusy">Aplicar</button>
+              </form>
+            </template>
+          </div>
         </div>
         <div class="flex items-center gap-3">
           <span v-if="r.price_paid !== null" class="text-sm font-semibold">{{ formatMoney(r.price_paid) }}</span>

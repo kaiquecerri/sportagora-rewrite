@@ -157,3 +157,15 @@ class SportInUseError(AppError):
 
 class ReviewNotAllowedError(AppError):
     """Só quem compareceu (check-in feito) a um evento já encerrado pode avaliá-lo."""
+
+
+class InvalidCouponError(AppError):
+    """Cupom inexistente, de outro evento, vencido, esgotado ou desativado."""
+
+
+class CouponExistsError(AppError):
+    """Já existe um cupom com este código neste evento."""
+
+
+class CouponNotFoundError(AppError):
+    """Cupom inexistente."""

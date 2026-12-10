@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.exceptions import (
+    InvalidCouponError,
     PaymentNotAllowedError,
     PaymentProviderError,
     RegistrationNotCancellableError,
@@ -67,7 +68,7 @@ def release_expired(db: Session, ticket_id: int | None = None) -> int:
     return len(rows)
 
 
-def _own_pending(db: Session, user: User, registration_id: int) -> tuple[Registration, Ticket, Event]:
+def own_pending(db: Session, user: User, registration_id: int) -> tuple[Registration, Ticket, Event]:
     row = db.execute(
         select(Registration, Ticket, Event)
         .join(Ticket, Registration.ticket_id == Ticket.id)
@@ -80,13 +81,33 @@ def _own_pending(db: Session, user: User, registration_id: int) -> tuple[Registr
     return tuple(row)
 
 
-def start_payment(db: Session, user: User, registration_id: int) -> Payment:
-    registration, ticket, event = _own_pending(db, user, registration_id)
+def start_payment(db: Session, user: User, registration_id: int) -> Payment | None:
+    """Inicia a cobrança. Devolve None quando um cupom de 100% já deixou o ingresso pago."""
+    from app.services import coupons
+
+    registration, ticket, event = own_pending(db, user, registration_id)
     if registration.paid_at is not None or ticket.value <= 0:
         raise PaymentNotAllowedError("Esta inscrição já está paga")
     expires = hold_until(registration)
     if expires <= _now():
         raise PaymentNotAllowedError("A reserva expirou: faça a inscrição novamente")
+
+    amount = Decimal(ticket.value)
+    if registration.coupon_id is not None:
+        try:
+            coupon = coupons.check_usable(db, registration.coupon, registration, event.id)
+        except InvalidCouponError as exc:
+            raise PaymentNotAllowedError(f"{exc}. Remova o cupom e tente de novo") from exc
+        amount = coupons.discounted(ticket.value, coupon.percent)
+        if amount <= 0:  # 100% de desconto: não há o que cobrar, o ingresso já sai pago
+            registration.paid_at = _now()
+            registration.price_paid = Decimal(0)
+            notifications.notify(
+                db, user.id, "Inscrição confirmada",
+                f"Você está inscrito em {event.title}. Seu QR code está em Meus ingressos.", "/me/registrations",
+            )
+            db.flush()
+            return None
 
     # reaproveita a cobrança em aberto (o usuário pode voltar à página de pagamento)
     existing = db.scalar(
@@ -98,7 +119,7 @@ def start_payment(db: Session, user: User, registration_id: int) -> Payment:
     payment = Payment(
         registration_id=registration.id,
         user_id=user.id,
-        amount=Decimal(ticket.value),
+        amount=amount,
         provider=settings.payment_provider,
     )
     db.add(payment)
@@ -181,7 +202,7 @@ def sync_from_provider(db: Session, user: User, registration_id: int) -> None:
 
     Quem manda é o NOSSO registro: consultamos a order guardada na cobrança desta inscrição, e não
     um identificador vindo do navegador."""
-    registration, _, _ = _own_pending(db, user, registration_id)
+    registration, _, _ = own_pending(db, user, registration_id)
     payment = db.scalar(
         select(Payment)
         .where(Payment.registration_id == registration_id, Payment.user_id == user.id, Payment.provider_ref.is_not(None))

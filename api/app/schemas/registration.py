@@ -21,6 +21,8 @@ class RegistrationRead(BaseModel):
     code: str | None = None
     pay_until: datetime | None = None  # prazo para pagar (só ingresso pago ainda pendente)
     needs_payment: bool = False
+    coupon_code: str | None = None
+    amount_due: Decimal | None = None  # valor a pagar já com o cupom (só pendentes)
 
     @computed_field
     @property
@@ -46,6 +48,12 @@ class RegistrationRead(BaseModel):
             price_paid=registration.price_paid,
             code=registration.code if registration.paid_at is not None else None,
             needs_payment=registration.paid_at is None and ticket.value > 0,
+            coupon_code=registration.coupon.code if registration.coupon else None,
+            amount_due=(
+                (Decimal(ticket.value) * (100 - (registration.coupon.percent if registration.coupon else 0)) / 100).quantize(Decimal("0.01"))
+                if registration.paid_at is None and ticket.value > 0
+                else None
+            ),
             pay_until=(
                 registration.created_at + timedelta(minutes=settings.payment_hold_minutes)
                 if registration.paid_at is None and ticket.value > 0
@@ -55,8 +63,9 @@ class RegistrationRead(BaseModel):
 
 
 class PaymentCheckout(BaseModel):
-    payment_id: int
-    checkout_url: str
+    payment_id: int | None = None  # None: cupom de 100%, nada a pagar
+    checkout_url: str | None = None
+    paid: bool = False
 
 
 class CheckInIn(BaseModel):

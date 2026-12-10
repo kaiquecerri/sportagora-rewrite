@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { api, type EventItem, type MyReview, type ReportReason, type ReviewSummary, type Ticket, type WaitlistEntry } from '@/api'
+import { api, type EventItem, type Coupon, type MyReview, type ReportReason, type ReviewSummary, type Ticket, type WaitlistEntry } from '@/api'
 import { confirmDialog } from '@/lib/confirm'
 import ErrorMessage from '@/components/ErrorMessage.vue'
 import EventBanner from '@/components/EventBanner.vue'
@@ -101,6 +101,7 @@ async function joinQueue(ticket: Ticket) {
     await loadWaitlist()
     await loadFavorite()
     await loadReviews()
+    await loadCoupons()
   } catch (e) {
     waitError.value = e instanceof Error ? e.message : 'Não foi possível entrar na lista de espera'
     tickets.value = await api.listTickets(props.id).catch(() => tickets.value) // pode ter aberto vaga
@@ -156,9 +157,8 @@ async function register(ticket: Ticket) {
   try {
     const registration = await api.register(ticket.id)
     if (registration.needs_payment) {
-      // ingresso pago: segue direto para a página de pagamento (a vaga fica reservada por um tempo)
-      const { checkout_url } = await api.startPayment(registration.id)
-      window.location.href = checkout_url
+      // ingresso pago: a vaga fica reservada por um tempo; em Meus ingressos dá para usar um cupom e pagar
+      await router.push({ name: 'my-registrations', query: { reservado: '1' } })
       return
     }
     success.value =
@@ -207,6 +207,36 @@ async function removeEvent() {
   } catch (e) {
     actionError.value = e instanceof Error ? e.message : 'Não foi possível desativar o evento'
   }
+}
+
+// ---------- cupons (organizador) ----------
+const coupons = ref<Coupon[]>([])
+const couponForm = reactive({ code: '', percent: 10, max_uses: null as number | null, expires: '' })
+const couponError = ref('')
+
+async function loadCoupons() {
+  coupons.value = isOwner.value ? await api.eventCoupons(props.id).catch(() => []) : []
+}
+
+async function addCoupon() {
+  couponError.value = ''
+  try {
+    await api.createCoupon(props.id, {
+      code: couponForm.code,
+      percent: Number(couponForm.percent),
+      max_uses: couponForm.max_uses || null,
+      expires_at: couponForm.expires ? new Date(couponForm.expires).toISOString() : null,
+    })
+    couponForm.code = ''
+    await loadCoupons()
+  } catch (e) {
+    couponError.value = e instanceof Error ? e.message : 'Não foi possível criar o cupom'
+  }
+}
+
+async function disableCoupon(c: Coupon) {
+  await api.deactivateCoupon(c.id).catch(() => undefined)
+  await loadCoupons()
 }
 
 // ---------- avaliações ----------
@@ -463,6 +493,26 @@ onMounted(load)
         <RouterLink :to="{ name: 'event-edit', params: { id: event.id } }" class="btn-primary">Editar evento</RouterLink>
         <button type="button" class="btn-secondary" @click="repeat.open = !repeat.open">Repetir evento</button>
         <button class="btn-danger" @click="removeEvent">Desativar evento</button>
+      </div>
+      <div class="border-t border-line pt-4">
+        <h3 class="font-bold text-heading">Cupons de desconto</h3>
+        <form class="mt-2 grid gap-3 sm:grid-cols-5" @submit.prevent="addCoupon">
+          <input v-model="couponForm.code" class="input uppercase" maxlength="20" placeholder="CÓDIGO" aria-label="Código" required />
+          <input v-model.number="couponForm.percent" class="input" type="number" min="1" max="100" aria-label="Desconto (%)" title="Desconto (%)" required />
+          <input v-model.number="couponForm.max_uses" class="input" type="number" min="1" placeholder="Usos (ilimitado)" aria-label="Limite de usos" />
+          <input v-model="couponForm.expires" class="input" type="datetime-local" aria-label="Validade" title="Validade (opcional)" />
+          <button class="btn-primary">Criar cupom</button>
+        </form>
+        <ErrorMessage v-if="couponError" :message="couponError" class="mt-2" />
+        <ul v-if="coupons.length" class="mt-3 space-y-1 text-sm">
+          <li v-for="c in coupons" :key="c.id" class="flex items-center justify-between gap-3">
+            <span :class="{ 'line-through opacity-60': !c.active }">
+              <strong>{{ c.code }}</strong> · {{ c.percent }}% · {{ c.used }}{{ c.max_uses ? `/${c.max_uses}` : '' }} uso(s)
+              <template v-if="c.expires_at"> · até {{ formatDateTime(c.expires_at) }}</template>
+            </span>
+            <button v-if="c.active" type="button" class="underline text-ink-soft" @click="disableCoupon(c)">Desativar</button>
+          </li>
+        </ul>
       </div>
       <form v-if="repeat.open" class="grid gap-3 rounded-xl border border-line p-4 sm:grid-cols-3" @submit.prevent="repeatEvent">
         <div>

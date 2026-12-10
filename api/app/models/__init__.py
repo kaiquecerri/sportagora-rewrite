@@ -1,5 +1,6 @@
 from app.models.address import Address
 from app.models.auth import AuthToken, RateLimit, RefreshToken, TokenPurpose
+from app.models.coupon import Coupon
 from app.models.event import Event
 from app.models.favorite import Favorite
 from app.models.notification import Notification
@@ -17,6 +18,7 @@ __all__ = [
     "AccountStatus",
     "Address",
     "AuthToken",
+    "Coupon",
     "Event",
     "EventReport",
     "Favorite",

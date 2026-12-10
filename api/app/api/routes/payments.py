@@ -32,7 +32,10 @@ def start_payment(registration_id: int, user: CurrentUser, db: DbSession):
     except (RegistrationNotFoundError, PaymentNotAllowedError, PaymentProviderError) as exc:
         db.rollback()
         raise _http(exc)
-    result = PaymentCheckout(payment_id=payment.id, checkout_url=payment.checkout_url)
+    if payment is None:
+        result = PaymentCheckout(paid=True)
+    else:
+        result = PaymentCheckout(payment_id=payment.id, checkout_url=payment.checkout_url)
     db.commit()
     return result
 

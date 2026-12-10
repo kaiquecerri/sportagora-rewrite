@@ -11,6 +11,7 @@ from app.api.errors import too_many_response
 from app.api.routes import (
     admin,
     auth,
+    coupons,
     events,
     notifications,
     payments,
@@ -94,6 +95,7 @@ app.include_router(sports.router)
 app.include_router(events.router)
 app.include_router(events.favorites_router)
 app.include_router(reviews.router)
+app.include_router(coupons.router)
 app.include_router(tickets.router)
 app.include_router(registrations.router)
 app.include_router(payments.router)
