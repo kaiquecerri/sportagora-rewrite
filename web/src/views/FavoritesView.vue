@@ -48,7 +48,7 @@ async function remove(event: EventItem) {
     </p>
     <div v-else class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       <div v-for="event in events" :key="event.id" class="relative">
-        <EventCard :event="event" :class="{ 'opacity-60': isOver(event) }" />
+        <EventCard :event="event" level="h2" :class="{ 'opacity-60': isOver(event) }" />
         <span v-if="isOver(event)" class="absolute right-3 top-3 rounded-full bg-black/70 px-3 py-1 text-xs font-bold text-white">
           Encerrado
         </span>

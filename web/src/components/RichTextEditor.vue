@@ -117,6 +117,7 @@ const btn =
       class="rich-editor rich-content min-h-40 px-3 py-2 text-sm outline-none"
       contenteditable="true"
       role="textbox"
+      aria-label="Editor de texto"
       aria-multiline="true"
       :data-placeholder="placeholder"
       @input="sync"

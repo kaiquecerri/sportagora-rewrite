@@ -111,7 +111,7 @@ onMounted(load)
             <code class="rounded bg-sunken px-2 py-0.5">{{ r.pix_key }}</code>
             <button type="button" class="ml-2 underline text-ink-soft" @click="copyPix(r)">{{ copied === r.event_id ? 'Copiada!' : 'Copiar' }}</button>
           </template>
-          <span v-else class="text-amber-700">o organizador ainda não cadastrou (peça por e-mail: {{ r.organizer_name }})</span>
+          <span v-else class="text-amber-700 dark:text-amber-300">o organizador ainda não cadastrou (peça por e-mail: {{ r.organizer_name }})</span>
         </p>
         <form v-if="r.status === 'a_pagar'" class="grid gap-2 sm:grid-cols-4" @submit.prevent="register(r)">
           <input v-model="fieldOf(r.event_id).amount" class="input" type="number" min="0.01" step="0.01" :max="r.balance" required aria-label="Valor repassado (R$)" />

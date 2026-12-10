@@ -200,7 +200,7 @@ onMounted(load)
             {{ r.event_title }}
           </RouterLink>
           <p class="text-sm first-letter:uppercase text-ink-mute">{{ formatDateTime(r.event_starts_at) }} · {{ r.ticket_name }}</p>
-          <p v-if="r.pay_until" class="text-xs text-amber-700">Reservado até {{ formatDateTime(r.pay_until) }}: pague para garantir a vaga.</p>
+          <p v-if="r.pay_until" class="text-xs text-amber-700 dark:text-amber-300">Reservado até {{ formatDateTime(r.pay_until) }}: pague para garantir a vaga.</p>
           <div v-if="r.needs_payment" class="mt-1 text-sm">
             <p v-if="r.coupon_code" class="text-ink-soft">
               Cupom <strong>{{ r.coupon_code }}</strong> aplicado: pague {{ formatMoney(r.amount_due ?? 0) }}

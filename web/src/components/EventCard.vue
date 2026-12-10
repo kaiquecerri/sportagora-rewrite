@@ -5,7 +5,7 @@ import { formatDateTime } from '@/lib/format'
 import { formatMoney } from '@/lib/format'
 import EventBanner from '@/components/EventBanner.vue'
 
-defineProps<{ event: EventItem; manage?: boolean }>()
+defineProps<{ event: EventItem; manage?: boolean; level?: 'h2' | 'h3' }>()
 </script>
 
 <template>
@@ -20,7 +20,7 @@ defineProps<{ event: EventItem; manage?: boolean }>()
       </span>
     </div>
     <div class="flex flex-1 flex-col p-4">
-      <h3 class="text-lg font-bold leading-snug text-heading">{{ event.title }}</h3>
+      <component :is="level ?? 'h3'" class="text-lg font-bold leading-snug text-heading">{{ event.title }}</component>
       <p class="mt-1 text-sm font-medium first-letter:uppercase text-ink-soft">{{ formatDateTime(event.starts_at) }}</p>
       <p class="mt-1 text-sm text-ink-mute">{{ event.address.city }} · {{ event.address.uf }}</p>
       <div v-if="event.min_price != null" class="mt-3 flex items-center justify-between gap-2 text-sm">

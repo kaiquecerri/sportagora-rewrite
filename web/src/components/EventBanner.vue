@@ -21,7 +21,8 @@ const background = computed(() => sportGradient(props.event.sport.name))
       v-if="showImage"
       :src="event.banner!"
       :alt="event.title"
-      loading="lazy"
+      :loading="big ? 'eager' : 'lazy'"
+      :fetchpriority="big ? 'high' : 'auto'"
       class="h-full w-full object-cover"
       @error="failed = true"
     />

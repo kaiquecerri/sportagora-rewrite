@@ -31,7 +31,7 @@ function toTop() {
       </section>
 
       <nav aria-label="Rodapé: participe">
-        <h4 :class="heading">Participe</h4>
+        <h2 :class="heading">Participe</h2>
         <ul class="space-y-2">
           <template v-if="auth.isLoggedIn">
             <li><RouterLink :to="{ name: 'profile' }" :class="link">Meu perfil</RouterLink></li>
@@ -47,7 +47,7 @@ function toTop() {
       </nav>
 
       <nav aria-label="Rodapé: explore">
-        <h4 :class="heading">Explore</h4>
+        <h2 :class="heading">Explore</h2>
         <ul class="space-y-3">
           <li><RouterLink :to="{ name: 'home' }" :class="link">Eventos</RouterLink></li>
           <li><RouterLink :to="{ name: 'practice' }" :class="link">Pratique</RouterLink></li>

@@ -121,7 +121,7 @@ const dayLabel = (iso: string) => iso.slice(8, 10) + '/' + iso.slice(5, 7)
           <button class="btn-primary">Salvar chave</button>
         </form>
         <p v-if="pixMsg" role="status" class="text-sm text-ink-soft">{{ pixMsg }}</p>
-        <p v-if="!payouts.pix_key" class="text-sm text-amber-700">Cadastre a chave para receber os repasses.</p>
+        <p v-if="!payouts.pix_key" class="text-sm text-amber-700 dark:text-amber-300">Cadastre a chave para receber os repasses.</p>
         <div v-if="payouts.events.length" class="overflow-x-auto">
           <table class="w-full min-w-[640px] text-left text-sm">
             <thead class="text-ink-mute">

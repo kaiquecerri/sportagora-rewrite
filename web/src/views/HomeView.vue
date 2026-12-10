@@ -20,6 +20,7 @@ const filters = reactive({ q: String(route.query.q ?? ''), sportId: '', uf: '', 
 
 // Destaques do topo: os próximos eventos que têm imagem de capa (ou, na falta, os primeiros).
 const featured = ref<EventItem[]>([])
+const featuredLoaded = ref(false)
 const slide = ref(0)
 let slideTimer: ReturnType<typeof setInterval> | undefined
 
@@ -74,6 +75,8 @@ async function loadFeatured() {
     featured.value = withBanner.slice(0, 5)
   } catch {
     // o destaque é opcional
+  } finally {
+    featuredLoaded.value = true
   }
 }
 
@@ -111,6 +114,7 @@ onMounted(async () => {
 
 <template>
   <section>
+    <h1 class="sr-only">Sport Agora: eventos esportivos perto de você</h1>
     <!-- Destaques -->
     <div
       v-if="featured.length"
@@ -145,8 +149,10 @@ onMounted(async () => {
         />
       </div>
     </div>
+    <!-- reserva a altura do destaque enquanto carrega: evita o conteúdo "pular" -->
+    <div v-else-if="!featuredLoaded" class="h-56 animate-pulse rounded-3xl bg-sunken sm:h-80" aria-hidden="true" />
     <div v-else class="rounded-3xl bg-gradient-to-br from-brand-700 to-brand-400 p-8 text-white shadow-lg sm:p-12">
-      <h1 class="text-3xl font-extrabold tracking-tight sm:text-5xl">Eventos esportivos perto de você</h1>
+      <p class="text-3xl font-extrabold tracking-tight sm:text-5xl" aria-hidden="true">Eventos esportivos perto de você</p>
       <p class="mt-2 text-white/90">Encontre uma partida, corrida ou treino e garanta sua vaga.</p>
     </div>
 
@@ -208,7 +214,10 @@ onMounted(async () => {
     </h2>
     <ErrorMessage v-if="error" :message="error" class="mt-4" />
     <div v-else-if="loading && !page" class="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
-      <div v-for="n in 6" :key="n" class="h-72 animate-pulse rounded-2xl bg-sunken" />
+      <div v-for="n in PAGE_SIZE" :key="n" class="card animate-pulse overflow-hidden">
+        <div class="aspect-video bg-sunken" />
+        <div class="h-[10.5rem] p-4"><div class="h-5 w-3/4 rounded bg-sunken" /></div>
+      </div>
     </div>
 
     <template v-else-if="page">

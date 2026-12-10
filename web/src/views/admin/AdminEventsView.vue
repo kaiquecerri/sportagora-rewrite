@@ -99,7 +99,7 @@ onMounted(async () => {
       Nenhum evento encontrado.
     </p>
     <ul v-else class="mt-4 space-y-3">
-      <li v-for="e in events" :key="e.id" class="card flex flex-wrap items-center gap-3 p-4" :class="!e.active && 'opacity-70'">
+      <li v-for="e in events" :key="e.id" class="card flex flex-wrap items-center gap-3 p-4" :class="!e.active && 'border-dashed'">
         <div class="min-w-0 flex-1">
           <RouterLink v-if="e.active" :to="{ name: 'event', params: { id: e.id } }" class="block truncate font-bold text-heading hover:underline">{{ e.title }}</RouterLink>
           <p v-else class="truncate font-bold text-heading">{{ e.title }}</p>
