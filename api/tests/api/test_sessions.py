@@ -108,7 +108,7 @@ def test_password_reset_kills_refresh_tokens(client, db):
 
 
 def test_bearer_header_still_works_without_csrf(client, db):
-    user, r = _login(client, db)
+    _, r = _login(client, db)
     client.cookies.clear()
     h = {"Authorization": f"Bearer {r.json()['access_token']}"}
     body = {"current_password": PASSWORD, "new_password": "Outra-Senha-456!"}
