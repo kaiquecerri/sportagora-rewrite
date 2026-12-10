@@ -2,6 +2,7 @@
 import { RouterLink } from 'vue-router'
 import type { EventItem } from '@/api'
 import { formatDateTime } from '@/lib/format'
+import { formatMoney } from '@/lib/format'
 import EventBanner from '@/components/EventBanner.vue'
 
 defineProps<{ event: EventItem; manage?: boolean }>()
@@ -22,6 +23,18 @@ defineProps<{ event: EventItem; manage?: boolean }>()
       <h3 class="text-lg font-bold leading-snug text-heading">{{ event.title }}</h3>
       <p class="mt-1 text-sm font-medium first-letter:uppercase text-ink-soft">{{ formatDateTime(event.starts_at) }}</p>
       <p class="mt-1 text-sm text-ink-mute">{{ event.address.city }} · {{ event.address.uf }}</p>
+      <div v-if="event.min_price != null" class="mt-3 flex items-center justify-between gap-2 text-sm">
+        <span class="font-extrabold text-ink">
+          <template v-if="Number(event.min_price) > 0"><span class="text-xs font-medium text-ink-mute">a partir de </span>{{ formatMoney(event.min_price) }}</template>
+          <template v-else>Grátis</template>
+        </span>
+        <span
+          class="rounded-full px-2 py-0.5 text-xs font-bold"
+          :class="event.spots_left === 0 ? 'bg-sunken text-ink-mute' : (event.spots_left ?? 0) <= 5 ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200' : 'bg-sunken text-ink-soft'"
+        >
+          {{ event.spots_left === 0 ? 'Esgotado' : event.spots_left === 1 ? 'Última vaga' : `${event.spots_left} vagas` }}
+        </span>
+      </div>
       <span class="mt-4 w-full" :class="manage ? 'btn-secondary' : 'btn-primary'">{{ manage ? 'Gerenciar evento' : 'Ver evento' }}</span>
     </div>
   </RouterLink>

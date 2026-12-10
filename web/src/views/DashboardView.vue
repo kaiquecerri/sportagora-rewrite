@@ -52,6 +52,24 @@ const cards = computed(() =>
     : [],
 )
 const brl = (v: number | string) => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+type SortKey = 'starts_at' | 'capacity' | 'confirmed' | 'pending' | 'checked_in' | 'waitlist' | 'revenue'
+const sortKey = ref<SortKey>('starts_at')
+const sortAsc = ref(true)
+function sortBy(k: SortKey) {
+  if (sortKey.value === k) sortAsc.value = !sortAsc.value
+  else {
+    sortKey.value = k
+    sortAsc.value = k === 'starts_at'
+  }
+}
+const sortedEvents = computed(() => {
+  const list = [...(data.value?.per_event ?? [])]
+  const k = sortKey.value
+  const val = (e: (typeof list)[number]) => (k === 'starts_at' ? new Date(e.starts_at).getTime() : Number(e[k]))
+  list.sort((a, b) => (val(a) - val(b)) * (sortAsc.value ? 1 : -1))
+  return list
+})
+const arrow = (k: SortKey) => (sortKey.value === k ? (sortAsc.value ? ' ↑' : ' ↓') : '')
 const hasSales = computed(() => (data.value?.last_days.some((d) => d.count > 0)) ?? false)
 const dayLabel = (iso: string) => iso.slice(8, 10) + '/' + iso.slice(5, 7)
 </script>
@@ -148,17 +166,17 @@ const dayLabel = (iso: string) => iso.slice(8, 10) + '/' + iso.slice(5, 7)
         <table v-else class="mt-3 w-full min-w-[640px] text-left text-sm">
           <thead class="text-ink-mute">
             <tr>
-              <th class="py-2 pr-3 font-medium">Evento</th>
-              <th class="px-3 font-medium">Vagas</th>
-              <th class="px-3 font-medium">Confirmadas</th>
-              <th class="px-3 font-medium">Pendentes</th>
-              <th class="px-3 font-medium">Presenças</th>
-              <th class="px-3 font-medium">Fila</th>
-              <th class="pl-3 font-medium">Receita</th>
+              <th class="py-2 pr-3 font-medium" :aria-sort="sortKey === 'starts_at' ? (sortAsc ? 'ascending' : 'descending') : 'none'"><button type="button" class="font-medium hover:text-heading" @click="sortBy('starts_at')">Evento{{ arrow('starts_at') }}</button></th>
+              <th class="px-3 font-medium"><button type="button" class="font-medium hover:text-heading" @click="sortBy('capacity')">Vagas{{ arrow('capacity') }}</button></th>
+              <th class="px-3 font-medium"><button type="button" class="font-medium hover:text-heading" @click="sortBy('confirmed')">Confirmadas{{ arrow('confirmed') }}</button></th>
+              <th class="px-3 font-medium"><button type="button" class="font-medium hover:text-heading" @click="sortBy('pending')">Pendentes{{ arrow('pending') }}</button></th>
+              <th class="px-3 font-medium"><button type="button" class="font-medium hover:text-heading" @click="sortBy('checked_in')">Presenças{{ arrow('checked_in') }}</button></th>
+              <th class="px-3 font-medium"><button type="button" class="font-medium hover:text-heading" @click="sortBy('waitlist')">Fila{{ arrow('waitlist') }}</button></th>
+              <th class="pl-3 font-medium"><button type="button" class="font-medium hover:text-heading" @click="sortBy('revenue')">Receita{{ arrow('revenue') }}</button></th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="e in data.per_event" :key="e.event_id" class="border-t border-line">
+            <tr v-for="e in sortedEvents" :key="e.event_id" class="border-t border-line">
               <td class="py-2 pr-3">
                 <RouterLink :to="{ name: 'event', params: { id: e.event_id } }" class="font-semibold hover:underline">{{ e.title }}</RouterLink>
                 <p class="text-xs text-ink-mute">{{ formatDateTime(e.starts_at) }}</p>

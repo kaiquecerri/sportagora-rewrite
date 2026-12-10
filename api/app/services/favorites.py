@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.core.exceptions import EventNotFoundError
 from app.models import Event, Favorite, User
+from app.services.events import attach_ticket_summary
 
 
 def add(db: Session, user: User, event_id: int) -> None:
@@ -23,7 +24,7 @@ def remove(db: Session, user: User, event_id: int) -> None:
 
 def my_events(db: Session, user: User, limit: int = 100) -> list[Event]:
     """Favoritos ativos, mais recentemente salvos primeiro (eventos já encerrados continuam na lista)."""
-    return list(
+    events = list(
         db.scalars(
             select(Event)
             .join(Favorite, Favorite.event_id == Event.id)
@@ -33,3 +34,4 @@ def my_events(db: Session, user: User, limit: int = 100) -> list[Event]:
             .limit(limit)
         ).unique()
     )
+    return attach_ticket_summary(db, events)

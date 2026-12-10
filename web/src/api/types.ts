@@ -54,6 +54,9 @@ export interface EventItem {
   banner: string | null
   sport: Sport
   address: Address
+  /** só nas listagens: menor preço e vagas restantes */
+  min_price?: string | null
+  spots_left?: number | null
 }
 
 export interface EventPage {

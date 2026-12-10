@@ -376,7 +376,8 @@ onMounted(load)
 
     <div class="card mt-3 overflow-hidden">
       <EventBanner :event="event" big class="aspect-video max-h-96 w-full" />
-      <div class="p-6">
+      <div class="grid gap-8 p-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+       <div>
         <span class="rounded-full bg-accent-400 px-3 py-1 text-xs font-bold text-slate-900">{{ event.sport.name }}</span>
         <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-heading">{{ event.title }}</h1>
         <div class="mt-3 flex flex-wrap gap-2">
@@ -396,77 +397,79 @@ onMounted(load)
           · {{ event.address.city }}/{{ event.address.uf }}
         </p>
         <div class="rich-content mt-5 border-t border-line pt-5" v-html="event.description" />
+       </div>
+       <aside class="lg:sticky lg:top-20 lg:self-start" aria-label="Ingressos">
+        <h2 class="text-xl font-bold">Ingressos</h2>
+        <ErrorMessage v-if="actionError" :message="actionError" class="mt-3" />
+        <p v-if="success" role="status" class="mt-3 rounded-lg border border-brand-soft bg-brand-soft px-3 py-2 text-sm text-heading">
+          {{ success }}
+        </p>
+
+        <ErrorMessage v-if="waitError" :message="waitError" class="mt-3" />
+        <p v-if="tickets.length === 0" class="mt-3 text-ink-mute">Ainda não há ingressos disponíveis.</p>
+        <ul v-else class="mt-3 space-y-3">
+          <li v-for="ticket in tickets" :key="ticket.id" class="card p-4">
+           <form v-if="editing === ticket.id" class="grid gap-3 sm:grid-cols-4" @submit.prevent="saveEdit(ticket)">
+            <div class="sm:col-span-2">
+              <label class="label" :for="`e-name-${ticket.id}`">Nome</label>
+              <input :id="`e-name-${ticket.id}`" v-model="edit.name" class="input" maxlength="30" required />
+            </div>
+            <div>
+              <label class="label" :for="`e-value-${ticket.id}`">Valor (R$)</label>
+              <input :id="`e-value-${ticket.id}`" v-model.number="edit.value" class="input" type="number" min="0" step="0.01" required />
+            </div>
+            <div>
+              <label class="label" :for="`e-qty-${ticket.id}`">Quantidade</label>
+              <input :id="`e-qty-${ticket.id}`" v-model.number="edit.quantity" class="input" type="number" :min="Math.max(1, ticket.sold)" max="100000" required />
+            </div>
+            <p class="text-xs text-ink-mute sm:col-span-4">{{ ticket.sold }} já vendido(s): a quantidade não pode ser menor que isso.</p>
+            <div class="flex gap-2 sm:col-span-4">
+              <button class="btn-primary" :disabled="savingEdit">{{ savingEdit ? 'Salvando…' : 'Salvar' }}</button>
+              <button type="button" class="btn-secondary" @click="editing = null">Cancelar</button>
+            </div>
+           </form>
+           <div v-else class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="font-semibold">{{ ticket.name }}</p>
+              <p class="text-sm text-ink-mute">
+                {{ ticket.available > 0 ? `${ticket.available} de ${ticket.quantity} disponíveis` : 'Esgotado' }}
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="text-lg font-bold">{{ formatMoney(ticket.value) }}</span>
+              <template v-if="registeredHere && !ended">
+                <RouterLink v-if="myTicketIds.includes(ticket.id)" :to="{ name: 'my-registrations' }" class="btn-secondary">
+                  ✓ Você está inscrito
+                </RouterLink>
+                <button v-else type="button" class="btn-secondary" disabled title="Você já tem inscrição neste evento">Já inscrito no evento</button>
+              </template>
+              <template v-else-if="ticket.available === 0 && !ended">
+                <template v-if="waitingFor(ticket)">
+                  <span class="rounded-full bg-sunken px-3 py-1 text-xs font-semibold text-ink-soft">
+                    Na fila: {{ waitingFor(ticket)!.position }}º
+                  </span>
+                  <button type="button" class="btn-secondary" :disabled="waitBusy === ticket.id" @click="leaveQueue(ticket)">Sair da fila</button>
+                </template>
+                <button v-else type="button" class="btn-primary" :disabled="waitBusy === ticket.id" @click="joinQueue(ticket)">
+                  {{ waitBusy === ticket.id ? '…' : 'Entrar na lista de espera' }}
+                </button>
+              </template>
+              <button
+                v-else
+                class="btn-primary"
+                :disabled="ended || busyTicket === ticket.id"
+                @click="register(ticket)"
+              >
+                {{ ended ? 'Encerrado' : busyTicket === ticket.id ? '…' : 'Inscrever-se' }}
+              </button>
+              <button v-if="isOwner" type="button" class="btn-secondary" @click="startEdit(ticket)">Editar ingresso</button>
+            </div>
+           </div>
+          </li>
+        </ul>
+       </aside>
       </div>
     </div>
-
-    <h2 class="mt-10 text-xl font-bold">Ingressos</h2>
-    <ErrorMessage v-if="actionError" :message="actionError" class="mt-3" />
-    <p v-if="success" role="status" class="mt-3 rounded-lg border border-brand-soft bg-brand-soft px-3 py-2 text-sm text-heading">
-      {{ success }}
-    </p>
-
-    <ErrorMessage v-if="waitError" :message="waitError" class="mt-3" />
-    <p v-if="tickets.length === 0" class="mt-3 text-ink-mute">Ainda não há ingressos disponíveis.</p>
-    <ul v-else class="mt-3 space-y-3">
-      <li v-for="ticket in tickets" :key="ticket.id" class="card p-4">
-       <form v-if="editing === ticket.id" class="grid gap-3 sm:grid-cols-4" @submit.prevent="saveEdit(ticket)">
-        <div class="sm:col-span-2">
-          <label class="label" :for="`e-name-${ticket.id}`">Nome</label>
-          <input :id="`e-name-${ticket.id}`" v-model="edit.name" class="input" maxlength="30" required />
-        </div>
-        <div>
-          <label class="label" :for="`e-value-${ticket.id}`">Valor (R$)</label>
-          <input :id="`e-value-${ticket.id}`" v-model.number="edit.value" class="input" type="number" min="0" step="0.01" required />
-        </div>
-        <div>
-          <label class="label" :for="`e-qty-${ticket.id}`">Quantidade</label>
-          <input :id="`e-qty-${ticket.id}`" v-model.number="edit.quantity" class="input" type="number" :min="Math.max(1, ticket.sold)" max="100000" required />
-        </div>
-        <p class="text-xs text-ink-mute sm:col-span-4">{{ ticket.sold }} já vendido(s): a quantidade não pode ser menor que isso.</p>
-        <div class="flex gap-2 sm:col-span-4">
-          <button class="btn-primary" :disabled="savingEdit">{{ savingEdit ? 'Salvando…' : 'Salvar' }}</button>
-          <button type="button" class="btn-secondary" @click="editing = null">Cancelar</button>
-        </div>
-       </form>
-       <div v-else class="flex items-center justify-between gap-4">
-        <div>
-          <p class="font-semibold">{{ ticket.name }}</p>
-          <p class="text-sm text-ink-mute">
-            {{ ticket.available > 0 ? `${ticket.available} de ${ticket.quantity} disponíveis` : 'Esgotado' }}
-          </p>
-        </div>
-        <div class="flex items-center gap-4">
-          <span class="text-lg font-bold">{{ formatMoney(ticket.value) }}</span>
-          <template v-if="registeredHere && !ended">
-            <RouterLink v-if="myTicketIds.includes(ticket.id)" :to="{ name: 'my-registrations' }" class="btn-secondary">
-              ✓ Você está inscrito
-            </RouterLink>
-            <button v-else type="button" class="btn-secondary" disabled title="Você já tem inscrição neste evento">Já inscrito no evento</button>
-          </template>
-          <template v-else-if="ticket.available === 0 && !ended">
-            <template v-if="waitingFor(ticket)">
-              <span class="rounded-full bg-sunken px-3 py-1 text-xs font-semibold text-ink-soft">
-                Na fila: {{ waitingFor(ticket)!.position }}º
-              </span>
-              <button type="button" class="btn-secondary" :disabled="waitBusy === ticket.id" @click="leaveQueue(ticket)">Sair da fila</button>
-            </template>
-            <button v-else type="button" class="btn-primary" :disabled="waitBusy === ticket.id" @click="joinQueue(ticket)">
-              {{ waitBusy === ticket.id ? '…' : 'Entrar na lista de espera' }}
-            </button>
-          </template>
-          <button
-            v-else
-            class="btn-primary"
-            :disabled="ended || busyTicket === ticket.id"
-            @click="register(ticket)"
-          >
-            {{ ended ? 'Encerrado' : busyTicket === ticket.id ? '…' : 'Inscrever-se' }}
-          </button>
-          <button v-if="isOwner" type="button" class="btn-secondary" @click="startEdit(ticket)">Editar ingresso</button>
-        </div>
-       </div>
-      </li>
-    </ul>
 
     <section v-if="reviews && (reviews.count > 0 || myReview?.can_review)" class="mt-10" aria-labelledby="reviews-title">
       <h2 id="reviews-title" class="text-xl font-bold text-heading">

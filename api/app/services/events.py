@@ -15,6 +15,24 @@ from app.models import Address, Event, PermissionType, Sport, Ticket, User
 from app.schemas import EventCreate, EventFilters, EventUpdate, RepeatIn
 
 
+def attach_ticket_summary(db: Session, events: list[Event]) -> list[Event]:
+    """Preenche `min_price` e `spots_left` (para os cards da listagem) com uma consulta só."""
+    ids = [e.id for e in events]
+    summary = {}
+    if ids:
+        rows = db.execute(
+            select(Ticket.event_id, func.min(Ticket.value), func.sum(Ticket.quantity - Ticket.sold))
+            .where(Ticket.event_id.in_(ids))
+            .group_by(Ticket.event_id)
+        ).all()
+        summary = {r[0]: (r[1], int(r[2] or 0)) for r in rows}
+    for e in events:
+        price, spots = summary.get(e.id, (None, None))
+        e.min_price = price
+        e.spots_left = spots
+    return events
+
+
 def _escape_like(text: str) -> str:
     return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
@@ -147,12 +165,12 @@ def list_events(db: Session, filters: EventFilters) -> tuple[list[Event], int]:
         .limit(filters.limit)
         .offset(filters.offset)
     ).all()
-    return list(events), total
+    return attach_ticket_summary(db, list(events)), total
 
 
 def list_user_events(db: Session, user_id: int) -> list[Event]:
     """Todos os eventos ativos de um organizador (inclusive os que já terminaram), do mais novo ao mais antigo."""
-    return list(
+    events = list(
         db.scalars(
             select(Event)
             .join(Event.address)
@@ -162,6 +180,7 @@ def list_user_events(db: Session, user_id: int) -> list[Event]:
             .limit(200)
         ).all()
     )
+    return attach_ticket_summary(db, events)
 
 
 def update_event(db: Session, user: User, event_id: int, data: EventUpdate) -> Event:

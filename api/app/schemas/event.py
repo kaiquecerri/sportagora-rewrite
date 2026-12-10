@@ -1,4 +1,5 @@
 from datetime import UTC, datetime
+from decimal import Decimal
 from typing import Literal
 
 from pydantic import (
@@ -152,6 +153,9 @@ class EventRead(BaseModel):
     banner: str | None = None
     sport: SportRead
     address: AddressRead
+    # só preenchidos nas listagens (cards): menor preço e vagas restantes
+    min_price: Decimal | None = None
+    spots_left: int | None = None
 
 
 class EventPage(BaseModel):

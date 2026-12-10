@@ -83,6 +83,8 @@ async function confirmReturn() {
   await router.replace({ name: 'my-registrations' })
 }
 
+const zoomCode = ref<string | null>(null)
+
 const badge: Record<RegistrationStatus, string> = {
   pendente: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200',
   pago: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200',
@@ -230,11 +232,28 @@ onMounted(load)
           <p class="font-semibold text-heading">Ingresso utilizado: entrada confirmada na portaria.</p>
         </div>
         <div v-else-if="r.code && openId === r.id" class="flex w-full flex-col items-center gap-2 border-t border-line pt-4">
-          <QrCode :value="r.code" />
-          <p class="text-sm text-ink-soft">Mostre este QR code na portaria.</p>
+          <button type="button" class="rounded-xl focus-visible:outline focus-visible:outline-2" aria-label="Ampliar QR code" @click="zoomCode = r.code">
+            <QrCode :value="r.code" />
+          </button>
+          <p class="text-sm text-ink-soft">Mostre este QR code na portaria. <button type="button" class="font-semibold text-heading underline" @click="zoomCode = r.code">Ampliar</button></p>
           <p class="break-all text-center font-mono text-xs text-ink-mute">{{ r.code }}</p>
         </div>
       </li>
     </ul>
+
+    <!-- QR em tela cheia: fundo branco para a câmera da portaria ler de longe -->
+    <div
+      v-if="zoomCode"
+      class="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-white p-6"
+      role="dialog"
+      aria-modal="true"
+      aria-label="QR code do ingresso"
+      @click="zoomCode = null"
+      @keydown.esc="zoomCode = null"
+    >
+      <QrCode :value="zoomCode" :size="640" class="h-auto w-[min(80vw,80vh)] max-w-md" />
+      <p class="font-mono text-sm text-slate-600">{{ zoomCode }}</p>
+      <button type="button" class="btn-primary" autofocus @click.stop="zoomCode = null">Fechar</button>
+    </div>
   </section>
 </template>

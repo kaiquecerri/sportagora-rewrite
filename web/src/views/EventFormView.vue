@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { api, type EventItem, type Sport } from '@/api'
 import ErrorMessage from '@/components/ErrorMessage.vue'
@@ -207,6 +207,30 @@ async function submit() {
   }
 }
 
+// Etapas: só avança quando os campos da etapa atual estão válidos.
+const step = ref(1)
+const formEl = ref<HTMLFormElement | null>(null)
+function stepValid(n: number): boolean {
+  const box = formEl.value?.querySelectorAll<HTMLElement>(`[data-step="${n}"]`)[0]
+  const fields = box?.querySelectorAll<HTMLInputElement>('input, select, textarea') ?? []
+  for (const f of fields) {
+    if (!f.checkValidity()) {
+      step.value = n
+      void nextTick(() => f.reportValidity())
+      return false
+    }
+  }
+  return true
+}
+function nextStep() {
+  if (stepValid(step.value)) step.value++
+}
+function goStep(n: number) {
+  if (n <= step.value) step.value = n
+  else for (let i = step.value; i < n; i++) if (!stepValid(i)) return
+  step.value = n
+}
+
 const cepHint = computed(
   () =>
     ({
@@ -231,11 +255,22 @@ const cepHint = computed(
       <template v-if="!editing">Os ingressos você adiciona logo depois de criar o evento.</template>
     </p>
 
-    <form v-if="!loadingEvent" class="card mt-4 space-y-4 p-6" @submit.prevent="submit">
+    <form v-if="!loadingEvent" ref="formEl" class="card mt-4 space-y-4 p-6" @submit.prevent="step < 3 ? nextStep() : submit()">
+      <ol class="flex gap-2 text-xs font-bold" aria-label="Etapas">
+        <li v-for="(t, i) in ['Sobre o evento', 'Quando', 'Onde']" :key="t" class="flex-1">
+          <button
+            type="button"
+            class="w-full rounded-full px-3 py-1.5 transition"
+            :class="step === i + 1 ? 'bg-brand-500 text-white' : step > i + 1 ? 'bg-brand-soft text-heading' : 'bg-sunken text-ink-mute'"
+            :aria-current="step === i + 1 ? 'step' : undefined"
+            @click="goStep(i + 1)"
+          >{{ i + 1 }} · {{ t }}</button>
+        </li>
+      </ol>
+
       <ErrorMessage v-if="error" :message="error" />
 
-      <h2 class="border-b border-line pb-2 text-sm font-extrabold uppercase tracking-wide text-ink-mute">1 · Sobre o evento</h2>
-
+      <div v-show="step === 1" data-step="1" class="space-y-4">
       <div>
         <label class="label" for="title">Título <span class="text-brand-500">*</span></label>
         <input id="title" v-model="form.title" class="input" minlength="3" maxlength="100" required />
@@ -287,8 +322,9 @@ const cepHint = computed(
         </select>
       </div>
 
-      <h2 class="border-b border-line pb-2 text-sm font-extrabold uppercase tracking-wide text-ink-mute">2 · Quando</h2>
+      </div>
 
+      <div v-show="step === 2" data-step="2" class="space-y-4">
       <div class="grid gap-4 sm:grid-cols-2">
         <div>
           <label class="label" for="starts">Início <span class="text-brand-500">*</span></label>
@@ -301,8 +337,10 @@ const cepHint = computed(
         </div>
       </div>
 
-      <fieldset class="grid gap-4 sm:grid-cols-6">
-        <legend class="mb-2 w-full border-b border-line pb-2 text-sm font-extrabold uppercase tracking-wide text-ink-mute sm:col-span-6">3 · Onde</legend>
+      </div>
+
+      <fieldset v-show="step === 3" data-step="3" class="grid gap-4 sm:grid-cols-6">
+        <legend class="sr-only">Local do evento</legend>
         <div class="sm:col-span-6">
           <label class="label" for="cep">CEP</label>
           <input id="cep" v-model="form.cep" class="input sm:max-w-48" inputmode="numeric" maxlength="9" placeholder="06400-000" />
@@ -331,7 +369,9 @@ const cepHint = computed(
       </fieldset>
 
       <div class="flex flex-wrap gap-2">
-        <button class="btn-primary" :disabled="loading">
+        <button v-if="step > 1" type="button" class="btn-secondary" @click="step--">← Voltar</button>
+        <button v-if="step < 3" type="button" class="btn-primary" @click="nextStep">Continuar →</button>
+        <button v-else class="btn-primary" :disabled="loading">
           {{ loading ? 'Salvando…' : editing ? 'Salvar alterações' : 'Criar evento' }}
         </button>
         <RouterLink v-if="editing" :to="{ name: 'event', params: { id: props.id } }" class="btn-secondary">Cancelar</RouterLink>

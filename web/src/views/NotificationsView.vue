@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { api, type AppNotification } from '@/api'
 import ErrorMessage from '@/components/ErrorMessage.vue'
@@ -38,6 +38,28 @@ async function readAll() {
   await load()
 }
 
+// Agrupa por dia e junta avisos idênticos e seguidos ("Inscrição confirmada ×3").
+const dayTitle = (iso: string) => {
+  const d = new Date(iso)
+  const today = new Date()
+  const yesterday = new Date(Date.now() - 86_400_000)
+  if (d.toDateString() === today.toDateString()) return 'Hoje'
+  if (d.toDateString() === yesterday.toDateString()) return 'Ontem'
+  return d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })
+}
+const groups = computed(() => {
+  const out: { day: string; items: (AppNotification & { count: number })[] }[] = []
+  for (const n of items.value) {
+    const day = dayTitle(n.created_at)
+    let g = out[out.length - 1]
+    if (!g || g.day !== day) out.push((g = { day, items: [] }))
+    const last = g.items[g.items.length - 1]
+    if (last && last.title === n.title && last.body === n.body && !!last.read_at === !!n.read_at) last.count++
+    else g.items.push({ ...n, count: 1 })
+  }
+  return out
+})
+
 onMounted(load)
 </script>
 
@@ -54,15 +76,21 @@ onMounted(load)
     <p v-else-if="items.length === 0 && !error" class="mt-6 rounded-2xl border-2 border-dashed border-line-strong p-10 text-center text-ink-mute">
       Nada por aqui ainda. Avisos de inscrição, pagamento e eventos aparecem nesta página.
     </p>
-    <ul v-else class="mt-4 space-y-3">
-      <li v-for="n in items" :key="n.id">
+    <div v-else class="mt-4 space-y-6">
+     <section v-for="g in groups" :key="g.day">
+      <h2 class="mb-2 text-sm font-extrabold uppercase tracking-wide text-ink-mute">{{ g.day }}</h2>
+      <ul class="space-y-3">
+      <li v-for="n in g.items" :key="n.id">
         <button
           type="button"
           class="card w-full p-4 text-left transition hover:brightness-105"
           :class="n.read_at ? 'opacity-75' : 'border-l-4 !border-l-accent-400'"
           @click="open(n)"
         >
-          <p class="font-bold text-heading">{{ n.title }}</p>
+          <p class="font-bold text-heading">
+            {{ n.title }}
+            <span v-if="n.count > 1" class="ml-1 rounded-full bg-sunken px-2 py-0.5 text-xs font-semibold text-ink-soft">×{{ n.count }}</span>
+          </p>
           <p class="mt-1 text-sm text-ink-soft">{{ n.body }}</p>
           <p class="mt-2 flex items-center justify-between text-xs text-ink-mute">
             <span>{{ formatDateTime(n.created_at) }}</span>
@@ -70,6 +98,8 @@ onMounted(load)
           </p>
         </button>
       </li>
-    </ul>
+      </ul>
+     </section>
+    </div>
   </section>
 </template>
