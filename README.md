@@ -62,6 +62,8 @@ npm run dev
 ```
 
 Popular com dados de exemplo: `docker compose exec api python -m scripts.seed_load --n=200`.
+
+Eventos de demonstração (passados e futuros, com foto de capa e aviso de "evento de teste"): `docker compose exec api python -m scripts.seed_demo` (`--reset` recria, `--clean` remove). Créditos das fotos em `api/scripts/demo_photos/CREDITS.md`.
 Os e-mails (confirmação, recuperação de senha, notificações) aparecem no Mailpit.
 
 ## Variáveis de ambiente
