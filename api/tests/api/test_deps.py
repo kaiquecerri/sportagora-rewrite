@@ -122,3 +122,13 @@ def test_health_ready_checks_the_database(client, monkeypatch):
     monkeypatch.setattr(main, "SessionLocal", lambda: Broken())
     r = client.get("/health/ready")
     assert r.status_code == 503 and r.json()["status"] == "db-indisponivel"
+
+
+def test_sitemap_lists_pages_and_future_events(client, db):
+    from tests.factories import make_event
+
+    event = make_event(db)
+    r = client.get("/sitemap.xml")
+    assert r.status_code == 200 and r.headers["content-type"].startswith("application/xml")
+    assert "<urlset" in r.text and "/pratique</loc>" in r.text
+    assert f"/events/{event.id}</loc>" in r.text

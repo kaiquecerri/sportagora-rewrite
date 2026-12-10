@@ -19,7 +19,7 @@ function toTop() {
     <!-- faixa de destaque no topo -->
     <div class="h-1 bg-gradient-to-r from-accent-400 via-brand-400 to-accent-400" />
 
-    <div class="mx-auto grid max-w-6xl gap-10 px-4 pb-8 pt-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]">
+    <div class="mx-auto grid max-w-[1340px] gap-10 px-4 pb-8 pt-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]">
       <section>
         <RouterLink :to="{ name: 'home' }" class="inline-flex items-center gap-3" aria-label="Sport Agora - início">
           <img :src="logo" alt="" class="h-12 w-12" />
@@ -59,7 +59,7 @@ function toTop() {
     </div>
 
     <div class="border-t border-white/20">
-      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-sm text-white/80">
+      <div class="mx-auto flex max-w-[1340px] flex-wrap items-center justify-between gap-3 px-4 py-4 text-sm text-white/80">
         <p>
           © {{ year }} SportAgora. Nenhum direito reservado. ·
           <RouterLink :to="{ name: 'terms' }" class="underline hover:text-accent-400">Termos</RouterLink> ·

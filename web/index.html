@@ -3,14 +3,93 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Sport Agora: encontre e organize eventos esportivos perto de você." />
+    <title>Sport Agora | Eventos esportivos: encontre e organize partidas, corridas e treinos</title>
+    <meta
+      name="description"
+      content="Encontre eventos esportivos perto de você: futebol, vôlei, corrida, basquete e mais. Inscreva-se com ingresso na hora ou organize o seu evento esportivo no Sport Agora."
+    />
+    <meta name="keywords" content="eventos esportivos, esporte, futebol, corrida, vôlei, ingressos, organizar evento, quadras" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#D72638" />
+    <link rel="canonical" href="%SITE_URL%/" />
     <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+
+    <!-- pré-visualização ao compartilhar (WhatsApp, Telegram, Facebook, X, LinkedIn) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sport Agora" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:title" content="Sport Agora | Eventos esportivos perto de você" />
+    <meta
+      property="og:description"
+      content="Encontre partidas, corridas e treinos, inscreva-se com ingresso na hora ou organize o seu evento esportivo."
+    />
+    <meta property="og:url" content="%SITE_URL%/" />
+    <meta property="og:image" content="%SITE_URL%/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Sport Agora: eventos esportivos perto de você" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Sport Agora | Eventos esportivos perto de você" />
+    <meta name="twitter:description" content="Encontre partidas, corridas e treinos e inscreva-se com ingresso na hora." />
+    <meta name="twitter:image" content="%SITE_URL%/og-image.png" />
+
+    <!-- dados estruturados (Google): o site e a busca de eventos -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Sport Agora",
+        "url": "%SITE_URL%/",
+        "inLanguage": "pt-BR",
+        "description": "Plataforma para encontrar, organizar e se inscrever em eventos esportivos.",
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "%SITE_URL%/?q={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      }
+    </script>
+
     <!-- aplica o tema antes de pintar a página -->
     <script src="/theme-init.js"></script>
-    <title>Sport Agora</title>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <!--
+        Conteúdo para quem lê o HTML sem rodar JavaScript (buscadores, leitores de tela, pré-visualizações).
+        O Vue substitui este bloco quando a página carrega; ele fica visualmente oculto até lá.
+      -->
+      <div class="seo-shell" itemscope itemtype="https://schema.org/WebSite">
+        <meta itemprop="url" content="%SITE_URL%/" />
+        <header>
+          <img src="/favicon.png" alt="Logo do Sport Agora" width="64" height="64" />
+          <h1 itemprop="name">Sport Agora: eventos esportivos perto de você</h1>
+          <p itemprop="description">
+            Encontre eventos esportivos, inscreva-se com ingresso na hora e organize partidas, corridas e treinos.
+          </p>
+        </header>
+        <main>
+          <h2>Encontre eventos esportivos</h2>
+          <p>
+            Busque por esporte, cidade ou nome: futebol, futsal, vôlei, basquete, corrida, ciclismo, natação, tênis e muito mais.
+            Veja data, local e ingressos de cada evento esportivo e garanta a sua vaga.
+          </p>
+          <h2>Organize o seu evento esportivo</h2>
+          <p>Crie o evento, defina os ingressos, acompanhe as inscrições e valide a entrada na portaria com QR code.</p>
+          <h2>Pratique perto de casa</h2>
+          <p>Descubra quadras, parques e pistas no mapa e sugira novos locais para a comunidade esportiva.</p>
+        </main>
+        <nav aria-label="Páginas do Sport Agora">
+          <a href="/pratique">Locais para praticar esporte</a>
+          <a href="/planos">Planos para organizadores de eventos</a>
+          <a href="/register">Criar conta</a>
+          <a href="/login">Entrar</a>
+          <a href="/termos">Termos de uso</a>
+          <a href="/privacidade">Política de privacidade</a>
+        </nav>
+      </div>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

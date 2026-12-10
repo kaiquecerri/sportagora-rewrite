@@ -124,3 +124,25 @@
   @apply mt-8 w-full rounded-t-[7px] border-b-2 border-line-strong bg-page px-4 py-2.5 text-lg text-ink
     placeholder-ink-mute outline-none focus:border-brand-500;
 }
+
+
+/* Conteúdo estático do index.html para buscadores e leitores de tela; some quando o Vue monta. */
+.seo-shell {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Leaflet: o reset do Tailwind (img { max-width: 100% }) deforma os blocos do mapa */
+.leaflet-container img,
+.leaflet-container .leaflet-tile {
+  max-width: none !important;
+  max-height: none !important;
+}
+.leaflet-container {
+  font: inherit;
+  z-index: 0;
+}

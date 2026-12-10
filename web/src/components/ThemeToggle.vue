@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { initialTheme, saveTheme, type Theme } from '@/lib/theme'
 
+defineProps<{ row?: boolean }>()
 const theme = ref<Theme>(initialTheme())
 
 function toggle() {
@@ -12,6 +13,23 @@ function toggle() {
 
 <template>
   <button
+    v-if="row"
+    type="button"
+    role="menuitem"
+    class="flex w-full items-center justify-between px-4 py-2.5 text-left font-medium transition hover:bg-sunken"
+    @click.stop="toggle"
+  >
+    <span>Modo escuro</span>
+    <span
+      class="relative inline-flex h-5 w-9 items-center rounded-full transition"
+      :class="theme === 'dark' ? 'bg-accent-400' : 'bg-line'"
+      aria-hidden="true"
+    >
+      <span class="absolute h-4 w-4 rounded-full bg-white shadow transition-all" :class="theme === 'dark' ? 'left-[1.125rem]' : 'left-0.5'" />
+    </span>
+  </button>
+  <button
+    v-else
     type="button"
     class="grid h-10 w-10 place-items-center rounded-full border border-white/40 hover:bg-white/10"
     :aria-label="theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'"

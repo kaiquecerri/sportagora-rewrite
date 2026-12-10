@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /me
+Disallow: /pay/
+Disallow: /notificacoes
+
+Sitemap: https://sportagora-cerri.duckdns.org/sitemap.xml

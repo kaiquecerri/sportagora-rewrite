@@ -137,7 +137,7 @@ watch(sportId, load)
     <ErrorMessage v-if="error" :message="error" class="mt-4" />
     <p v-if="sent" role="status" class="mt-4 rounded-xl bg-brand-soft px-4 py-3 text-sm font-medium text-heading">{{ sent }}</p>
 
-    <div ref="mapEl" class="mt-4 h-[26rem] w-full overflow-hidden rounded-2xl border border-line" role="application" aria-label="Mapa de locais esportivos" />
+    <div ref="mapEl" class="relative z-0 mt-4 h-[60vh] min-h-[22rem] w-full overflow-hidden rounded-2xl border border-line" role="application" aria-label="Mapa de locais esportivos" />
 
     <form v-if="suggesting" class="card mt-4 space-y-4 p-5" @submit.prevent="submit">
       <h2 class="text-lg font-bold">Sugerir um local</h2>

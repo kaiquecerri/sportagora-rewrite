@@ -13,6 +13,7 @@ const router = useRouter()
 const route = useRoute()
 const search = ref('')
 const menuOpen = ref(false)
+const userMenuOpen = ref(false)
 
 function logout() {
   menuOpen.value = false
@@ -27,20 +28,35 @@ function submitSearch() {
 }
 
 // Fecha o menu ao navegar e com Esc.
-watch(() => route.fullPath, () => (menuOpen.value = false))
+watch(() => route.fullPath, () => {
+  menuOpen.value = false
+  userMenuOpen.value = false
+})
 function onKey(e: KeyboardEvent) {
-  if (e.key === 'Escape') menuOpen.value = false
+  if (e.key === 'Escape') {
+    menuOpen.value = false
+    userMenuOpen.value = false
+  }
 }
-onMounted(() => window.addEventListener('keydown', onKey))
-onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+const closeUserMenu = () => (userMenuOpen.value = false)
+onMounted(() => {
+  window.addEventListener('keydown', onKey)
+  window.addEventListener('click', closeUserMenu)
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKey)
+  window.removeEventListener('click', closeUserMenu)
+})
 
+const navLink = 'rounded-full px-3 py-2 transition hover:bg-white/10 hover:text-accent-400'
+const menuItem = 'block px-4 py-2.5 font-medium transition hover:bg-sunken'
 const pill = 'rounded-full bg-accent-400 px-4 py-2 font-bold text-slate-900 shadow hover:brightness-95'
 const mobileLink = 'flex items-center gap-3 rounded-xl px-3 py-3 transition hover:bg-white/10'
 </script>
 
 <template>
   <header class="sticky top-0 z-30 bg-brand-700 text-white shadow-lg">
-    <nav class="mx-auto flex max-w-6xl items-center gap-x-4 px-4 py-2" aria-label="Principal">
+    <nav class="mx-auto flex max-w-[1340px] items-center gap-x-4 px-4 py-2" aria-label="Principal">
       <RouterLink :to="{ name: 'home' }" class="flex items-center gap-2" aria-label="Sport Agora - início">
         <img :src="logo" alt="" class="h-12 w-12" />
         <span class="hidden text-lg font-extrabold tracking-tight text-accent-400 sm:inline">Sport Agora</span>
@@ -56,25 +72,56 @@ const mobileLink = 'flex items-center gap-3 rounded-xl px-3 py-3 transition hove
         />
       </form>
 
-      <div class="ml-auto hidden items-center gap-3 text-sm font-semibold lg:flex">
+      <div class="ml-auto hidden items-center gap-2 text-sm font-semibold lg:flex">
+        <RouterLink :to="{ name: 'practice' }" :class="navLink">Pratique</RouterLink>
+        <RouterLink :to="{ name: 'plans' }" :class="navLink">Planos</RouterLink>
         <template v-if="auth.isLoggedIn">
           <RouterLink v-if="auth.canOrganize" :to="{ name: 'event-new' }" :class="pill">Criar evento</RouterLink>
-          <RouterLink v-else :to="{ name: 'profile' }" class="hover:text-accent-400">Seja organizador</RouterLink>
-          <RouterLink :to="{ name: 'practice' }" class="hover:text-accent-400">Pratique</RouterLink>
-          <RouterLink v-if="auth.isAdmin" :to="{ name: 'admin' }" class="hover:text-accent-400">Admin</RouterLink>
-          <RouterLink v-if="auth.canOrganize" :to="{ name: 'my-events' }" class="hover:text-accent-400">Meus eventos</RouterLink>
-          <RouterLink :to="{ name: 'my-registrations' }" class="hover:text-accent-400">Meus ingressos</RouterLink>
           <NotificationBell />
-          <RouterLink :to="{ name: 'profile' }" :title="auth.user?.name">
-            <UserAvatar :icon="auth.user?.icon" alt="Meu perfil" class="h-10 w-10 ring-2 ring-accent-400" />
-          </RouterLink>
-          <button type="button" class="rounded-full border border-white/40 px-3 py-1 hover:bg-white/10" @click="logout">Sair</button>
+          <!-- menu da conta -->
+          <div class="relative">
+            <button
+              type="button"
+              class="flex items-center gap-1 rounded-full p-0.5 pr-2 transition hover:bg-white/10"
+              :aria-expanded="userMenuOpen"
+              aria-haspopup="menu"
+              aria-label="Menu da conta"
+              @click.stop="userMenuOpen = !userMenuOpen"
+            >
+              <UserAvatar :icon="auth.user?.icon" alt="" class="h-10 w-10 ring-2 ring-accent-400" />
+              <svg viewBox="0 0 20 20" class="h-4 w-4 transition" :class="userMenuOpen && 'rotate-180'" fill="currentColor" aria-hidden="true">
+                <path d="M5.5 7.5 10 12l4.5-4.5z" />
+              </svg>
+            </button>
+            <Transition name="fade">
+              <div
+                v-if="userMenuOpen"
+                role="menu"
+                class="absolute right-0 top-full z-40 mt-2 w-60 overflow-hidden rounded-2xl bg-surface py-2 text-ink shadow-2xl ring-1 ring-black/10"
+                @click.stop
+              >
+                <div class="border-b border-line px-4 pb-3 pt-2">
+                  <p class="truncate font-bold text-heading">{{ auth.user?.name }}</p>
+                  <p class="truncate text-xs text-ink-mute">{{ auth.user?.email }}</p>
+                </div>
+                <RouterLink role="menuitem" :to="{ name: 'profile' }" :class="menuItem">Meu perfil</RouterLink>
+                <RouterLink role="menuitem" :to="{ name: 'my-registrations' }" :class="menuItem">Meus ingressos</RouterLink>
+                <RouterLink v-if="auth.canOrganize" role="menuitem" :to="{ name: 'my-events' }" :class="menuItem">Meus eventos</RouterLink>
+                <RouterLink v-else role="menuitem" :to="{ name: 'profile' }" :class="menuItem">Seja organizador</RouterLink>
+                <RouterLink v-if="auth.isAdmin" role="menuitem" :to="{ name: 'admin' }" :class="menuItem">Painel admin</RouterLink>
+                <ThemeToggle row />
+                <button role="menuitem" type="button" class="w-full border-t border-line px-4 py-2.5 text-left font-semibold text-danger hover:bg-sunken" @click="logout">
+                  Sair
+                </button>
+              </div>
+            </Transition>
+          </div>
         </template>
         <template v-else>
-          <RouterLink :to="{ name: 'login' }" class="hover:text-accent-400">Entrar</RouterLink>
+          <ThemeToggle />
+          <RouterLink :to="{ name: 'login' }" :class="navLink">Entrar</RouterLink>
           <RouterLink :to="{ name: 'register' }" :class="pill">Criar conta</RouterLink>
         </template>
-        <ThemeToggle />
       </div>
 
       <!-- celular: tema + botão hambúrguer (as 3 barras viram um X) -->
@@ -143,6 +190,8 @@ const mobileLink = 'flex items-center gap-3 rounded-xl px-3 py-3 transition hove
               <RouterLink :to="{ name: 'my-events' }" :class="mobileLink"><MenuIcon name="calendar" /> Meus eventos</RouterLink>
             </li>
             <li><RouterLink :to="{ name: 'my-registrations' }" :class="mobileLink"><MenuIcon name="ticket" /> Meus ingressos</RouterLink></li>
+            <li><RouterLink :to="{ name: 'practice' }" :class="mobileLink"><MenuIcon name="search" /> Pratique</RouterLink></li>
+            <li><RouterLink :to="{ name: 'plans' }" :class="mobileLink"><MenuIcon name="star" /> Planos</RouterLink></li>
             <li><RouterLink :to="{ name: 'profile' }" :class="mobileLink"><MenuIcon name="user" /> Meu perfil</RouterLink></li>
           </ul>
           <button type="button" class="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-white/30 py-3 font-semibold transition hover:bg-white/10" @click="logout">
@@ -150,6 +199,8 @@ const mobileLink = 'flex items-center gap-3 rounded-xl px-3 py-3 transition hove
           </button>
         </template>
         <div v-else class="mt-4 space-y-2 text-base font-semibold">
+          <RouterLink :to="{ name: 'practice' }" :class="mobileLink"><MenuIcon name="search" /> Pratique</RouterLink>
+          <RouterLink :to="{ name: 'plans' }" :class="mobileLink"><MenuIcon name="star" /> Planos</RouterLink>
           <RouterLink :to="{ name: 'register' }" class="flex items-center justify-center gap-2 rounded-xl bg-accent-400 py-3 text-slate-900 shadow">
             <MenuIcon name="plus" /> Criar conta
           </RouterLink>

@@ -29,18 +29,38 @@
 		reverse_proxy api:8000
 	}
 
-	# todo o resto -> front (SPA: rota desconhecida cai no index.html)
-	handle {
+	# sitemap.xml dinâmico (gerado pela API com os eventos ativos)
+	handle /sitemap.xml {
+		rewrite * /sitemap.xml
+		reverse_proxy api:8000
+	}
+
+	# rotas do front (SPA): caem no index.html com status 200
+	@spa path / /events /events/* /me /me/* /login /register /admin /admin/* /pratique /planos /termos /privacidade /notificacoes /pay/* /forgot-password /reset-password /verify-email /confirm-email
+	handle @spa {
 		root * /srv/web
-
-		# arquivos com hash no nome nunca mudam: cache de 1 ano
-		@assets path /assets/*
-		header @assets Cache-Control "public, max-age=31536000, immutable"
-		# o index.html precisa ser revalidado para enxergar o deploy novo
-		@pages not path /assets/*
-		header @pages Cache-Control "no-cache"
-
+		header Cache-Control "no-cache"
 		try_files {path} /index.html
 		file_server
+	}
+
+	# arquivos estáticos (assets com hash nunca mudam: cache de 1 ano)
+	handle {
+		root * /srv/web
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		@pages not path /assets/*
+		header @pages Cache-Control "no-cache"
+		file_server
+	}
+
+	# endereço que não existe: mesma página do app (mostra o 404 bonito), mas com status 404 de verdade
+	handle_errors {
+		@notfound `{err.status_code} == 404`
+		handle @notfound {
+			root * /srv/web
+			rewrite * /index.html
+			file_server
+		}
 	}
 }
