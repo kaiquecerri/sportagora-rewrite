@@ -124,6 +124,23 @@ async function leaveQueue(entry: WaitlistEntry) {
   }
 }
 
+const claimingId = ref<number | null>(null)
+
+async function claimOffer(entry: WaitlistEntry) {
+  claimingId.value = entry.ticket_id
+  actionError.value = ''
+  try {
+    await api.claimWaitlist(entry.ticket_id)
+    notice.value = 'Vaga confirmada! Seu ingresso está abaixo.'
+    await load()
+  } catch (e) {
+    actionError.value = e instanceof Error ? e.message : 'Não foi possível confirmar a vaga (talvez o prazo tenha passado)'
+    waitlist.value = await api.myWaitlist().catch(() => [])
+  } finally {
+    claimingId.value = null
+  }
+}
+
 async function load() {
   if (route.query.reservado) notice.value = 'Vaga reservada! Se tiver um cupom, aplique abaixo e depois clique em Pagar agora.'
   try {
@@ -174,9 +191,21 @@ onMounted(load)
           <div>
             <RouterLink :to="{ name: 'event', params: { id: w.event_id } }" class="font-semibold hover:underline">{{ w.event_title }}</RouterLink>
             <p class="text-sm first-letter:uppercase text-ink-mute">{{ formatDateTime(w.event_starts_at) }} · {{ w.ticket_name }}</p>
+            <p v-if="w.offered" class="mt-1 text-sm font-semibold text-amber-700 dark:text-amber-300">
+              Vaga aberta! Confirme até {{ formatDateTime(w.claim_deadline!) }} ou ela passa para o próximo.
+            </p>
           </div>
           <div class="flex items-center gap-3">
-            <span class="rounded-full bg-sunken px-3 py-1 text-xs font-semibold text-ink-soft">{{ w.position }}º na fila</span>
+            <span v-if="!w.offered" class="rounded-full bg-sunken px-3 py-1 text-xs font-semibold text-ink-soft">{{ w.position }}º na fila</span>
+            <button
+              v-if="w.offered"
+              type="button"
+              class="btn-primary"
+              :disabled="claimingId === w.ticket_id"
+              @click="claimOffer(w)"
+            >
+              Confirmar vaga
+            </button>
             <button type="button" class="btn-secondary" @click="leaveQueue(w)">Sair da fila</button>
           </div>
         </li>

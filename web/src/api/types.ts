@@ -226,6 +226,9 @@ export interface WaitlistEntry {
   event_starts_at: string
   /** 1 = próximo a receber a vaga */
   position: number
+  /** true: a vaga abriu e está reservada para você até `claim_deadline` */
+  offered: boolean
+  claim_deadline: string | null
 }
 
 export interface TicketInput {

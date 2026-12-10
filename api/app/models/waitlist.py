@@ -28,3 +28,7 @@ class WaitlistEntry(Base):
     ticket_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("tickets.id", ondelete="CASCADE"))
     user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("users.id", ondelete="CASCADE"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # Preenchidos quando abre uma vaga (só ingresso grátis: o pago já tem um prazo parecido, o
+    # tempo para pagar). Enquanto isso, a vaga fica reservada para esta pessoa: ninguém mais a vê.
+    offered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    claim_deadline: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

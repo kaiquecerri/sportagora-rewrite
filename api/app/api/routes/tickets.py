@@ -138,10 +138,10 @@ def join_waitlist(ticket_id: int, user: CurrentUser, db: DbSession):
         db.commit()  # a liberação de reservas vencidas, se houve, vale
         raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc))
     rows = [r for r in waitlist_service.my_entries(db, user) if r[0].id == entry.id]
-    _, t, ev, _ = rows[0]
+    e, t, ev, _ = rows[0]
     result = WaitlistRead(
         ticket_id=t.id, ticket_name=t.name, event_id=ev.id, event_title=ev.title,
-        event_starts_at=ev.starts_at, position=pos,
+        event_starts_at=ev.starts_at, position=pos, offered=e.offered_at is not None, claim_deadline=e.claim_deadline,
     )
     db.commit()
     return result
@@ -161,7 +161,19 @@ def my_waitlist(user: CurrentUser, db: DbSession):
     return [
         WaitlistRead(
             ticket_id=t.id, ticket_name=t.name, event_id=ev.id, event_title=ev.title,
-            event_starts_at=ev.starts_at, position=pos,
+            event_starts_at=ev.starts_at, position=pos, offered=e.offered_at is not None, claim_deadline=e.claim_deadline,
         )
-        for _, t, ev, pos in waitlist_service.my_entries(db, user)
+        for e, t, ev, pos in waitlist_service.my_entries(db, user)
     ]
+
+
+@router.post("/tickets/{ticket_id}/waitlist/claim", response_model=RegistrationRead, status_code=status.HTTP_201_CREATED)
+def claim_waitlist_offer(ticket_id: int, user: CurrentUser, db: DbSession):
+    """Confirma a vaga oferecida pela lista de espera (só ingresso grátis), dentro do prazo."""
+    try:
+        registration, ticket, event = waitlist_service.claim(db, user, ticket_id)
+    except TicketNotFoundError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc))
+    result = RegistrationRead.build(registration, ticket, event)
+    db.commit()
+    return result

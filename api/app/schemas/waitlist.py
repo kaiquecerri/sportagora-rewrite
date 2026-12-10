@@ -10,3 +10,6 @@ class WaitlistRead(BaseModel):
     event_title: str
     event_starts_at: datetime
     position: int
+    # preenchidos só quando a vaga foi oferecida (ingresso grátis) e aguarda confirmação
+    offered: bool = False
+    claim_deadline: datetime | None = None

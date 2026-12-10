@@ -45,6 +45,10 @@ class Settings(BaseSettings):
     payout_hold_days: int = 7
     payment_hold_minutes: int = 30  # quanto tempo o ingresso fica reservado aguardando o pagamento
     refund_deadline_hours: int = 24  # o participante pode cancelar e ser estornado até X h antes
+    # Ingresso GRÁTIS: quando abre vaga na fila, a pessoa tem esse tempo para confirmar que ainda
+    # quer ir antes da vaga passar para o próximo da fila (ingresso pago já tem um prazo parecido:
+    # o tempo para pagar, settings.payment_hold_minutes).
+    waitlist_claim_minutes: int = 60
 
     # Segundo plano: avisos por e-mail e lembretes (0 desliga, usado nos testes)
     notification_interval_seconds: int = 60

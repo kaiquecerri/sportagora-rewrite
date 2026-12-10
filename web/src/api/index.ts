@@ -158,6 +158,7 @@ export const api = {
   myWaitlist: () => request<WaitlistEntry[]>('/users/me/waitlist'),
   joinWaitlist: (ticketId: number) => request<WaitlistEntry>(`/tickets/${ticketId}/waitlist`, { method: 'POST' }),
   leaveWaitlist: (ticketId: number) => request<void>(`/tickets/${ticketId}/waitlist`, { method: 'DELETE' }),
+  claimWaitlist: (ticketId: number) => request<Registration>(`/tickets/${ticketId}/waitlist/claim`, { method: 'POST' }),
   checkIn: (eventId: number, code: string) =>
     request<CheckInResult>(`/events/${eventId}/check-in`, { method: 'POST', body: { code } }),
   attendees: (eventId: number) => request<Attendee[]>(`/events/${eventId}/attendees`),

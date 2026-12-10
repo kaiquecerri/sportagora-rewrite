@@ -68,13 +68,19 @@ def test_first_in_line_gets_the_spot_when_someone_cancels(client, db, owner):
     reg_id = client.get("/users/me/registrations", headers=_h(holder)).json()[0]["id"]
     assert client.delete(f"/registrations/{reg_id}", headers=_h(holder)).status_code == 204
 
+    offer = client.get("/users/me/waitlist", headers=_h(a)).json()[0]
+    assert offer["offered"] and offer["claim_deadline"]  # vaga oferecida, aguardando confirmação
+    assert client.get("/users/me/registrations", headers=_h(a)).json() == []  # ainda não confirmou
+    assert client.get("/users/me/registrations", headers=_h(b)).json() == []
+    assert client.get("/users/me/waitlist", headers=_h(b)).json()[0]["position"] == 2  # a vaga de "a" não conta mais
+
+    assert client.post(f"/tickets/{ticket.id}/waitlist/claim", headers=_h(a)).status_code == 201
     mine = client.get("/users/me/registrations", headers=_h(a)).json()
     assert len(mine) == 1 and mine[0]["status"] == "pago" and mine[0]["code"]  # grátis: já inscrito
-    assert client.get("/users/me/registrations", headers=_h(b)).json() == []
     assert client.get("/users/me/waitlist", headers=_h(a)).json() == []
     assert client.get("/users/me/waitlist", headers=_h(b)).json()[0]["position"] == 1
     titles = [n.title for n in db.query(Notification).filter(Notification.user_id == a.id)]
-    assert "Vaga liberada na lista de espera" in titles
+    assert "Vaga liberada: confirme sua presença" in titles
     db.refresh(ticket)
     assert ticket.sold == 1  # a vaga foi ocupada de novo, sem sobrar nem faltar
 
@@ -127,6 +133,8 @@ def test_raising_the_quantity_promotes_the_queue(client, db, owner):
     client.post(f"/tickets/{ticket.id}/waitlist", headers=_h(a))
     client.post(f"/tickets/{ticket.id}/waitlist", headers=_h(b))
     assert client.patch(f"/tickets/{ticket.id}", json={"quantity": 2}, headers=_h(owner)).status_code == 200
+    assert client.get("/users/me/waitlist", headers=_h(a)).json()[0]["offered"]
+    assert client.post(f"/tickets/{ticket.id}/waitlist/claim", headers=_h(a)).status_code == 201
     assert len(client.get("/users/me/registrations", headers=_h(a)).json()) == 1
     assert client.get("/users/me/registrations", headers=_h(b)).json() == []  # só havia 1 vaga nova
 
@@ -144,6 +152,9 @@ def test_promotion_skips_unavailable_people_and_clears_other_queues(client, db, 
     db.flush()
     reg_id = client.get("/users/me/registrations", headers=_h(holder)).json()[0]["id"]
     client.delete(f"/registrations/{reg_id}", headers=_h(holder))
+    assert client.get("/users/me/waitlist", headers=_h(good)).json()[0]["offered"]
+    assert db.query(WaitlistEntry).filter(WaitlistEntry.user_id == good.id).count() == 1  # já saiu da outra fila
+    assert client.post(f"/tickets/{ticket.id}/waitlist/claim", headers=_h(good)).status_code == 201
     assert len(client.get("/users/me/registrations", headers=_h(good)).json()) == 1
     assert db.query(WaitlistEntry).filter(WaitlistEntry.user_id == good.id).count() == 0  # saiu da outra fila
     assert db.query(WaitlistEntry).filter(WaitlistEntry.user_id == gone.id).count() == 0
@@ -164,6 +175,55 @@ def test_finished_or_deactivated_event_clears_the_queue(client, db, owner):
     assert client.post(f"/tickets/{ticket.id}/waitlist", headers=_h(_user(db))).status_code == 409  # evento terminou
 
 
+def test_claim_requires_an_active_offer(client, db, owner):
+    _, ticket, _holder = _full_free_ticket(client, db, owner)
+    a = _user(db)
+    client.post(f"/tickets/{ticket.id}/waitlist", headers=_h(a))
+    r = client.post(f"/tickets/{ticket.id}/waitlist/claim", headers=_h(a))
+    assert r.status_code == 404  # ainda não foi oferecida: ninguém cancelou
+
+
+def test_unclaimed_offer_expires_and_passes_to_the_next(client, db, owner):
+    from app.models import WaitlistEntry
+    from app.services import waitlist
+
+    _, ticket, holder = _full_free_ticket(client, db, owner)
+    a, b = _user(db), _user(db)
+    client.post(f"/tickets/{ticket.id}/waitlist", headers=_h(a))
+    client.post(f"/tickets/{ticket.id}/waitlist", headers=_h(b))
+    reg_id = client.get("/users/me/registrations", headers=_h(holder)).json()[0]["id"]
+    client.delete(f"/registrations/{reg_id}", headers=_h(holder))
+
+    entry = db.query(WaitlistEntry).filter(WaitlistEntry.user_id == a.id).one()
+    entry.claim_deadline = datetime.now(UTC) - timedelta(minutes=1)
+    db.flush()
+    assert waitlist.release_expired_offers(db, ticket.id) == 1
+
+    assert client.post(f"/tickets/{ticket.id}/waitlist/claim", headers=_h(a)).status_code == 404
+    assert client.get("/users/me/waitlist", headers=_h(a)).json() == []  # saiu da fila, perdeu a vez
+    offer = client.get("/users/me/waitlist", headers=_h(b)).json()[0]
+    assert offer["offered"]  # repassada para o próximo
+    assert client.post(f"/tickets/{ticket.id}/waitlist/claim", headers=_h(b)).status_code == 201
+    db.refresh(ticket)
+    assert ticket.sold == 1  # nunca sobrou vaga reservada em dobro
+
+
+def test_leaving_an_offered_spot_passes_it_to_the_next(client, db, owner):
+    _, ticket, holder = _full_free_ticket(client, db, owner)
+    a, b = _user(db), _user(db)
+    client.post(f"/tickets/{ticket.id}/waitlist", headers=_h(a))
+    client.post(f"/tickets/{ticket.id}/waitlist", headers=_h(b))
+    reg_id = client.get("/users/me/registrations", headers=_h(holder)).json()[0]["id"]
+    client.delete(f"/registrations/{reg_id}", headers=_h(holder))
+    assert client.get("/users/me/waitlist", headers=_h(a)).json()[0]["offered"]
+
+    assert client.delete(f"/tickets/{ticket.id}/waitlist", headers=_h(a)).status_code == 204
+    assert client.get("/users/me/waitlist", headers=_h(b)).json()[0]["offered"]  # passou direto para b
+    assert client.post(f"/tickets/{ticket.id}/waitlist/claim", headers=_h(b)).status_code == 201
+    db.refresh(ticket)
+    assert ticket.sold == 1
+
+
 def test_deleting_my_account_frees_my_spot_for_the_queue(client, db, owner):
     from app.core.security import hash_password
 
@@ -175,4 +235,6 @@ def test_deleting_my_account_frees_my_spot_for_the_queue(client, db, owner):
     client.post(f"/tickets/{ticket.id}/waitlist", headers=_h(waiting))
     r = client.post("/users/me/delete", json={"password": "Senha-Forte-123!"}, headers=_h(leaver))
     assert r.status_code == 204
+    assert client.get("/users/me/waitlist", headers=_h(waiting)).json()[0]["offered"]
+    assert client.post(f"/tickets/{ticket.id}/waitlist/claim", headers=_h(waiting)).status_code == 201
     assert len(client.get("/users/me/registrations", headers=_h(waiting)).json()) == 1

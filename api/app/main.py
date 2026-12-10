@@ -34,14 +34,22 @@ from app.services import auth as auth_service
 from app.services import notifications as notifications_service
 from app.services import payments as payments_service
 from app.services import throttle
+from app.services import waitlist as waitlist_service
 from app.services.bootstrap import create_initial_admin
 from app.services.images import PUBLIC_PREFIX, upload_root
+
+
+def _release_expired_waitlist_offers() -> None:
+    with SessionLocal() as db:
+        waitlist_service.release_expired_offers(db)
+        db.commit()
 
 
 async def _notification_worker() -> None:
     """Envia e-mails pendentes e lembretes de tempos em tempos (sem fila externa)."""
     while True:
         await asyncio.to_thread(notifications_service.tick, SessionLocal)
+        await asyncio.to_thread(_release_expired_waitlist_offers)
         await asyncio.sleep(settings.notification_interval_seconds)
 
 
@@ -53,6 +61,7 @@ async def lifespan(_: FastAPI):
         throttle.purge_expired(db)
         auth_service.purge_old_tokens(db)
         payments_service.release_expired(db)
+        waitlist_service.release_expired_offers(db)
         notifications_service.purge_old(db)
         db.commit()
     app.state.worker_started_at = datetime.now(UTC)

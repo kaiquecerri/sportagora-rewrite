@@ -138,9 +138,13 @@ def has_registration(db: Session, user_id: int, event_id: int) -> bool:
     )
 
 
-def create_registration(db: Session, user: User, ticket: Ticket) -> Registration:
-    """Ocupa uma vaga (ticket já travado e com vaga livre). Grátis nasce paga; os pagos aguardam o pagamento."""
-    ticket.sold += 1
+def create_registration(db: Session, user: User, ticket: Ticket, *, count_as_sold: bool = True) -> Registration:
+    """Ocupa uma vaga (ticket já travado e com vaga livre). Grátis nasce paga; os pagos aguardam o pagamento.
+
+    `count_as_sold=False`: a vaga já tinha sido reservada antes (ex.: oferta da lista de espera
+    confirmada em `waitlist.claim`) — não soma de novo."""
+    if count_as_sold:
+        ticket.sold += 1
     free = ticket.value == 0
     registration = Registration(
         user_id=user.id,
