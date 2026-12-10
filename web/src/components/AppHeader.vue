@@ -183,21 +183,21 @@ const mobileLink = 'flex items-center gap-3 rounded-xl px-3 py-3 transition hove
               </RouterLink>
             </li>
             <li v-else>
-              <RouterLink :to="{ name: 'profile' }" :class="mobileLink"><MenuIcon name="star" /> Seja organizador</RouterLink>
+              <RouterLink :to="{ name: 'profile' }" :class="mobileLink"><MenuIcon name="flag" /> Seja organizador</RouterLink>
             </li>
             <li v-if="auth.isAdmin">
-              <RouterLink :to="{ name: 'admin' }" :class="mobileLink"><MenuIcon name="star" /> Painel admin</RouterLink>
+              <RouterLink :to="{ name: 'admin' }" :class="mobileLink"><MenuIcon name="shield" /> Painel admin</RouterLink>
             </li>
             <li v-if="auth.canOrganize">
               <RouterLink :to="{ name: 'my-events' }" :class="mobileLink"><MenuIcon name="calendar" /> Meus eventos</RouterLink>
             </li>
             <li v-if="auth.canOrganize">
-              <RouterLink :to="{ name: 'dashboard' }" :class="mobileLink"><MenuIcon name="star" /> Painel do organizador</RouterLink>
+              <RouterLink :to="{ name: 'dashboard' }" :class="mobileLink"><MenuIcon name="chart" /> Painel do organizador</RouterLink>
             </li>
             <li><RouterLink :to="{ name: 'my-registrations' }" :class="mobileLink"><MenuIcon name="ticket" /> Meus ingressos</RouterLink></li>
-            <li><RouterLink :to="{ name: 'favorites' }" :class="mobileLink"><MenuIcon name="star" /> Favoritos</RouterLink></li>
-            <li><RouterLink :to="{ name: 'practice' }" :class="mobileLink"><MenuIcon name="search" /> Pratique</RouterLink></li>
-            <li><RouterLink :to="{ name: 'plans' }" :class="mobileLink"><MenuIcon name="star" /> Planos</RouterLink></li>
+            <li><RouterLink :to="{ name: 'favorites' }" :class="mobileLink"><MenuIcon name="heart" /> Favoritos</RouterLink></li>
+            <li><RouterLink :to="{ name: 'practice' }" :class="mobileLink"><MenuIcon name="pin" /> Pratique</RouterLink></li>
+            <li><RouterLink :to="{ name: 'plans' }" :class="mobileLink"><MenuIcon name="diamond" /> Planos</RouterLink></li>
             <li><RouterLink :to="{ name: 'profile' }" :class="mobileLink"><MenuIcon name="user" /> Meu perfil</RouterLink></li>
           </ul>
           <button type="button" class="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-white/30 py-3 font-semibold transition hover:bg-white/10" @click="logout">
@@ -205,8 +205,8 @@ const mobileLink = 'flex items-center gap-3 rounded-xl px-3 py-3 transition hove
           </button>
         </template>
         <div v-else class="mt-4 space-y-2 text-base font-semibold">
-          <RouterLink :to="{ name: 'practice' }" :class="mobileLink"><MenuIcon name="search" /> Pratique</RouterLink>
-          <RouterLink :to="{ name: 'plans' }" :class="mobileLink"><MenuIcon name="star" /> Planos</RouterLink>
+          <RouterLink :to="{ name: 'practice' }" :class="mobileLink"><MenuIcon name="pin" /> Pratique</RouterLink>
+          <RouterLink :to="{ name: 'plans' }" :class="mobileLink"><MenuIcon name="diamond" /> Planos</RouterLink>
           <RouterLink :to="{ name: 'register' }" class="flex items-center justify-center gap-2 rounded-xl bg-accent-400 py-3 text-slate-900 shadow">
             <MenuIcon name="plus" /> Criar conta
           </RouterLink>
