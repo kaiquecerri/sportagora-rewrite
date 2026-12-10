@@ -59,6 +59,7 @@ def release_expired(db: Session, ticket_id: int | None = None) -> int:
             if payment.status == PENDING:
                 payment.status = FAILED
         ticket.sold -= 1
+        _restore_referral_credit(db, registration)
         db.delete(registration)
     db.flush()
     from app.services import waitlist
@@ -118,6 +119,23 @@ def start_payment(db: Session, user: User, registration_id: int) -> Payment | No
     if existing is not None and existing.checkout_url:
         return existing
 
+    from app.services import referrals
+
+    credit = referrals.available_credit(db, user.id)
+    if credit is not None:
+        amount -= min(credit.amount, amount)
+        credit.consumed = True
+        registration.referral_credit_id = credit.id
+    if amount <= 0:  # o crédito cobriu o ingresso inteiro
+        registration.paid_at = _now()
+        registration.price_paid = Decimal(0)
+        notifications.notify(
+            db, user.id, "Inscrição confirmada",
+            f"Você está inscrito em {event.title}. Seu QR code está em Meus ingressos.", "/me/registrations",
+        )
+        db.flush()
+        return None
+
     payment = Payment(
         registration_id=registration.id,
         user_id=user.id,
@@ -153,6 +171,9 @@ def _mark_paid(db: Session, payment: Payment, provider_payment_id: str) -> None:
         registration.paid_at = payment.paid_at
         registration.price_paid = payment.amount
         notifications.notify(db, payment.user_id, "Pagamento confirmado", "Seu ingresso está liberado: abra Meus ingressos para ver o QR code.", "/me/registrations")
+        from app.services import referrals
+
+        referrals.reward_first_payment(db, payment.user_id)
     elif registration is None:
         # pagou depois de a reserva vencer: devolvemos o dinheiro em vez de ficar com ele sem ingresso
         try:
@@ -187,6 +208,7 @@ def apply_remote(db: Session, remote: payment_providers.RemotePayment) -> Paymen
             ticket = db.get(Ticket, registration.ticket_id)
             ticket.sold -= 1
             payment.registration_id = None
+            _restore_referral_credit(db, registration)
             db.delete(registration)
             db.flush()
             from app.services import waitlist
@@ -245,6 +267,16 @@ def simulate_approval(db: Session, user: User, payment_id: int) -> Payment:
     return payment
 
 
+def _restore_referral_credit(db: Session, registration: Registration) -> None:
+    if registration.referral_credit_id is None:
+        return
+    from app.models import ReferralCredit
+
+    credit = db.get(ReferralCredit, registration.referral_credit_id)
+    if credit is not None:
+        credit.consumed = False
+
+
 def refund_registration(db: Session, actor: User, registration_id: int) -> None:
     """Estorna e cancela uma inscrição paga (ou só cancela, se for grátis)."""
     row = db.execute(
@@ -288,6 +320,7 @@ def refund_registration(db: Session, actor: User, registration_id: int) -> None:
         payment.registration_id = None
     locked = db.scalar(select(Ticket).where(Ticket.id == ticket.id).with_for_update())
     locked.sold -= 1
+    _restore_referral_credit(db, registration)
     db.delete(registration)
     db.flush()
     from app.services import waitlist

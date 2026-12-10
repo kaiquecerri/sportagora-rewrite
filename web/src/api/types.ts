@@ -47,6 +47,11 @@ export interface Organizer {
   following: boolean
 }
 
+export interface ReferralInfo {
+  code: string
+  credits_available: string
+}
+
 export interface SavedSearch {
   id: number
   sport_id: number | null
@@ -315,6 +320,7 @@ export interface SignUpInput {
   password: string
   birth_date: string
   accept_terms: boolean
+  referral_code?: string
 }
 
 // ---------- administração ----------

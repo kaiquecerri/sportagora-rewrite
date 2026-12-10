@@ -68,6 +68,10 @@ def register_user(db: Session, data: UserCreate) -> User:
             raise EmailAlreadyRegisteredError("E-mail já cadastrado") from exc
         raise
 
+    from app.services import referrals
+
+    referrals.record_signup(db, getattr(data, "referral_code", None), user)
+    db.flush()
     return user
 
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
-import { api } from '@/api'
+import { onMounted, reactive, ref } from 'vue'
+import { api, type ReferralInfo } from '@/api'
 import ErrorMessage from '@/components/ErrorMessage.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
 import ImageUpload from '@/components/ImageUpload.vue'
@@ -16,6 +16,26 @@ const router = useRouter()
 const lgpdBusy = ref(false)
 const lgpdError = ref('')
 const deletePassword = ref('')
+
+// ---------- indicação com recompensa ----------
+const referral = ref<ReferralInfo | null>(null)
+const referralCopied = ref(false)
+const referralLink = ref('')
+
+onMounted(async () => {
+  try {
+    referral.value = await api.getMyReferral()
+    referralLink.value = `${window.location.origin}/register?ref=${referral.value.code}`
+  } catch {
+    // o cartão de indicação é opcional: o resto do perfil funciona sem ele
+  }
+})
+
+async function copyReferralLink() {
+  await navigator.clipboard.writeText(referralLink.value)
+  referralCopied.value = true
+  setTimeout(() => (referralCopied.value = false), 2000)
+}
 
 async function downloadData() {
   lgpdBusy.value = true
@@ -280,6 +300,19 @@ async function remove(field: 'icon' | 'banner') {
       <p class="text-xs text-ink-mute">Mínimo de 8 caracteres, sem ser uma senha comum nem parecida com seu e-mail. Ao trocar, todas as sessões são encerradas.</p>
       <button class="btn-primary" :disabled="pwBusy">{{ pwBusy ? 'Salvando…' : 'Alterar senha' }}</button>
     </form>
+
+    <section class="card mt-6 space-y-3 p-6">
+      <h2 class="text-lg font-bold">🎁 Indique e ganhe</h2>
+      <p class="text-sm text-ink-soft">
+        Compartilhe seu link. Quando um amigo se cadastra e paga o primeiro ingresso, vocês dois ganham
+        <strong>R$ 10</strong> de crédito para usar em qualquer ingresso pago.
+      </p>
+      <p v-if="referral" class="text-sm font-medium text-heading">Crédito disponível: R$ {{ referral.credits_available }}</p>
+      <div class="flex flex-wrap items-center gap-2">
+        <input class="input flex-1 sm:max-w-sm" readonly :value="referralLink" @click="($event.target as HTMLInputElement).select()" />
+        <button type="button" class="btn-secondary" @click="copyReferralLink">{{ referralCopied ? 'Copiado!' : 'Copiar link' }}</button>
+      </div>
+    </section>
 
     <section id="privacidade" class="card mt-6 scroll-mt-20 space-y-4 p-6">
       <h2 class="text-lg font-bold">Seus dados e privacidade</h2>

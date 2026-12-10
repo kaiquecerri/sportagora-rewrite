@@ -17,6 +17,7 @@ from app.schemas.event import (
     RepeatIn,
 )
 from app.schemas.follow import OrganizerRead
+from app.schemas.referral import ReferralInfo
 from app.schemas.registration import (
     AttendeeRead,
     CheckInIn,
@@ -75,6 +76,7 @@ __all__ = [
     "PaymentCheckout",
     "PlanCheckoutIn",
     "PlanRead",
+    "ReferralInfo",
     "RegistrationRead",
     "RepeatIn",
     "ResetPasswordIn",

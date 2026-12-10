@@ -21,6 +21,7 @@ import type {
   EventInput,
   EventItem,
   Organizer,
+  ReferralInfo,
   SavedSearch,
   EventUpdateInput,
   EventPage,
@@ -175,6 +176,7 @@ export const api = {
   createSavedSearch: (data: { sport_id?: number; uf?: string; city?: string; q?: string }) =>
     request<SavedSearch>('/users/me/saved-searches', { method: 'POST', body: JSON.stringify(data) }),
   deleteSavedSearch: (id: number) => request<void>(`/users/me/saved-searches/${id}`, { method: 'DELETE' }),
+  getMyReferral: () => request<ReferralInfo>('/users/me/referral'),
   myWaitlist: () => request<WaitlistEntry[]>('/users/me/waitlist'),
   joinWaitlist: (ticketId: number) => request<WaitlistEntry>(`/tickets/${ticketId}/waitlist`, { method: 'POST' }),
   leaveWaitlist: (ticketId: number) => request<void>(`/tickets/${ticketId}/waitlist`, { method: 'DELETE' }),

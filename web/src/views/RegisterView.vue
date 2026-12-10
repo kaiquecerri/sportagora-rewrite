@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
 import AuthLayout from '@/components/AuthLayout.vue'
 import ErrorMessage from '@/components/ErrorMessage.vue'
 import { api } from '@/api'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
+const route = useRoute()
+const referralCode = typeof route.query.ref === 'string' ? route.query.ref : undefined
 
 const name = ref('')
 const email = ref('')
@@ -38,7 +40,10 @@ async function submit() {
   loading.value = true
   error.value = ''
   try {
-    sent.value = await auth.signUp({ name: name.value, email: email.value, password: password.value, birth_date: birthDate.value, accept_terms: acceptTerms.value })
+    sent.value = await auth.signUp({
+      name: name.value, email: email.value, password: password.value, birth_date: birthDate.value,
+      accept_terms: acceptTerms.value, referral_code: referralCode,
+    })
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'Não foi possível criar a conta'
   } finally {
@@ -56,6 +61,9 @@ async function submit() {
       <p v-if="resendMsg" role="status" class="mt-2 text-sm text-ink-soft">{{ resendMsg }}</p>
     </div>
     <form v-else class="mx-auto max-w-sm" @submit.prevent="submit">
+      <p v-if="referralCode" class="mb-4 rounded-xl bg-brand-soft px-4 py-2 text-center text-sm font-medium text-heading">
+        🎁 Você foi indicado! Ao pagar seu primeiro ingresso, você e quem te indicou ganham crédito.
+      </p>
       <ErrorMessage v-if="error" :message="error" class="mt-6" />
       <input
         id="name"

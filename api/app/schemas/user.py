@@ -68,6 +68,7 @@ class UserRegister(UserCreate):
 
     birth_date: date
     accept_terms: bool
+    referral_code: str | None = Field(default=None, max_length=20)
 
     @field_validator("accept_terms")
     @classmethod

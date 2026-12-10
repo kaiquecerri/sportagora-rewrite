@@ -55,5 +55,8 @@ class Registration(Base):
     # o valor do ingresso direto). Travado aqui para não mudar se outros lotes venderem depois.
     unit_price: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
     coupon_id: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("coupons.id", ondelete="SET NULL"))
+    referral_credit_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("referral_credits.id", ondelete="SET NULL")
+    )
 
     coupon: Mapped["Coupon | None"] = relationship(lazy="selectin")
