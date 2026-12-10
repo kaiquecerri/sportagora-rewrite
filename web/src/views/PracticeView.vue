@@ -58,23 +58,45 @@ async function load() {
 }
 
 let me: L.CircleMarker | null = null
+const nearNote = ref('')
+const locating = ref(false)
+
+function km(a: [number, number], b: [number, number]) {
+  const r = (d: number) => (d * Math.PI) / 180
+  const h = Math.sin(r(b[0] - a[0]) / 2) ** 2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(r(b[1] - a[1]) / 2) ** 2
+  return 12742 * Math.asin(Math.sqrt(h))
+}
 
 function locate() {
   error.value = ''
+  nearNote.value = ''
   if (!navigator.geolocation) {
     error.value = 'Seu navegador não oferece localização. Use a busca no mapa.'
     return
   }
+  locating.value = true
   navigator.geolocation.getCurrentPosition(
     (pos) => {
+      locating.value = false
       const at: [number, number] = [pos.coords.latitude, pos.coords.longitude]
-      map?.setView(at, 13)
+      const sorted = places.value.map((p) => ({ p, d: km(at, [p.lat, p.lng]) })).sort((x, y) => x.d - y.d)
+      const near = sorted.filter((x) => x.d <= 30)
+      if (near.length) {
+        map?.fitBounds(L.latLngBounds([at, ...near.slice(0, 8).map((x) => [x.p.lat, x.p.lng] as [number, number])]).pad(0.2), { maxZoom: 15 })
+        nearNote.value = `${near.length} local(is) esportivo(s) a até 30 km de você.`
+      } else {
+        map?.setView(at, 11)
+        nearNote.value = sorted.length
+          ? `Nenhum local cadastrado a menos de 30 km. O mais próximo (${sorted[0]!.p.name}) fica a ${Math.round(sorted[0]!.d)} km. Que tal sugerir um local?`
+          : 'Ainda não há locais cadastrados. Que tal sugerir um?'
+      }
       me?.remove()
       me = L.circleMarker(at, { radius: 9, color: '#fff', weight: 3, fillColor: '#2563eb', fillOpacity: 1 })
         .bindTooltip('Você está aqui')
         .addTo(map!)
     },
     (err) => {
+      locating.value = false
       error.value =
         err.code === err.PERMISSION_DENIED
           ? 'A localização está bloqueada. Libere o acesso à localização para este site nas configurações do navegador (cadeado ao lado do endereço) e tente de novo.'
@@ -151,12 +173,13 @@ watch(sportId, load)
           <option value="">Todos os esportes</option>
           <option v-for="s in sports" :key="s.id" :value="s.id">{{ s.name }}</option>
         </select>
-        <button type="button" class="btn-secondary" @click="locate">Perto de mim</button>
+        <button type="button" class="btn-secondary" :disabled="locating" @click="locate">{{ locating ? 'Localizando…' : 'Perto de mim' }}</button>
         <button type="button" class="btn-primary" @click="startSuggest">{{ suggesting ? 'Cancelar' : 'Sugerir um local' }}</button>
       </div>
     </div>
 
     <ErrorMessage v-if="error" :message="error" class="mt-4" />
+    <p v-if="nearNote" role="status" class="mt-4 rounded-xl bg-brand-soft px-4 py-3 text-sm font-medium text-heading">{{ nearNote }}</p>
     <p v-if="sent" role="status" class="mt-4 rounded-xl bg-brand-soft px-4 py-3 text-sm font-medium text-heading">{{ sent }}</p>
 
     <div ref="mapEl" class="relative z-0 mt-4 h-[60vh] min-h-[22rem] w-full overflow-hidden rounded-2xl border border-line" role="application" aria-label="Mapa de locais esportivos" />
