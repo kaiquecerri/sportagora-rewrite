@@ -11,6 +11,7 @@ from app.models.place import Place, PlaceSport
 from app.models.registration import Registration
 from app.models.report import EventReport
 from app.models.review import Review
+from app.models.saved_search import SavedSearch
 from app.models.sport import Sport
 from app.models.ticket import Ticket
 from app.models.ticket_batch import TicketBatch
@@ -36,6 +37,7 @@ __all__ = [
     "RefreshToken",
     "Registration",
     "Review",
+    "SavedSearch",
     "Sport",
     "Ticket",
     "TicketBatch",

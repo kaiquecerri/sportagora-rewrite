@@ -23,6 +23,7 @@ from app.api.routes import (
     registrations,
     reports,
     reviews,
+    saved_searches,
     seo,
     sports,
     tickets,
@@ -127,6 +128,7 @@ app.include_router(payments.router)
 app.include_router(plans.router)
 app.include_router(places.router)
 app.include_router(notifications.router)
+app.include_router(saved_searches.router)
 app.include_router(reports.router)
 
 # Imagens enviadas. Em produção o Caddy serve /uploads direto do volume; isto atende o dev.

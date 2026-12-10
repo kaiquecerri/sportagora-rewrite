@@ -181,3 +181,11 @@ class TransferNotAllowedError(AppError):
 
 class InvalidBatchesError(AppError):
     """Lotes inválidos: soma diferente da quantidade do ingresso, ou já tem venda."""
+
+
+class SavedSearchLimitError(AppError):
+    """Já tem o máximo de buscas salvas."""
+
+
+class SavedSearchNotFoundError(AppError):
+    """Busca salva inexistente ou de outra pessoa."""

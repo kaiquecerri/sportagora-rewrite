@@ -139,6 +139,9 @@ def create_event(db: Session, owner: User, data: EventCreate) -> Event:
     db.add(event)
     db.flush()
     _notify_followers(db, owner, event)
+    from app.services import saved_searches
+
+    saved_searches.notify_matches(db, event)
     return event
 
 
