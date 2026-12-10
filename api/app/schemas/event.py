@@ -1,4 +1,5 @@
 from datetime import UTC, datetime
+from typing import Literal
 
 from pydantic import (
     AwareDatetime,
@@ -37,6 +38,15 @@ def _clean_description(value: str | None) -> str | None:
     if not visible_text(cleaned):
         raise ValueError("Não pode ficar vazio")
     return cleaned
+
+
+class RepeatIn(BaseModel):
+    """Cria cópias futuras de um evento (mesmos dados e ingressos, sem vendas)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    frequency: Literal["semanal", "quinzenal", "mensal"]
+    count: int = Field(ge=1, le=12)
 
 
 class EventCreate(BaseModel):

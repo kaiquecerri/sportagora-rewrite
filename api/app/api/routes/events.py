@@ -13,7 +13,14 @@ from app.core.exceptions import (
     PlanLimitError,
     SportNotFoundError,
 )
-from app.schemas import EventCreate, EventFilters, EventPage, EventRead, EventUpdate
+from app.schemas import (
+    EventCreate,
+    EventFilters,
+    EventPage,
+    EventRead,
+    EventUpdate,
+    RepeatIn,
+)
 from app.services import calendar as calendar_service
 from app.services import events as events_service
 from app.services import favorites as favorites_service
@@ -62,6 +69,23 @@ def create_event(data: EventCreate, user: CurrentOrganizer, db: DbSession):
     db.commit()
     # commit expira os atributos (inclusive sport/address): recarrega com os joins
     return events_service.get_event(db, event.id)
+
+
+@router.post("/{event_id}/repeat", response_model=list[EventRead], status_code=status.HTTP_201_CREATED)
+def repeat_event(event_id: int, data: RepeatIn, user: CurrentOrganizer, db: DbSession):
+    """Repete o evento nas próximas semanas/meses (cópias com os mesmos ingressos, sem inscrições)."""
+    try:
+        with db.begin_nested():  # tudo ou nada: estourar o limite do plano não deixa cópias pela metade
+            copies = events_service.repeat_event(db, user, event_id, data)
+    except EventNotFoundError:
+        raise NOT_FOUND
+    except NotEventOwnerError:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Você não pode alterar este evento")
+    except PlanLimitError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc))
+    ids = [c.id for c in copies]
+    db.commit()
+    return [events_service.get_event(db, i) for i in ids]
 
 
 @router.patch("/{event_id}", response_model=EventRead)

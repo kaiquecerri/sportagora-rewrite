@@ -208,6 +208,26 @@ async function removeEvent() {
   }
 }
 
+// ---------- repetir evento ----------
+const repeat = reactive({ open: false, frequency: 'semanal' as 'semanal' | 'quinzenal' | 'mensal', count: 4 })
+const repeating = ref(false)
+const repeatMsg = ref('')
+
+async function repeatEvent() {
+  repeating.value = true
+  repeatMsg.value = ''
+  actionError.value = ''
+  try {
+    const copies = await api.repeatEvent(props.id, { frequency: repeat.frequency, count: Number(repeat.count) })
+    repeatMsg.value = `${copies.length} evento(s) criado(s). Veja em "Meus eventos".`
+    repeat.open = false
+  } catch (e) {
+    actionError.value = e instanceof Error ? e.message : 'Não foi possível repetir o evento'
+  } finally {
+    repeating.value = false
+  }
+}
+
 // ---------- favorito ----------
 const favorite = ref(false)
 async function loadFavorite() {
@@ -362,8 +382,29 @@ onMounted(load)
       </form>
       <div class="flex flex-wrap gap-2">
         <RouterLink :to="{ name: 'event-edit', params: { id: event.id } }" class="btn-primary">Editar evento</RouterLink>
+        <button type="button" class="btn-secondary" @click="repeat.open = !repeat.open">Repetir evento</button>
         <button class="btn-danger" @click="removeEvent">Desativar evento</button>
       </div>
+      <form v-if="repeat.open" class="grid gap-3 rounded-xl border border-line p-4 sm:grid-cols-3" @submit.prevent="repeatEvent">
+        <div>
+          <label class="label" for="r-freq">Frequência</label>
+          <select id="r-freq" v-model="repeat.frequency" class="input">
+            <option value="semanal">Toda semana</option>
+            <option value="quinzenal">A cada 2 semanas</option>
+            <option value="mensal">Todo mês</option>
+          </select>
+        </div>
+        <div>
+          <label class="label" for="r-count">Quantas vezes (até 12)</label>
+          <input id="r-count" v-model.number="repeat.count" class="input" type="number" min="1" max="12" required />
+        </div>
+        <button class="btn-primary self-end" :disabled="repeating">{{ repeating ? 'Criando…' : 'Criar cópias' }}</button>
+        <p class="text-xs text-ink-mute sm:col-span-3">
+          Cria novos eventos nas próximas datas, com os mesmos dados e ingressos (sem inscrições e sem a imagem de capa).
+          Cada cópia conta no limite de eventos do seu plano.
+        </p>
+      </form>
+      <p v-if="repeatMsg" role="status" class="rounded-xl bg-brand-soft px-4 py-3 text-sm font-medium text-heading">{{ repeatMsg }}</p>
     </section>
 
     <section v-if="!isOwner" class="mt-10 border-t border-line pt-6">

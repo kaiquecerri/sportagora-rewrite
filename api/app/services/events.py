@@ -1,4 +1,5 @@
-from datetime import UTC, datetime
+import calendar
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, contains_eager, joinedload
@@ -10,8 +11,8 @@ from app.core.exceptions import (
     NotEventOwnerError,
     SportNotFoundError,
 )
-from app.models import Address, Event, PermissionType, Sport, User
-from app.schemas import EventCreate, EventFilters, EventUpdate
+from app.models import Address, Event, PermissionType, Sport, Ticket, User
+from app.schemas import EventCreate, EventFilters, EventUpdate, RepeatIn
 
 
 def _escape_like(text: str) -> str:
@@ -32,6 +33,52 @@ def check_can_manage(user: User, event: Event) -> None:
 
 def list_sports(db: Session) -> list[Sport]:
     return list(db.scalars(select(Sport).order_by(Sport.name)))
+
+
+def _shift(moment: datetime, frequency: str, n: int) -> datetime:
+    if frequency == "semanal":
+        return moment + timedelta(weeks=n)
+    if frequency == "quinzenal":
+        return moment + timedelta(weeks=2 * n)
+    month = moment.month - 1 + n  # mensal: mesmo dia do mês (ou o último, se o mês for menor)
+    year, month = moment.year + month // 12, month % 12 + 1
+    day = min(moment.day, calendar.monthrange(year, month)[1])
+    return moment.replace(year=year, month=month, day=day)
+
+
+def repeat_event(db: Session, user: User, event_id: int, data: RepeatIn) -> list[Event]:
+    """Copia o evento (e seus ingressos, sem vendas) para as próximas datas da série.
+
+    As datas partem da data original e só entram as que ainda estão no futuro; cada cópia conta
+    no limite de eventos do plano (se estourar, nada é criado). O banner não é copiado.
+    """
+    from app.services import plans
+
+    source = get_event(db, event_id)
+    check_can_manage(user, source)
+    owner = plans.lock_user(db, db.get(User, source.user_id))
+    duration = source.ends_at - source.starts_at
+    tickets = list(db.scalars(select(Ticket).where(Ticket.event_id == source.id).order_by(Ticket.id)))
+    now, copies, step = datetime.now(UTC), [], 0
+    while len(copies) < data.count:
+        step += 1
+        starts = _shift(source.starts_at, data.frequency, step)
+        if starts <= now:
+            continue
+        plans.ensure_can_create_event(db, owner)
+        address = Address(**{c: getattr(source.address, c) for c in (
+            "cep", "street", "district", "house_number", "complement", "uf", "city", "latitude", "longitude")})
+        copy = Event(
+            user_id=source.user_id, sport=source.sport, address=address, title=source.title,
+            description=source.description, starts_at=starts, ends_at=starts + duration,
+        )
+        db.add(copy)
+        db.flush()
+        for t in tickets:
+            db.add(Ticket(event_id=copy.id, name=t.name, value=t.value, quantity=t.quantity))
+        db.flush()
+        copies.append(copy)
+    return copies
 
 
 def create_event(db: Session, owner: User, data: EventCreate) -> Event:

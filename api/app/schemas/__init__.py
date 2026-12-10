@@ -14,6 +14,7 @@ from app.schemas.event import (
     EventPage,
     EventRead,
     EventUpdate,
+    RepeatIn,
 )
 from app.schemas.registration import (
     AttendeeRead,
@@ -60,6 +61,7 @@ __all__ = [
     "PlanCheckoutIn",
     "PlanRead",
     "RegistrationRead",
+    "RepeatIn",
     "ResetPasswordIn",
     "SportRead",
     "TicketCreate",
