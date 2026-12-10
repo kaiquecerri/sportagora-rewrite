@@ -116,6 +116,8 @@ jobs:
           echo "API_IMAGE=$IMAGE:$SHA" >> .env
           docker compose pull api
           docker compose up -d --remove-orphans
+          # o Caddyfile mudou (CSP, rotas)? o Caddy só lê o arquivo ao recarregar
+          docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile --force || docker compose restart caddy
           docker image prune -f
           REMOTE
 

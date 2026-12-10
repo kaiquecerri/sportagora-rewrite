@@ -63,7 +63,7 @@ class MercadoPagoProvider:
         back = f"{settings.frontend_url}{return_path}"
         body = {
             "items": [{"title": title[:250], "quantity": 1, "unit_price": float(amount), "currency_id": "BRL"}],
-            "payer": {"email": payer_email},
+            # sem "payer": e-mail real do usuario + credencial de teste causa o erro "uma das partes e de teste"
             "external_reference": str(payment_id),
             "notification_url": f"{settings.public_api_url}/payments/webhook?token={settings.payment_webhook_token}",
             "back_urls": {"success": back, "failure": back, "pending": back},
