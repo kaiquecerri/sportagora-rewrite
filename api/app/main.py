@@ -12,6 +12,7 @@ from app.api.routes import (
     events,
     notifications,
     payments,
+    places,
     plans,
     registrations,
     reports,
@@ -85,6 +86,7 @@ app.include_router(tickets.router)
 app.include_router(registrations.router)
 app.include_router(payments.router)
 app.include_router(plans.router)
+app.include_router(places.router)
 app.include_router(notifications.router)
 app.include_router(reports.router)
 

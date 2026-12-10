@@ -79,6 +79,10 @@ class PlanNotFoundError(AppError):
     """Plano inexistente (ou gratuito, que não se compra)."""
 
 
+class PlaceNotFoundError(AppError):
+    """Local inexistente."""
+
+
 class TicketNotPaidError(AppError):
     """O ingresso existe, mas o pagamento ainda não foi confirmado."""
 

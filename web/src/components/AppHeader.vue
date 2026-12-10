@@ -60,6 +60,7 @@ const mobileLink = 'flex items-center gap-3 rounded-xl px-3 py-3 transition hove
         <template v-if="auth.isLoggedIn">
           <RouterLink v-if="auth.canOrganize" :to="{ name: 'event-new' }" :class="pill">Criar evento</RouterLink>
           <RouterLink v-else :to="{ name: 'profile' }" class="hover:text-accent-400">Seja organizador</RouterLink>
+          <RouterLink :to="{ name: 'practice' }" class="hover:text-accent-400">Pratique</RouterLink>
           <RouterLink v-if="auth.isAdmin" :to="{ name: 'admin' }" class="hover:text-accent-400">Admin</RouterLink>
           <RouterLink v-if="auth.canOrganize" :to="{ name: 'my-events' }" class="hover:text-accent-400">Meus eventos</RouterLink>
           <RouterLink :to="{ name: 'my-registrations' }" class="hover:text-accent-400">Meus ingressos</RouterLink>

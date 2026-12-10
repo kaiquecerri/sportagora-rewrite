@@ -4,6 +4,8 @@ import type {
   AdminEventFilters,
   AdminPage,
   AdminReport,
+  Place,
+  PlaceInput,
   AppNotification,
   MyPlan,
   Plan,
@@ -65,6 +67,11 @@ export const api = {
   notifications: () => request<{ items: AppNotification[]; unread: number }>('/users/me/notifications'),
   markNotificationRead: (id: number) => request<void>(`/users/me/notifications/${id}/read`, { method: 'POST' }),
   markAllNotificationsRead: () => request<void>('/users/me/notifications/read', { method: 'POST' }),
+  listPlaces: (sportId?: number) => request<Place[]>('/places', { query: { ...(sportId && { sport_id: sportId }) } }),
+  suggestPlace: (data: PlaceInput) => request<Place>('/places', { method: 'POST', body: data }),
+  adminPlaces: (status: string) => request<Place[]>('/admin/places', { query: { status } }),
+  adminPlaceAction: (id: number, action: 'approve' | 'reject' | 'delete') =>
+    request<void>(`/admin/places/${id}`, { method: 'POST', body: { action } }),
   listPlans: () => request<Plan[]>('/plans'),
   myPlan: () => request<MyPlan>('/users/me/plan'),
   planCheckout: (plan: string) =>

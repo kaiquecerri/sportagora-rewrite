@@ -153,6 +153,7 @@ class AdminStats(BaseModel):
     registrations: int
     sports: int
     reports_open: int = 0
+    places_pending: int = 0
 
 
 class SportCreate(BaseModel):

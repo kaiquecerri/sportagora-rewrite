@@ -24,6 +24,7 @@ const cards = [
   { key: 'registrations', label: 'Inscrições' },
   { key: 'sports', label: 'Esportes' },
   { key: 'reports_open', label: 'Denúncias abertas' },
+  { key: 'places_pending', label: 'Locais pendentes' },
 ] as const
 </script>
 

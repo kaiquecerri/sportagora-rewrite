@@ -45,7 +45,7 @@ def test_stats_count_the_right_things(client, db, h):
     make_event(db, make_user(db, permission=PermissionType.ORGANIZADOR, **OK))
     body = client.get("/admin/stats", headers=h).json()
     assert body["admins"] >= 1 and body["organizers"] >= 1 and body["events_active"] >= 1
-    assert set(body) == {"users", "organizers", "admins", "events_active", "events_upcoming", "registrations", "sports", "reports_open"}
+    assert set(body) == {"users", "organizers", "admins", "events_active", "events_upcoming", "registrations", "sports", "reports_open", "places_pending"}
 
 
 # ---------- usuários ----------

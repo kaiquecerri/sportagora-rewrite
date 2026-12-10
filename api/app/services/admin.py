@@ -36,6 +36,7 @@ from app.schemas.admin import (
     AdminUserUpdate,
     OwnerRead,
 )
+from app.services import places as places_service
 from app.services import reports as reports_service
 from app.services.events import _escape_like
 from app.services.users import erase_user
@@ -57,6 +58,7 @@ def stats(db: Session) -> AdminStats:
         registrations=count(select(func.count()).select_from(Registration)),
         sports=count(select(func.count()).select_from(Sport)),
         reports_open=reports_service.open_count(db),
+        places_pending=places_service.pending_count(db),
     )
 
 

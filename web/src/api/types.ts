@@ -226,6 +226,7 @@ export interface AdminStats {
   registrations: number
   sports: number
   reports_open: number
+  places_pending: number
 }
 
 export interface Plan {
@@ -240,6 +241,32 @@ export interface MyPlan {
   plan: Plan
   expires_at: string | null
   active_events: number
+}
+
+export interface Place {
+  id: number
+  name: string
+  address: string
+  city: string
+  uf: string
+  lat: number
+  lng: number
+  description: string | null
+  status: 'pendente' | 'aprovado' | 'recusado'
+  created_at: string
+  sports: { id: number; name: string }[]
+  submitted_by_name: string | null
+}
+
+export interface PlaceInput {
+  name: string
+  address: string
+  city: string
+  uf: string
+  lat: number
+  lng: number
+  description?: string
+  sport_ids: number[]
 }
 
 export interface AppNotification {

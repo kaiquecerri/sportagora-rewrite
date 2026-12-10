@@ -3,6 +3,7 @@ from app.models.auth import AuthToken, RateLimit, TokenPurpose
 from app.models.event import Event
 from app.models.notification import Notification
 from app.models.payment import Payment
+from app.models.place import Place, PlaceSport
 from app.models.registration import Registration
 from app.models.report import EventReport
 from app.models.sport import Sport
@@ -18,6 +19,8 @@ __all__ = [
     "Notification",
     "Payment",
     "PermissionType",
+    "Place",
+    "PlaceSport",
     "RateLimit",
     "Registration",
     "Sport",

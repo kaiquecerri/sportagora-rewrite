@@ -49,7 +49,8 @@ function toTop() {
       <nav aria-label="Rodapé: explore">
         <h4 :class="heading">Explore</h4>
         <ul class="space-y-3">
-          <li><RouterLink :to="{ name: 'home' }" :class="link">Pratique</RouterLink></li>
+          <li><RouterLink :to="{ name: 'home' }" :class="link">Eventos</RouterLink></li>
+          <li><RouterLink :to="{ name: 'practice' }" :class="link">Pratique</RouterLink></li>
           <li><RouterLink :to="{ name: 'plans' }" :class="link">Planos</RouterLink></li>
           <li v-if="auth.canOrganize"><RouterLink :to="{ name: 'event-new' }" :class="link">Criar evento</RouterLink></li>
           <li v-if="auth.isAdmin"><RouterLink :to="{ name: 'admin' }" :class="link">Painel admin</RouterLink></li>

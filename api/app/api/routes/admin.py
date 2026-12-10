@@ -7,6 +7,7 @@ from app.core.exceptions import (
     AdminSelfActionError,
     EmailAlreadyRegisteredError,
     EventNotFoundError,
+    PlaceNotFoundError,
     ReportNotFoundError,
     UserNotFoundError,
     WeakPasswordError,
@@ -21,9 +22,11 @@ from app.schemas.admin import (
     AdminUserRead,
     AdminUserUpdate,
 )
+from app.schemas.place import PlaceAction, PlaceFilters, PlaceRead
 from app.schemas.report import ReportAction, ReportFilters, ReportPage
 from app.services import admin as admin_service
 from app.services import images
+from app.services import places as places_service
 from app.services import reports as reports_service
 
 # Tudo aqui exige administrador (a dependência vale para o router inteiro).
@@ -120,5 +123,21 @@ def act_on_report(report_id: int, data: ReportAction, admin: CurrentAdmin, db: D
         reports_service.act(db, admin, report_id, data)
     except ReportNotFoundError:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Denúncia não encontrada")
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+# ---------- locais (Pratique) ----------
+@router.get("/places", response_model=list[PlaceRead])
+def admin_list_places(filters: Annotated[PlaceFilters, Query()], db: DbSession):
+    return places_service.list_places(db, filters)
+
+
+@router.post("/places/{place_id}", status_code=status.HTTP_204_NO_CONTENT)
+def admin_act_on_place(place_id: int, data: PlaceAction, db: DbSession):
+    try:
+        places_service.act(db, place_id, data.action)
+    except PlaceNotFoundError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Local não encontrado")
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
