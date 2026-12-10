@@ -3,10 +3,12 @@ from fastapi import APIRouter, HTTPException, status
 from app.api.deps import CurrentOrganizer, CurrentUser, DbSession
 from app.core.exceptions import (
     AlreadyRegisteredError,
+    AlreadyWaitingError,
     EventClosedError,
     EventNotFoundError,
     InvalidTicketQuantityError,
     NotEventOwnerError,
+    NotSoldOutError,
     RegistrationNotFoundError,
     SoldOutError,
     TicketAlreadyUsedError,
@@ -21,8 +23,10 @@ from app.schemas import (
     TicketCreate,
     TicketRead,
     TicketUpdate,
+    WaitlistRead,
 )
 from app.services import tickets as tickets_service
+from app.services import waitlist as waitlist_service
 
 router = APIRouter(tags=["tickets"])
 
@@ -120,4 +124,44 @@ def list_attendees(event_id: int, user: CurrentOrganizer, db: DbSession):
             registration_id=r.id, name=u.name, ticket_name=t.name, paid_at=r.paid_at, used_at=r.used_at
         )
         for r, t, u in rows
+    ]
+
+
+# ---------- lista de espera ----------
+@router.post("/tickets/{ticket_id}/waitlist", response_model=WaitlistRead, status_code=status.HTTP_201_CREATED)
+def join_waitlist(ticket_id: int, user: CurrentUser, db: DbSession):
+    try:
+        entry, pos = waitlist_service.join(db, user, ticket_id)
+    except TicketNotFoundError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Ingresso não encontrado")
+    except (NotSoldOutError, AlreadyWaitingError, AlreadyRegisteredError, EventClosedError) as exc:
+        db.commit()  # a liberação de reservas vencidas, se houve, vale
+        raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc))
+    rows = [r for r in waitlist_service.my_entries(db, user) if r[0].id == entry.id]
+    _, t, ev, _ = rows[0]
+    result = WaitlistRead(
+        ticket_id=t.id, ticket_name=t.name, event_id=ev.id, event_title=ev.title,
+        event_starts_at=ev.starts_at, position=pos,
+    )
+    db.commit()
+    return result
+
+
+@router.delete("/tickets/{ticket_id}/waitlist", status_code=status.HTTP_204_NO_CONTENT)
+def leave_waitlist(ticket_id: int, user: CurrentUser, db: DbSession):
+    try:
+        waitlist_service.leave(db, user, ticket_id)
+    except TicketNotFoundError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Você não está na lista de espera")
+    db.commit()
+
+
+@router.get("/users/me/waitlist", response_model=list[WaitlistRead])
+def my_waitlist(user: CurrentUser, db: DbSession):
+    return [
+        WaitlistRead(
+            ticket_id=t.id, ticket_name=t.name, event_id=ev.id, event_title=ev.title,
+            event_starts_at=ev.starts_at, position=pos,
+        )
+        for _, t, ev, pos in waitlist_service.my_entries(db, user)
     ]

@@ -60,6 +60,10 @@ def release_expired(db: Session, ticket_id: int | None = None) -> int:
         ticket.sold -= 1
         db.delete(registration)
     db.flush()
+    from app.services import waitlist
+
+    for ticket in {t.id: t for _, t in rows}.values():
+        waitlist.promote(db, ticket)  # a vaga devolvida vai para o próximo da fila
     return len(rows)
 
 
@@ -161,6 +165,10 @@ def apply_remote(db: Session, remote: payment_providers.RemotePayment) -> Paymen
             ticket.sold -= 1
             payment.registration_id = None
             db.delete(registration)
+            db.flush()
+            from app.services import waitlist
+
+            waitlist.promote(db, ticket)
         db.flush()
     elif remote.status in ("rejected", "cancelled") and payment.status == PENDING:
         payment.status = FAILED
@@ -259,3 +267,6 @@ def refund_registration(db: Session, actor: User, registration_id: int) -> None:
     locked.sold -= 1
     db.delete(registration)
     db.flush()
+    from app.services import waitlist
+
+    waitlist.promote(db, locked)

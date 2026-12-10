@@ -34,6 +34,7 @@ from app.schemas.user import (
     UserRegister,
     UserUpdate,
 )
+from app.schemas.waitlist import WaitlistRead
 
 __all__ = [
     "AccountDelete",
@@ -67,4 +68,5 @@ __all__ = [
     "UserRead",
     "UserRegister",
     "UserUpdate",
+    "WaitlistRead",
 ]

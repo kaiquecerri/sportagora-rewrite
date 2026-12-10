@@ -115,6 +115,11 @@ def tick(db_factory) -> None:
     """Uma rodada do trabalhador (chamada a cada `notification_interval_seconds`)."""
     try:
         with db_factory() as db:
+            from app.services import payments
+
+            payments.release_expired(db)  # reserva vencida devolve a vaga, que vai para a lista de espera
+            db.commit()
+        with db_factory() as db:
             send_reminders(db)
             db.commit()
         with db_factory() as db:

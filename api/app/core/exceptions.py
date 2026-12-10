@@ -43,6 +43,14 @@ class AlreadyRegisteredError(AppError):
     """A pessoa já tem inscrição neste evento."""
 
 
+class NotSoldOutError(AppError):
+    """Ainda há vagas: não precisa de lista de espera."""
+
+
+class AlreadyWaitingError(AppError):
+    """A pessoa já está na lista de espera deste ingresso."""
+
+
 class SoldOutError(AppError):
     """Ingressos esgotados."""
 

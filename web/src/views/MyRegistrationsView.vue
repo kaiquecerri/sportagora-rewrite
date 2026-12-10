@@ -2,12 +2,13 @@
 import { confirmDialog } from '@/lib/confirm'
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { api, type Registration, type RegistrationStatus } from '@/api'
+import { api, type Registration, type RegistrationStatus, type WaitlistEntry } from '@/api'
 import ErrorMessage from '@/components/ErrorMessage.vue'
 import QrCode from '@/components/QrCode.vue'
 import { formatDateTime, formatMoney } from '@/lib/format'
 
 const registrations = ref<Registration[]>([])
+const waitlist = ref<WaitlistEntry[]>([])
 const loading = ref(true)
 const error = ref('')
 const actionError = ref('')
@@ -75,9 +76,19 @@ watch(openId, (id) => {
 })
 onBeforeUnmount(() => window.clearInterval(poll))
 
+async function leaveQueue(entry: WaitlistEntry) {
+  try {
+    await api.leaveWaitlist(entry.ticket_id)
+    waitlist.value = waitlist.value.filter((w) => w.ticket_id !== entry.ticket_id)
+  } catch (e) {
+    actionError.value = e instanceof Error ? e.message : 'Não foi possível sair da lista de espera'
+  }
+}
+
 async function load() {
   try {
     registrations.value = await api.myRegistrations()
+    waitlist.value = await api.myWaitlist().catch(() => [])
     await confirmReturn()
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'Erro ao carregar seus ingressos'
@@ -116,6 +127,23 @@ onMounted(load)
     <ErrorMessage v-if="actionError" :message="actionError" class="mt-4" />
     <p v-if="notice" role="status" class="mt-4 rounded-xl bg-brand-soft px-4 py-3 text-sm font-medium text-heading">{{ notice }}</p>
     <p v-if="loading" class="mt-4 text-ink-mute">Carregando…</p>
+
+    <section v-if="waitlist.length" class="mt-6">
+      <h2 class="text-lg font-bold text-heading">Lista de espera</h2>
+      <p class="text-sm text-ink-soft">Quando abrir uma vaga, o primeiro da fila recebe o ingresso automaticamente e é avisado.</p>
+      <ul class="mt-3 space-y-2">
+        <li v-for="w in waitlist" :key="w.ticket_id" class="card flex flex-wrap items-center justify-between gap-3 p-4">
+          <div>
+            <RouterLink :to="{ name: 'event', params: { id: w.event_id } }" class="font-semibold hover:underline">{{ w.event_title }}</RouterLink>
+            <p class="text-sm first-letter:uppercase text-ink-mute">{{ formatDateTime(w.event_starts_at) }} · {{ w.ticket_name }}</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="rounded-full bg-sunken px-3 py-1 text-xs font-semibold text-ink-soft">{{ w.position }}º na fila</span>
+            <button type="button" class="btn-secondary" @click="leaveQueue(w)">Sair da fila</button>
+          </div>
+        </li>
+      </ul>
+    </section>
 
     <p v-else-if="!error && registrations.length === 0" class="mt-6 rounded-xl border border-dashed border-line p-10 text-center text-ink-mute">
       Você ainda não tem inscrições.

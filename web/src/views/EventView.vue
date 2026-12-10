@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { api, type EventItem, type ReportReason, type Ticket } from '@/api'
+import { api, type EventItem, type ReportReason, type Ticket, type WaitlistEntry } from '@/api'
 import { confirmDialog } from '@/lib/confirm'
 import ErrorMessage from '@/components/ErrorMessage.vue'
 import EventBanner from '@/components/EventBanner.vue'
@@ -76,6 +76,50 @@ async function saveEdit(ticket: Ticket) {
   }
 }
 
+// ---------- lista de espera ----------
+const waitlist = ref<WaitlistEntry[]>([])
+const waitBusy = ref<number | null>(null)
+const waitError = ref('')
+
+function waitingFor(ticket: Ticket): WaitlistEntry | undefined {
+  return waitlist.value.find((w) => w.ticket_id === ticket.id)
+}
+
+async function loadWaitlist() {
+  waitlist.value = auth.isLoggedIn ? await api.myWaitlist().catch(() => []) : []
+}
+
+async function joinQueue(ticket: Ticket) {
+  if (!auth.isLoggedIn) {
+    await router.push({ name: 'login', query: { redirect: route.fullPath } })
+    return
+  }
+  waitBusy.value = ticket.id
+  waitError.value = ''
+  try {
+    await api.joinWaitlist(ticket.id)
+    await loadWaitlist()
+  } catch (e) {
+    waitError.value = e instanceof Error ? e.message : 'Não foi possível entrar na lista de espera'
+    tickets.value = await api.listTickets(props.id).catch(() => tickets.value) // pode ter aberto vaga
+  } finally {
+    waitBusy.value = null
+  }
+}
+
+async function leaveQueue(ticket: Ticket) {
+  waitBusy.value = ticket.id
+  waitError.value = ''
+  try {
+    await api.leaveWaitlist(ticket.id)
+    await loadWaitlist()
+  } catch (e) {
+    waitError.value = e instanceof Error ? e.message : 'Não foi possível sair da lista de espera'
+  } finally {
+    waitBusy.value = null
+  }
+}
+
 const newTicket = reactive({ name: '', value: 0, quantity: 50 })
 const savingTicket = ref(false)
 
@@ -91,6 +135,7 @@ async function load() {
     const [ev, tk] = await Promise.all([api.getEvent(props.id), api.listTickets(props.id)])
     event.value = ev
     tickets.value = tk
+    await loadWaitlist()
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'Erro ao carregar o evento'
   } finally {
@@ -218,6 +263,7 @@ onMounted(load)
       {{ success }}
     </p>
 
+    <ErrorMessage v-if="waitError" :message="waitError" class="mt-3" />
     <p v-if="tickets.length === 0" class="mt-3 text-ink-mute">Ainda não há ingressos disponíveis.</p>
     <ul v-else class="mt-3 space-y-3">
       <li v-for="ticket in tickets" :key="ticket.id" class="card p-4">
@@ -249,12 +295,24 @@ onMounted(load)
         </div>
         <div class="flex items-center gap-4">
           <span class="text-lg font-bold">{{ formatMoney(ticket.value) }}</span>
+          <template v-if="ticket.available === 0 && !ended">
+            <template v-if="waitingFor(ticket)">
+              <span class="rounded-full bg-sunken px-3 py-1 text-xs font-semibold text-ink-soft">
+                Na fila: {{ waitingFor(ticket)!.position }}º
+              </span>
+              <button type="button" class="btn-secondary" :disabled="waitBusy === ticket.id" @click="leaveQueue(ticket)">Sair da fila</button>
+            </template>
+            <button v-else type="button" class="btn-primary" :disabled="waitBusy === ticket.id" @click="joinQueue(ticket)">
+              {{ waitBusy === ticket.id ? '…' : 'Entrar na lista de espera' }}
+            </button>
+          </template>
           <button
+            v-else
             class="btn-primary"
-            :disabled="ticket.available === 0 || ended || busyTicket === ticket.id"
+            :disabled="ended || busyTicket === ticket.id"
             @click="register(ticket)"
           >
-            {{ ended ? 'Encerrado' : ticket.available === 0 ? 'Esgotado' : busyTicket === ticket.id ? '…' : 'Inscrever-se' }}
+            {{ ended ? 'Encerrado' : busyTicket === ticket.id ? '…' : 'Inscrever-se' }}
           </button>
           <button v-if="isOwner" type="button" class="btn-secondary" @click="startEdit(ticket)">Editar</button>
         </div>

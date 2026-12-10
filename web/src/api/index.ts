@@ -28,6 +28,7 @@ import type {
   Sport,
   Ticket,
   TicketInput,
+  WaitlistEntry,
   Token,
   User,
 } from './types'
@@ -122,6 +123,9 @@ export const api = {
   register: (ticketId: number) =>
     request<Registration>(`/tickets/${ticketId}/registrations`, { method: 'POST' }),
   myRegistrations: () => request<Registration[]>('/users/me/registrations'),
+  myWaitlist: () => request<WaitlistEntry[]>('/users/me/waitlist'),
+  joinWaitlist: (ticketId: number) => request<WaitlistEntry>(`/tickets/${ticketId}/waitlist`, { method: 'POST' }),
+  leaveWaitlist: (ticketId: number) => request<void>(`/tickets/${ticketId}/waitlist`, { method: 'DELETE' }),
   checkIn: (eventId: number, code: string) =>
     request<CheckInResult>(`/events/${eventId}/check-in`, { method: 'POST', body: { code } }),
   attendees: (eventId: number) => request<Attendee[]>(`/events/${eventId}/attendees`),

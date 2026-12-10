@@ -86,6 +86,10 @@ def update_ticket(db: Session, user: User, ticket_id: int, data: TicketUpdate) -
     for field, value in changes.items():
         setattr(ticket, field, value)
     db.flush()
+    if "quantity" in changes:  # vagas novas: quem está na fila entra
+        from app.services import waitlist
+
+        waitlist.promote(db, ticket)
     return ticket
 
 
@@ -110,18 +114,8 @@ def register(db: Session, user: User, ticket_id: int) -> tuple[Registration, Tic
     if ticket.sold >= ticket.quantity:
         raise SoldOutError("Ingressos esgotados")
 
-    ticket.sold += 1
+    registration = create_registration(db, user, ticket)
     free = ticket.value == 0
-    registration = Registration(
-        user_id=user.id,
-        ticket_id=ticket.id,
-        # ingresso grátis já nasce "pago"; os pagos aguardam o pagamento (fase de pagamentos)
-        paid_at=_now() if free else None,
-        price_paid=Decimal(0) if free else None,
-    )
-    db.add(registration)
-    db.flush()
-    db.refresh(registration)
     if free:
         from app.services import notifications
 
@@ -130,6 +124,34 @@ def register(db: Session, user: User, ticket_id: int) -> tuple[Registration, Tic
             f"Você está inscrito em {event.title}. Seu QR code está em Meus ingressos.", "/me/registrations",
         )
     return registration, ticket, event
+
+
+def has_registration(db: Session, user_id: int, event_id: int) -> bool:
+    return (
+        db.scalar(
+            select(Registration.id)
+            .join(Ticket, Registration.ticket_id == Ticket.id)
+            .where(Registration.user_id == user_id, Ticket.event_id == event_id)
+            .limit(1)
+        )
+        is not None
+    )
+
+
+def create_registration(db: Session, user: User, ticket: Ticket) -> Registration:
+    """Ocupa uma vaga (ticket já travado e com vaga livre). Grátis nasce paga; os pagos aguardam o pagamento."""
+    ticket.sold += 1
+    free = ticket.value == 0
+    registration = Registration(
+        user_id=user.id,
+        ticket_id=ticket.id,
+        paid_at=_now() if free else None,
+        price_paid=Decimal(0) if free else None,
+    )
+    db.add(registration)
+    db.flush()
+    db.refresh(registration)
+    return registration
 
 
 def list_user_registrations(
@@ -203,3 +225,6 @@ def cancel_registration(db: Session, user: User, registration_id: int) -> None:
     ticket.sold -= 1
     db.delete(registration)
     db.flush()
+    from app.services import waitlist
+
+    waitlist.promote(db, ticket)

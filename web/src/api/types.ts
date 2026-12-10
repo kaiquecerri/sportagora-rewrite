@@ -103,6 +103,16 @@ export interface Ticket {
   available: number
 }
 
+export interface WaitlistEntry {
+  ticket_id: number
+  ticket_name: string
+  event_id: number
+  event_title: string
+  event_starts_at: string
+  /** 1 = próximo a receber a vaga */
+  position: number
+}
+
 export interface TicketInput {
   name: string
   value: number

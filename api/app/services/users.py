@@ -73,6 +73,10 @@ def erase_user(db: Session, user: User) -> list[str | None]:
         ticket.sold -= 1
         db.delete(registration)
     db.flush()
+    from app.services import waitlist
+
+    for ticket in {t.id: t for _, t in rows}.values():
+        waitlist.promote(db, ticket)
     return old
 
 

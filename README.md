@@ -91,6 +91,9 @@ Modelo completo e comentado em [`deploy/.env.example`](deploy/.env.example).
 - Cada inscrição paga tem um código secreto de 32 caracteres, exibido como QR code no ingresso.
 - Tela de **Portaria** (`/events/:id/check-in`): escaneia pela câmera (quando o navegador suporta `BarcodeDetector`) ou digita o código; mostra a lista de inscritos e marca presença. Ingresso usado duas vezes ou não pago é recusado.
 
+### Lista de espera
+Quando um ingresso esgota, a pessoa entra na fila (`Entrar na lista de espera`, na página do evento) e vê a posição em *Meus ingressos*. Ao abrir uma vaga (cancelamento, estorno, reserva não paga que venceu, conta apagada ou organizador que aumentou a quantidade), o **primeiro da fila recebe a vaga automaticamente** e é avisado no site e por e-mail: grátis já fica inscrito; pago ganha uma reserva de 30 minutos para pagar (se não pagar, a vaga passa ao próximo). Ao conseguir a vaga, a pessoa sai das outras filas do mesmo evento.
+
 ### Planos para organizadores
 Grátis (3 eventos ativos), Organizador R$ 19,90 (20) e Pro R$ 49,90 (ilimitado), 30 dias, compra avulsa pelo mesmo checkout. O limite é aplicado na criação do evento. Admins não têm limite.
 
