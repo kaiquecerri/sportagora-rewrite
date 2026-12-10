@@ -39,6 +39,10 @@ class EventClosedError(AppError):
     """O evento já terminou: não aceita novos ingressos nem inscrições."""
 
 
+class AlreadyRegisteredError(AppError):
+    """A pessoa já tem inscrição neste evento."""
+
+
 class SoldOutError(AppError):
     """Ingressos esgotados."""
 

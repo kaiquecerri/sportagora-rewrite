@@ -2,6 +2,7 @@ from fastapi import APIRouter, HTTPException, status
 
 from app.api.deps import CurrentOrganizer, CurrentUser, DbSession
 from app.core.exceptions import (
+    AlreadyRegisteredError,
     EventClosedError,
     EventNotFoundError,
     InvalidTicketQuantityError,
@@ -80,7 +81,7 @@ def register(ticket_id: int, user: CurrentUser, db: DbSession):
         registration, ticket, event = tickets_service.register(db, user, ticket_id)
     except TicketNotFoundError:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Ingresso não encontrado")
-    except (SoldOutError, EventClosedError) as exc:
+    except (SoldOutError, EventClosedError, AlreadyRegisteredError) as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc))
     result = RegistrationRead.build(registration, ticket, event)
     db.commit()  # solta o lock da linha do ingresso

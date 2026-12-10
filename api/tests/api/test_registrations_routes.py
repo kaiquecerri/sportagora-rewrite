@@ -180,7 +180,8 @@ def test_free_ticket_has_code_and_paid_pending_has_none(client, db):
     _owner, event, free, guest = _setup_checkin(db)
     paid = make_ticket(db, event, value=30, quantity=5)
     a = client.post(f"/tickets/{free.id}/registrations", headers=_h(guest)).json()
-    b = client.post(f"/tickets/{paid.id}/registrations", headers=_h(guest)).json()
+    other = _user(db)
+    b = client.post(f"/tickets/{paid.id}/registrations", headers=_h(other)).json()
     assert len(a["code"]) == 32 and b["code"] is None
     assert client.get("/users/me/registrations", headers=_h(guest)).json()[0]["code"] is not None
 
@@ -228,3 +229,16 @@ def test_attendees_list_only_for_event_owner(client, db):
     rows = client.get(f"/events/{event.id}/attendees", headers=_h(owner)).json()
     assert len(rows) == 1 and rows[0]["name"] == guest.name and "email" not in rows[0]
     assert client.get(f"/events/{event.id}/attendees", headers=_h(guest)).status_code == 403
+
+
+def test_cannot_register_twice_in_the_same_event(client, db):
+    owner = make_user(db, status=AccountStatus.ATIVADA)
+    event = make_event(db, owner=owner)
+    a = make_ticket(db, event, value=0, quantity=5)
+    b = make_ticket(db, event, value=0, quantity=5, name="Meia")
+    guest = _user(db)
+    assert client.post(f"/tickets/{a.id}/registrations", headers=_h(guest)).status_code == 201
+    r = client.post(f"/tickets/{b.id}/registrations", headers=_h(guest))
+    assert r.status_code == 409 and "já tem" in r.json()["detail"]
+    db.refresh(b)
+    assert b.sold == 0

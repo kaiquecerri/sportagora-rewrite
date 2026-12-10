@@ -14,6 +14,7 @@ from app.core.exceptions import (
     SportNotFoundError,
 )
 from app.schemas import EventCreate, EventFilters, EventPage, EventRead, EventUpdate
+from app.services import calendar as calendar_service
 from app.services import events as events_service
 from app.services import images, media
 
@@ -34,6 +35,19 @@ def read_event(event_id: int, db: DbSession):
         return events_service.get_event(db, event_id)
     except EventNotFoundError:
         raise NOT_FOUND
+
+
+@router.get("/{event_id}/calendar.ics")
+def event_calendar(event_id: int, db: DbSession):
+    try:
+        event = events_service.get_event(db, event_id)
+    except EventNotFoundError:
+        raise NOT_FOUND
+    return Response(
+        calendar_service.event_ics(event),
+        media_type="text/calendar; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="evento-{event.id}.ics"'},
+    )
 
 
 @router.post("", response_model=EventRead, status_code=status.HTTP_201_CREATED)

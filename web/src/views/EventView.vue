@@ -162,6 +162,21 @@ async function removeEvent() {
   }
 }
 
+// ---------- compartilhar e agenda ----------
+const copied = ref(false)
+const calendarUrl = computed(() => `${import.meta.env.VITE_API_URL ?? '/api'}/events/${props.id}/calendar.ics`)
+
+async function share() {
+  const data = { title: event.value?.title ?? 'Sport Agora', url: window.location.href }
+  if (navigator.share) {
+    await navigator.share(data).catch(() => undefined)
+    return
+  }
+  await navigator.clipboard?.writeText(data.url).catch(() => undefined)
+  copied.value = true
+  setTimeout(() => (copied.value = false), 2500)
+}
+
 onMounted(load)
 </script>
 
@@ -181,6 +196,10 @@ onMounted(load)
       <div class="p-6">
         <span class="rounded-full bg-accent-400 px-3 py-1 text-xs font-bold text-slate-900">{{ event.sport.name }}</span>
         <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-heading">{{ event.title }}</h1>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <button type="button" class="btn-secondary" @click="share">{{ copied ? 'Link copiado!' : 'Compartilhar' }}</button>
+          <a :href="calendarUrl" class="btn-secondary" download>Adicionar ao calendário</a>
+        </div>
         <p class="mt-2 font-medium first-letter:uppercase text-ink-soft">
           {{ formatDateTime(event.starts_at) }} até {{ formatDateTime(event.ends_at) }}
         </p>

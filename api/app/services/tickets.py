@@ -12,6 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import (
+    AlreadyRegisteredError,
     EventClosedError,
     EventNotFoundError,
     InvalidTicketQuantityError,
@@ -94,6 +95,14 @@ def register(db: Session, user: User, ticket_id: int) -> tuple[Registration, Tic
     event = _event_of(db, ticket)
     if event.ends_at <= _now():
         raise EventClosedError("O evento já terminou")
+    already = db.scalar(
+        select(Registration.id)
+        .join(Ticket, Registration.ticket_id == Ticket.id)
+        .where(Registration.user_id == user.id, Ticket.event_id == event.id)
+        .limit(1)
+    )
+    if already is not None:
+        raise AlreadyRegisteredError("Você já tem uma inscrição neste evento")
     if ticket.value > 0:
         from app.services import payments
 

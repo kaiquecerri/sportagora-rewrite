@@ -337,3 +337,16 @@ def test_title_search_uses_substring_and_is_case_insensitive(client, db):
     titles = [e["title"] for e in client.get("/events?q=torneio").json()["items"]]
     assert titles == ["Grande Torneio de Vôlei"]
     assert [e["title"] for e in client.get("/events?q=NOTURNA").json()["items"]] == ["Corrida Noturna"]
+
+
+def test_event_calendar_ics(client, db):
+    from tests.factories import make_event
+
+    event = make_event(db, title="Pelada, de sábado; com café")
+    r = client.get(f"/events/{event.id}/calendar.ics")
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/calendar")
+    body = r.text
+    assert "BEGIN:VEVENT" in body and "END:VCALENDAR" in body
+    assert r"SUMMARY:Pelada\, de sábado\; com café" in body
+    assert "DTSTART:" in body and f"/events/{event.id}" in body
+    assert client.get("/events/999999/calendar.ics").status_code == 404
