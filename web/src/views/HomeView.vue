@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { api, type EventItem, type EventPage, type Sport } from '@/api'
+import { api, type EventItem, type EventPage, type SavedSearch, type Sport } from '@/api'
 import EventCard from '@/components/EventCard.vue'
 import ErrorMessage from '@/components/ErrorMessage.vue'
 import { formatDateTime } from '@/lib/format'
 import EventBanner from '@/components/EventBanner.vue'
 import { sportIconSrc } from '@/lib/media'
+import { useAuthStore } from '@/stores/auth'
+
+const auth = useAuthStore()
 
 const PAGE_SIZE = 12
 
@@ -122,7 +125,46 @@ onMounted(async () => {
   } catch {
     // o filtro de esporte é opcional: a lista funciona sem ele
   }
+  if (auth.isLoggedIn) void loadSavedSearches()
 })
+
+// ---------- busca salva ----------
+const savedSearches = ref<SavedSearch[]>([])
+const savingSearch = ref(false)
+const savedSearchError = ref('')
+
+async function loadSavedSearches() {
+  savedSearches.value = await api.listSavedSearches().catch(() => [])
+}
+
+async function saveCurrentSearch() {
+  savedSearchError.value = ''
+  savingSearch.value = true
+  try {
+    await api.createSavedSearch({
+      sport_id: filters.sportId ? Number(filters.sportId) : undefined,
+      uf: filters.uf.trim() || undefined,
+      city: filters.city.trim() || undefined,
+      q: filters.q.trim() || undefined,
+    })
+    await loadSavedSearches()
+  } catch (e) {
+    savedSearchError.value = e instanceof Error ? e.message : 'Não foi possível salvar a busca'
+  } finally {
+    savingSearch.value = false
+  }
+}
+
+async function removeSavedSearch(id: number) {
+  await api.deleteSavedSearch(id)
+  savedSearches.value = savedSearches.value.filter((s) => s.id !== id)
+}
+
+function describeSavedSearch(s: SavedSearch): string {
+  const sport = sports.value.find((sp) => sp.id === s.sport_id)
+  const parts = [sport?.name, s.city, s.uf, s.q ? `"${s.q}"` : null].filter(Boolean)
+  return parts.join(' · ') || 'Qualquer evento'
+}
 </script>
 
 <template>
@@ -218,8 +260,25 @@ onMounted(async () => {
         <input id="uf" v-model="filters.uf" class="input uppercase" maxlength="2" placeholder="SP" />
       </div>
       <button v-if="hasFilters" type="button" class="btn-secondary" @click="clearFilters">Limpar filtros</button>
+      <button
+        v-if="hasFilters && auth.isLoggedIn"
+        type="button"
+        class="btn-secondary"
+        :disabled="savingSearch"
+        @click="saveCurrentSearch"
+      >
+        🔔 Salvar busca e me avisar
+      </button>
       <span v-else class="hidden sm:block" />
     </form>
+    <ErrorMessage v-if="savedSearchError" :message="savedSearchError" class="mt-2" />
+
+    <div v-if="auth.isLoggedIn && savedSearches.length" class="mt-4 flex flex-wrap gap-2">
+      <span v-for="s in savedSearches" :key="s.id" class="inline-flex items-center gap-2 rounded-full bg-sunken px-3 py-1 text-xs font-medium text-ink-soft">
+        🔔 {{ describeSavedSearch(s) }}
+        <button type="button" class="text-ink-mute hover:text-red-600" title="Remover" @click="removeSavedSearch(s.id)">✕</button>
+      </span>
+    </div>
 
     <h2 class="mt-10 flex flex-wrap items-baseline gap-3 text-2xl font-extrabold text-heading">
       Próximos eventos

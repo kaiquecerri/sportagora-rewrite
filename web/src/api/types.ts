@@ -47,6 +47,15 @@ export interface Organizer {
   following: boolean
 }
 
+export interface SavedSearch {
+  id: number
+  sport_id: number | null
+  uf: string | null
+  city: string | null
+  q: string | null
+  created_at: string
+}
+
 export interface EventItem {
   id: number
   user_id: number
