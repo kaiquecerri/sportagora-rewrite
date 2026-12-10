@@ -36,7 +36,6 @@ class Settings(BaseSettings):
     payment_provider: str = "fake"
     mp_access_token: str = ""  # credencial TEST-... para testes, APP_USR-... em produção
     payment_webhook_token: str = "troque-este-token"  # segredo na URL do webhook
-    public_api_url: str = "http://localhost:8000"  # como o provedor enxerga a API (HTTPS em produção)
     payment_hold_minutes: int = 30  # quanto tempo o ingresso fica reservado aguardando o pagamento
     refund_deadline_hours: int = 24  # o participante pode cancelar e ser estornado até X h antes
 

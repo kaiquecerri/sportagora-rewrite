@@ -49,10 +49,10 @@ def plan_checkout(data: PlanCheckoutIn, user: CurrentUser, db: DbSession):
 
 
 @router.post("/users/me/plan/sync", response_model=MyPlan)
-def plan_sync(payment_id: str, user: CurrentUser, db: DbSession):
+def plan_sync(user: CurrentUser, db: DbSession):
     """Ao voltar do checkout: confirma com o provedor e ativa o plano."""
     try:
-        payments_service.sync_plan_payment(db, user, payment_id)
+        payments_service.sync_plan_payment(db, user)
     except PaymentNotAllowedError as exc:
         db.rollback()
         raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc))

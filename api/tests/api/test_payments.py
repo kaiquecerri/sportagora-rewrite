@@ -114,27 +114,36 @@ def test_used_ticket_cannot_be_refunded(client, db, scene):
 
 
 # ---------- Mercado Pago (API simulada por MockTransport) ----------
+_STATUS = {"approved": "processed", "pending": "created", "refunded": "refunded", "rejected": "failed", "cancelled": "canceled"}
+
+
 class _MP:
+    """Mercado Pago (Orders API) simulado."""
+
     def __init__(self):
         self.calls = []
         self.status = "approved"
-        self.amount = 30.0
+        self.amount = "30.00"
         self.ref = ""
 
     def handler(self, request: httpx.Request) -> httpx.Response:
         self.calls.append((request.method, request.url.path))
-        if request.url.path == "/checkout/preferences":
-            body = request.read().decode()
-            assert "BRL" in body and "notification_url" in body
+        path = request.url.path
+        if request.method == "POST" and path == "/v1/orders":
             import json
 
-            self.ref = json.loads(body)["external_reference"]
-            return httpx.Response(201, json={"id": "pref-1", "init_point": "https://mp.test/checkout/pref-1"})
-        if request.url.path.startswith("/v1/payments/") and request.url.path.endswith("/refunds"):
+            body = json.loads(request.read())
+            assert body["type"] == "online" and body["processing_mode"] == "manual"
+            assert body["total_amount"] == "30.00" and "payer" not in body
+            assert body["config"]["online"]["success_url"].startswith("http")
+            assert request.headers["x-idempotency-key"]
+            self.ref = body["external_reference"]
+            return httpx.Response(201, json={"id": "ORD1", "checkout_url": "https://mp.test/checkout/ORD1"})
+        if path == "/v1/orders/ORD1/refund":
             return httpx.Response(201, json={})
-        if request.url.path.startswith("/v1/payments/"):
+        if path == "/v1/orders/ORD1":
             return httpx.Response(200, json={
-                "id": 999, "status": self.status, "external_reference": self.ref, "transaction_amount": self.amount,
+                "id": "ORD1", "status": _STATUS[self.status], "external_reference": self.ref, "total_amount": self.amount,
             })
         return httpx.Response(404)
 
@@ -153,26 +162,26 @@ def test_mercadopago_checkout_webhook_and_refund(client, db, scene, mp):
     _, _, ticket, guest = scene
     reg = _reserve(client, ticket, guest)
     checkout = client.post(f"/registrations/{reg['id']}/payment", headers=_h(guest)).json()
-    assert checkout["checkout_url"] == "https://mp.test/checkout/pref-1"
+    assert checkout["checkout_url"] == "https://mp.test/checkout/ORD1"
     # webhook com token errado é rejeitado; com o certo, o servidor CONSULTA o provedor
-    assert client.post("/payments/webhook?token=errado&type=payment&data.id=999").status_code == 401
-    url = f"/payments/webhook?token={settings.payment_webhook_token}&type=payment&data.id=999"
+    assert client.post("/payments/webhook?token=errado&type=order&data.id=ORD1").status_code == 401
+    url = f"/payments/webhook?token={settings.payment_webhook_token}&type=order&data.id=ORD1"
     assert client.post(url).status_code == 200
     assert client.get("/users/me/registrations", headers=_h(guest)).json()[0]["status"] == "pago"
     assert client.post(url).status_code == 200  # idempotente
     assert client.delete(f"/registrations/{reg['id']}", headers=_h(guest)).status_code == 204
-    assert ("POST", "/v1/payments/999/refunds") in mp.calls
+    assert ("POST", "/v1/orders/ORD1/refund") in mp.calls
 
 
 def test_webhook_ignores_wrong_amount_and_pending(client, db, scene, mp):
     _, _, ticket, guest = scene
     reg = _reserve(client, ticket, guest)
     client.post(f"/registrations/{reg['id']}/payment", headers=_h(guest))
-    url = f"/payments/webhook?token={settings.payment_webhook_token}&type=payment&data.id=999"
-    mp.amount = 1.0  # valor diferente do cobrado
+    url = f"/payments/webhook?token={settings.payment_webhook_token}&type=order&data.id=ORD1"
+    mp.amount = "1.00"  # valor diferente do cobrado
     client.post(url)
     assert client.get("/users/me/registrations", headers=_h(guest)).json()[0]["status"] == "pendente"
-    mp.amount, mp.status = 30.0, "pending"
+    mp.amount, mp.status = "30.00", "pending"
     client.post(url)
     assert client.get("/users/me/registrations", headers=_h(guest)).json()[0]["status"] == "pendente"
 
@@ -181,7 +190,7 @@ def test_sync_after_checkout_return(client, db, scene, mp):
     _, _, ticket, guest = scene
     reg = _reserve(client, ticket, guest)
     client.post(f"/registrations/{reg['id']}/payment", headers=_h(guest))
-    r = client.post(f"/registrations/{reg['id']}/payment/sync?payment_id=999", headers=_h(guest))
+    r = client.post(f"/registrations/{reg['id']}/payment/sync", headers=_h(guest))
     assert r.status_code == 200 and r.json()["status"] == "pago"
 
 

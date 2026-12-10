@@ -76,8 +76,7 @@ Modelo completo e comentado em [`deploy/.env.example`](deploy/.env.example).
 | `SMTP_*`, `MAIL_FROM` | envio de e-mails |
 | `PAYMENT_PROVIDER` | `fake` (testes) ou `mercadopago` |
 | `MP_ACCESS_TOKEN` | credencial do Mercado Pago (`TEST-...` ou `APP_USR-...`) |
-| `PAYMENT_WEBHOOK_TOKEN` | segredo da URL de webhook |
-| `PUBLIC_API_URL` | URL pública da API (para o Mercado Pago avisar pagamentos) |
+| `PAYMENT_WEBHOOK_TOKEN` | segredo no fim da URL do webhook (cadastrada no painel do Mercado Pago) |
 | `SENTRY_DSN` | (opcional) monitoramento de erros |
 | `BACKUP_BUCKET` | bucket S3 dos backups |
 
@@ -118,7 +117,7 @@ Título e descrição, Open Graph e Twitter Card (com imagem de compartilhamento
 A integração fica atrás de uma interface (`services/payment_providers.py`):
 
 - **`fake`** (padrão em desenvolvimento): uma página de checkout de mentira (`/pay/fake/:id`). Não custa nada e funciona nos testes.
-- **`mercadopago`**: Checkout Pro (página hospedada, o cartão nunca passa pelo nosso servidor). Funciona com **credenciais de teste grátis** (`TEST-...`) e contas de teste do painel de desenvolvedores, e com as de produção (`APP_USR-...`) sem mudar o código.
+- **`mercadopago`**: Checkout Pro via **Orders API** (`POST /v1/orders`; página hospedada, o cartão nunca passa pelo nosso servidor). Funciona com **credenciais de teste grátis** (`TEST-...`) e contas de teste do painel de desenvolvedores, e com as de produção (`APP_USR-...`) sem mudar o código.
 
 Regras importantes:
 - A **confirmação sempre consulta o provedor** (o corpo do webhook não é confiável); referência e valor são conferidos.

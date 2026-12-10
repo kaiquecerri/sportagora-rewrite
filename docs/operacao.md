@@ -25,17 +25,23 @@ Checklist do que mantém o Sport Agora saudável depois do deploy.
 - Para os e-mails não caírem no spam use um remetente do **seu domínio** (SES ou Gmail com domínio)
   e configure SPF, DKIM e DMARC no DNS. Detalhes em `docs/deploy-aws.md`.
 
-## 4. Pagamentos (Mercado Pago)
-1. Em mercadopago.com.br/developers crie uma aplicação (Checkout Pro).
-2. **Teste:** use a credencial `TEST-...` em `MP_ACCESS_TOKEN` e as *contas de teste* (vendedor e
-   comprador) do painel. Nenhum dinheiro real é movido.
-3. **Produção:** troque pela credencial `APP_USR-...`. Defina `PUBLIC_API_URL` com a URL pública
-   HTTPS da API (o Mercado Pago avisa os pagamentos em `/payments/webhook?token=...`).
-4. Gere o segredo do webhook: `openssl rand -hex 32` → `PAYMENT_WEBHOOK_TOKEN`.
-5. **Nunca** suba com `PAYMENT_PROVIDER=fake`: ele aprova pagamentos de mentira (o compose de
+## 4. Pagamentos (Mercado Pago, Checkout Pro via Orders API)
+O site cria uma **order** (`POST /v1/orders`) para cada cobrança e leva o comprador ao `checkout_url`.
+Estorno é `POST /v1/orders/{id}/refund` e a consulta é `GET /v1/orders/{id}`.
+
+1. Em mercadopago.com.br/developers crie uma aplicação do tipo **Checkout Pro** (Orders).
+2. **Teste (sem gastar):** crie as *contas de teste* (vendedor e comprador). Entre no painel de desenvolvedores
+   **com a conta de teste vendedora**, crie a aplicação e copie o **Access Token** dela para `MP_ACCESS_TOKEN`.
+   Pague logado com a **conta de teste compradora** (janela anônima), usando um cartão de teste (titular `APRO`).
+3. **Produção:** troque pelo Access Token de produção. Nenhum código muda.
+4. Gere o segredo do webhook: `openssl rand -hex 32` e coloque em `PAYMENT_WEBHOOK_TOKEN`.
+5. **Webhook:** na aplicação, menu **Webhooks > Configurar notificações**, escolha **Teste** (e depois **Produção**),
+   cadastre a URL `https://SEU_DOMINIO/api/payments/webhook?token=SEU_SEGREDO` e marque o evento **Order (Mercado Pago)**.
+   O site nunca confia no corpo do aviso: ele só serve para saber qual order consultar.
+6. **Nunca** suba com `PAYMENT_PROVIDER=fake`: ele aprova pagamentos de mentira (o compose de
    produção já se recusa a iniciar sem a variável definida).
-6. O dinheiro dos ingressos cai na conta Mercado Pago da plataforma; o repasse aos organizadores é
-   manual por enquanto (ver "O que falta" no README).
+7. O dinheiro dos ingressos cai na conta Mercado Pago da plataforma; o repasse aos organizadores é
+   manual por enquanto (ver "Roadmap" no README).
 
 ## 5. Rotina de atualização
 `git push` na `main` → CI (lint, testes com cobertura ≥ 95 %, front, build Docker) → deploy.

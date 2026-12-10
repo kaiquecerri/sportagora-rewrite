@@ -38,10 +38,10 @@ def start_payment(registration_id: int, user: CurrentUser, db: DbSession):
 
 
 @router.post("/registrations/{registration_id}/payment/sync", response_model=RegistrationRead)
-def sync_payment(registration_id: int, payment_id: str, user: CurrentUser, db: DbSession):
+def sync_payment(registration_id: int, user: CurrentUser, db: DbSession):
     """Ao voltar do checkout: confirma com o provedor (não confia no que o navegador diz)."""
     try:
-        payments_service.sync_from_provider(db, user, registration_id, payment_id)
+        payments_service.sync_from_provider(db, user, registration_id)
     except (RegistrationNotFoundError, PaymentNotAllowedError, PaymentProviderError) as exc:
         db.rollback()
         raise _http(exc)
@@ -89,7 +89,7 @@ async def webhook(request: Request, db: DbSession, token: str = ""):
         body = {}
     kind = params.get("type") or params.get("topic") or body.get("type") or body.get("topic")
     pid = params.get("data.id") or params.get("id") or (body.get("data") or {}).get("id")
-    if kind == "payment" and pid:
+    if kind == "order" and pid:
         try:
             payments_service.handle_webhook(db, str(pid))
         except PaymentProviderError:

@@ -5,7 +5,7 @@
 """
 import uuid
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 from decimal import Decimal
 
 import httpx
@@ -25,7 +25,7 @@ class Checkout:
 @dataclass
 class RemotePayment:
     id: str
-    status: str  # approved | pending | refunded | rejected | cancelled ...
+    status: str  # approved | pending | refunded | rejected | cancelled
     external_reference: str
     amount: Decimal
 
@@ -45,6 +45,8 @@ class FakeProvider:
 
 
 class MercadoPagoProvider:
+    """Checkout Pro via Orders API (POST /v1/orders): o comprador é levado ao `checkout_url`."""
+
     name = "mercadopago"
 
     def __init__(self, transport: httpx.BaseTransport | None = None):
@@ -61,53 +63,63 @@ class MercadoPagoProvider:
     def create_checkout(self, *, payment_id: int, title: str, amount: Decimal, payer_email: str,
                         expires_at: datetime, return_path: str = "/me/registrations") -> Checkout:
         back = f"{settings.frontend_url}{return_path}"
+        minutes = max(30, int((expires_at - datetime.now(UTC)).total_seconds() // 60) + 1)
         body = {
-            "items": [{"title": title[:250], "quantity": 1, "unit_price": float(amount), "currency_id": "BRL"}],
-            # sem "payer": e-mail real do usuario + credencial de teste causa o erro "uma das partes e de teste"
+            "type": "online",
+            "processing_mode": "manual",
+            "total_amount": f"{amount:.2f}",
             "external_reference": str(payment_id),
-            "notification_url": f"{settings.public_api_url}/payments/webhook?token={settings.payment_webhook_token}",
-            "back_urls": {"success": back, "failure": back, "pending": back},
-            "auto_return": "approved",
-            "expires": True,
-            "expiration_date_to": expires_at.isoformat(timespec="milliseconds"),
+            "expiration_time": f"PT{minutes}M",
+            # sem "payer": e-mail real do usuário + credencial de teste confunde o Mercado Pago;
+            # no checkout o comprador entra com a própria conta
+            "items": [{"title": title[:250], "unit_price": f"{amount:.2f}", "quantity": 1}],
+            "config": {"online": {"success_url": back, "failure_url": back, "pending_url": back, "auto_return": "approved"}},
         }
         try:
             with self._client() as client:
-                r = client.post("/checkout/preferences", json=body)
+                r = client.post("/v1/orders", json=body, headers={"X-Idempotency-Key": str(uuid.uuid4())})
             r.raise_for_status()
             data = r.json()
-        except (httpx.HTTPError, ValueError) as exc:
+            return Checkout(ref=str(data["id"]), url=data["checkout_url"])
+        except (httpx.HTTPError, ValueError, KeyError) as exc:
             raise PaymentProviderError("Não foi possível iniciar o pagamento agora") from exc
-        # credencial de teste (TEST-...) abre o checkout de teste; a de produção, o real
-        url = data.get("sandbox_init_point") if settings.mp_access_token.startswith("TEST-") else None
-        return Checkout(ref=str(data["id"]), url=url or data["init_point"])
 
-    def fetch(self, provider_payment_id: str) -> RemotePayment:
+    def fetch(self, order_id: str) -> RemotePayment:
         try:
             with self._client() as client:
-                r = client.get(f"/v1/payments/{provider_payment_id}")
+                r = client.get(f"/v1/orders/{order_id}")
             r.raise_for_status()
             d = r.json()
-        except (httpx.HTTPError, ValueError) as exc:
+            return RemotePayment(
+                id=str(d["id"]),
+                status=_order_status(d.get("status", "")),
+                external_reference=str(d.get("external_reference") or ""),
+                amount=Decimal(str(d["total_amount"])),
+            )
+        except (httpx.HTTPError, ValueError, KeyError, ArithmeticError) as exc:
             raise PaymentProviderError("Não foi possível consultar o pagamento") from exc
-        return RemotePayment(
-            id=str(d["id"]),
-            status=d["status"],
-            external_reference=str(d.get("external_reference") or ""),
-            amount=Decimal(str(d["transaction_amount"])),
-        )
 
-    def refund(self, provider_payment_id: str) -> None:
+    def refund(self, order_id: str) -> None:
+        """Estorno total da order (sem corpo = devolve tudo)."""
         try:
             with self._client() as client:
-                r = client.post(
-                    f"/v1/payments/{provider_payment_id}/refunds",
-                    headers={"X-Idempotency-Key": str(uuid.uuid4())},
-                    json={},
-                )
+                r = client.post(f"/v1/orders/{order_id}/refund", headers={"X-Idempotency-Key": str(uuid.uuid4())})
             r.raise_for_status()
         except httpx.HTTPError as exc:
             raise PaymentProviderError("O provedor não conseguiu fazer o estorno") from exc
+
+
+def _order_status(status: str) -> str:
+    """Traduz o status da order do Mercado Pago para o vocabulário interno."""
+    if status == "processed":  # accredited ou partially_refunded: o dinheiro entrou
+        return "approved"
+    if status == "refunded":
+        return "refunded"
+    if status == "canceled":
+        return "cancelled"
+    if status == "failed":
+        return "rejected"
+    return "pending"  # created, processing, action_required
 
 
 def get_provider():

@@ -20,12 +20,11 @@ async function loadMine() {
   if (auth.isLoggedIn) mine.value = await api.myPlan().catch(() => null)
 }
 
-// ao voltar do checkout o Mercado Pago manda ?payment_id=...: confirmamos direto com ele
+// ao voltar do checkout o Mercado Pago manda ?order_id=...: confirmamos direto com ele
 async function confirmReturn() {
-  const paymentId = route.query.payment_id
-  if (typeof paymentId !== 'string' || !paymentId || !auth.isLoggedIn) return
+  if ((!route.query.order_id && !route.query.payment_id) || !auth.isLoggedIn) return
   try {
-    mine.value = await api.syncPlanPayment(paymentId)
+    mine.value = await api.syncPlanPayment()
     notice.value = 'Pagamento confirmado! Seu plano já está ativo.'
   } catch {
     notice.value = 'Ainda não conseguimos confirmar o pagamento. Se você pagou, o plano é ativado em instantes.'

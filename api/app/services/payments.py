@@ -168,21 +168,33 @@ def apply_remote(db: Session, remote: payment_providers.RemotePayment) -> Paymen
     return payment
 
 
-def sync_from_provider(db: Session, user: User, registration_id: int, provider_payment_id: str) -> None:
-    """Chamado ao voltar do checkout (e útil quando o webhook não alcança a API, como em localhost)."""
+def sync_from_provider(db: Session, user: User, registration_id: int) -> None:
+    """Chamado ao voltar do checkout (e útil quando o webhook não alcança a API, como em localhost).
+
+    Quem manda é o NOSSO registro: consultamos a order guardada na cobrança desta inscrição, e não
+    um identificador vindo do navegador."""
     registration, _, _ = _own_pending(db, user, registration_id)
-    remote = payment_providers.get_provider().fetch(provider_payment_id)
-    payment = apply_remote(db, remote)
-    if payment is None or payment.user_id != user.id:
+    payment = db.scalar(
+        select(Payment)
+        .where(Payment.registration_id == registration_id, Payment.user_id == user.id, Payment.provider_ref.is_not(None))
+        .order_by(Payment.id.desc())
+    )
+    if payment is None:
         raise PaymentNotAllowedError("Pagamento não encontrado para esta inscrição")
+    apply_remote(db, payment_providers.get_provider().fetch(payment.provider_ref))
     db.refresh(registration)
 
 
-def sync_plan_payment(db: Session, user: User, provider_payment_id: str) -> None:
-    remote = payment_providers.get_provider().fetch(provider_payment_id)
-    payment = apply_remote(db, remote)
-    if payment is None or payment.user_id != user.id or not payment.plan:
+def sync_plan_payment(db: Session, user: User) -> None:
+    """Confirma a compra de plano mais recente do usuário consultando o provedor."""
+    payment = db.scalar(
+        select(Payment)
+        .where(Payment.user_id == user.id, Payment.plan.is_not(None), Payment.provider_ref.is_not(None))
+        .order_by(Payment.id.desc())
+    )
+    if payment is None:
         raise PaymentNotAllowedError("Pagamento não encontrado")
+    apply_remote(db, payment_providers.get_provider().fetch(payment.provider_ref))
 
 
 def handle_webhook(db: Session, provider_payment_id: str) -> None:

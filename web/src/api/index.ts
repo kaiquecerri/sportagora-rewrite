@@ -77,8 +77,7 @@ export const api = {
   myPlan: () => request<MyPlan>('/users/me/plan'),
   planCheckout: (plan: string) =>
     request<{ payment_id: number; checkout_url: string }>('/users/me/plan/checkout', { method: 'POST', body: { plan } }),
-  syncPlanPayment: (paymentId: string) =>
-    request<MyPlan>(`/users/me/plan/sync?payment_id=${encodeURIComponent(paymentId)}`, { method: 'POST' }),
+  syncPlanPayment: () => request<MyPlan>('/users/me/plan/sync', { method: 'POST' }),
   reportEvent: (eventId: number, reason: ReportReason, details?: string) =>
     request<void>(`/events/${eventId}/reports`, { method: 'POST', body: { reason, ...(details && { details }) } }),
   adminReports: (f: { status?: string; limit?: number; offset?: number } = {}) =>
@@ -128,8 +127,8 @@ export const api = {
   attendees: (eventId: number) => request<Attendee[]>(`/events/${eventId}/attendees`),
   startPayment: (registrationId: number) =>
     request<{ payment_id: number; checkout_url: string }>(`/registrations/${registrationId}/payment`, { method: 'POST' }),
-  syncPayment: (registrationId: number, paymentId: string) =>
-    request<Registration>(`/registrations/${registrationId}/payment/sync?payment_id=${encodeURIComponent(paymentId)}`, { method: 'POST' }),
+  syncPayment: (registrationId: number) =>
+    request<Registration>(`/registrations/${registrationId}/payment/sync`, { method: 'POST' }),
   simulatePayment: (paymentId: number) => request<void>(`/payments/${paymentId}/simulate`, { method: 'POST' }),
   refundRegistration: (registrationId: number) => request<void>(`/registrations/${registrationId}/refund`, { method: 'POST' }),
   cancelRegistration: (id: number) => request<void>(`/registrations/${id}`, { method: 'DELETE' }),

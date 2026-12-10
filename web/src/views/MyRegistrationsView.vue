@@ -29,14 +29,13 @@ async function pay(registration: Registration) {
   }
 }
 
-// ao voltar do checkout o Mercado Pago manda ?payment_id=...: confirmamos direto com ele
+// ao voltar do checkout o Mercado Pago manda ?order_id=...: confirmamos direto com ele
 async function confirmReturn() {
-  const paymentId = route.query.payment_id
-  if (typeof paymentId !== 'string' || !paymentId) return
+  if (!route.query.order_id && !route.query.payment_id) return
   const pending = registrations.value.find((r) => r.needs_payment)
   if (pending) {
     try {
-      const updated = await api.syncPayment(pending.id, paymentId)
+      const updated = await api.syncPayment(pending.id)
       notice.value = updated.status === 'pago' ? 'Pagamento confirmado! Seu ingresso está abaixo.' : 'Pagamento ainda em análise. Atualizamos assim que o banco confirmar.'
       await load()
     } catch {
