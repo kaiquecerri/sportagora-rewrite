@@ -11,7 +11,7 @@ from fastapi import (
 from fastapi.responses import JSONResponse
 
 from app.api import cookies
-from app.api.deps import CurrentUser, DbSession
+from app.api.deps import CurrentOrganizer, CurrentUser, DbSession
 from app.core.exceptions import (
     ImageTooLargeError,
     InvalidCredentialsError,
@@ -22,6 +22,7 @@ from app.core.exceptions import (
 from app.models import PermissionType
 from app.schemas import (
     AccountDelete,
+    Dashboard,
     EmailChangeIn,
     EventRead,
     Message,
@@ -29,6 +30,7 @@ from app.schemas import (
     UserRead,
     UserUpdate,
 )
+from app.services import dashboard as dashboard_service
 from app.services import events as events_service
 from app.services import images, media, sessions
 from app.services import users as users_service
@@ -48,6 +50,12 @@ def read_me(user: CurrentUser):
 def my_events(user: CurrentUser, db: DbSession):
     """Eventos criados por mim (ativos, passados e futuros)."""
     return events_service.list_user_events(db, user.id)
+
+
+@router.get("/me/dashboard", response_model=Dashboard)
+def my_dashboard(user: CurrentOrganizer, db: DbSession):
+    """Resumo dos meus eventos: inscrições, presença, receita e fila de espera."""
+    return dashboard_service.organizer_dashboard(db, user)
 
 
 @router.patch("/me", response_model=UserRead)

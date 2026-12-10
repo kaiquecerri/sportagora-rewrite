@@ -7,6 +7,7 @@ from app.schemas.auth import (
     ResetPasswordIn,
     Token,
 )
+from app.schemas.dashboard import Dashboard
 from app.schemas.event import (
     EventCreate,
     EventFilters,
@@ -43,6 +44,7 @@ __all__ = [
     "AttendeeRead",
     "CheckInIn",
     "CheckInResult",
+    "Dashboard",
     "EmailChangeIn",
     "EmailIn",
     "EventCreate",

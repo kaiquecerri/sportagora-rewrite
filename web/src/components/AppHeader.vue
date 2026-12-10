@@ -108,6 +108,7 @@ const mobileLink = 'flex items-center gap-3 rounded-xl px-3 py-3 transition hove
                 <RouterLink role="menuitem" :to="{ name: 'my-registrations' }" :class="menuItem">Meus ingressos</RouterLink>
                 <RouterLink role="menuitem" :to="{ name: 'favorites' }" :class="menuItem">Favoritos</RouterLink>
                 <RouterLink v-if="auth.canOrganize" role="menuitem" :to="{ name: 'my-events' }" :class="menuItem">Meus eventos</RouterLink>
+                <RouterLink v-if="auth.canOrganize" role="menuitem" :to="{ name: 'dashboard' }" :class="menuItem">Painel do organizador</RouterLink>
                 <RouterLink v-else role="menuitem" :to="{ name: 'profile' }" :class="menuItem">Seja organizador</RouterLink>
                 <RouterLink v-if="auth.isAdmin" role="menuitem" :to="{ name: 'admin' }" :class="menuItem">Painel admin</RouterLink>
                 <ThemeToggle row />
@@ -189,6 +190,9 @@ const mobileLink = 'flex items-center gap-3 rounded-xl px-3 py-3 transition hove
             </li>
             <li v-if="auth.canOrganize">
               <RouterLink :to="{ name: 'my-events' }" :class="mobileLink"><MenuIcon name="calendar" /> Meus eventos</RouterLink>
+            </li>
+            <li v-if="auth.canOrganize">
+              <RouterLink :to="{ name: 'dashboard' }" :class="mobileLink"><MenuIcon name="star" /> Painel do organizador</RouterLink>
             </li>
             <li><RouterLink :to="{ name: 'my-registrations' }" :class="mobileLink"><MenuIcon name="ticket" /> Meus ingressos</RouterLink></li>
             <li><RouterLink :to="{ name: 'favorites' }" :class="mobileLink"><MenuIcon name="star" /> Favoritos</RouterLink></li>

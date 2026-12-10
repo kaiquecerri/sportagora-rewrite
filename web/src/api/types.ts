@@ -103,6 +103,28 @@ export interface Ticket {
   available: number
 }
 
+export interface DashboardEvent {
+  event_id: number
+  title: string
+  starts_at: string
+  capacity: number
+  confirmed: number
+  pending: number
+  checked_in: number
+  waitlist: number
+  revenue: string
+}
+
+export interface Dashboard {
+  events: number
+  confirmed: number
+  checked_in: number
+  waitlist: number
+  revenue: string
+  per_event: DashboardEvent[]
+  last_days: { day: string; count: number }[]
+}
+
 export interface WaitlistEntry {
   ticket_id: number
   ticket_name: string

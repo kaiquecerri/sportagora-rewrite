@@ -28,6 +28,7 @@ import type {
   Sport,
   Ticket,
   TicketInput,
+  Dashboard,
   WaitlistEntry,
   Token,
   User,
@@ -123,6 +124,7 @@ export const api = {
   register: (ticketId: number) =>
     request<Registration>(`/tickets/${ticketId}/registrations`, { method: 'POST' }),
   myRegistrations: () => request<Registration[]>('/users/me/registrations'),
+  myDashboard: () => request<Dashboard>('/users/me/dashboard'),
   myFavorites: () => request<EventItem[]>('/users/me/favorites'),
   favoriteEvent: (id: number) => request<void>(`/events/${id}/favorite`, { method: 'PUT' }),
   unfavoriteEvent: (id: number) => request<void>(`/events/${id}/favorite`, { method: 'DELETE' }),

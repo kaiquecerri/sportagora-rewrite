@@ -45,6 +45,12 @@ export const routes = [
     meta: { requiresAuth: true, requiresOrganizer: true },
   },
   {
+    path: '/me/painel',
+    name: 'dashboard',
+    component: () => import('@/views/DashboardView.vue'),
+    meta: { requiresAuth: true, requiresOrganizer: true },
+  },
+  {
     path: '/me/registrations',
     name: 'my-registrations',
     component: () => import('@/views/MyRegistrationsView.vue'),
