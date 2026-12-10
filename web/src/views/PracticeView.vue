@@ -228,16 +228,17 @@ const sportName = () => sports.value.find((s) => s.id === sportId.value)?.name
 
 <template>
   <section>
-    <div class="flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <h1 class="text-2xl font-extrabold text-heading">Pratique</h1>
-        <p class="text-sm text-ink-soft">Encontre quadras, parques e pistas para praticar seu esporte.</p>
-      </div>
-      <div class="flex flex-wrap gap-2">
-        <select v-model="sportId" class="input" aria-label="Filtrar por esporte">
-          <option value="">Todos os esportes</option>
-          <option v-for="s in sports" :key="s.id" :value="s.id">{{ s.name }}</option>
-        </select>
+    <div>
+      <h1 class="text-2xl font-extrabold text-heading">Pratique</h1>
+      <p class="text-sm text-ink-soft">Encontre quadras, parques e pistas para praticar seu esporte.</p>
+    </div>
+    <!-- faixa única acima do mapa: esporte à esquerda, ações à direita -->
+    <div class="mt-4 flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-surface p-2 shadow-sm">
+      <select v-model="sportId" class="input w-full sm:w-64" aria-label="Filtrar por esporte">
+        <option value="">Todos os esportes</option>
+        <option v-for="s in sports" :key="s.id" :value="s.id">{{ s.name }}</option>
+      </select>
+      <div class="flex flex-wrap gap-2 sm:ml-auto">
         <button type="button" class="btn-secondary" title="Mostra os locais mais próximos da sua posição" :disabled="locating" @click="locate">{{ locating ? 'Localizando…' : '📍 Perto de mim' }}</button>
         <button type="button" class="btn-primary" title="Indique no mapa uma quadra, parque ou pista que ainda não está aqui" @click="startSuggest">{{ suggesting ? 'Cancelar' : 'Sugerir um local' }}</button>
       </div>
