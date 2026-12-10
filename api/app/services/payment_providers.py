@@ -34,7 +34,7 @@ class FakeProvider:
     name = "fake"
 
     def create_checkout(self, *, payment_id: int, title: str, amount: Decimal, payer_email: str,
-                        expires_at: datetime) -> Checkout:
+                        expires_at: datetime, return_path: str = "/me/registrations") -> Checkout:
         return Checkout(ref=f"fake-{payment_id}", url=f"{settings.frontend_url}/pay/fake/{payment_id}")
 
     def fetch(self, provider_payment_id: str) -> RemotePayment:
@@ -59,8 +59,8 @@ class MercadoPagoProvider:
         )
 
     def create_checkout(self, *, payment_id: int, title: str, amount: Decimal, payer_email: str,
-                        expires_at: datetime) -> Checkout:
-        back = f"{settings.frontend_url}/me/registrations"
+                        expires_at: datetime, return_path: str = "/me/registrations") -> Checkout:
+        back = f"{settings.frontend_url}{return_path}"
         body = {
             "items": [{"title": title[:250], "quantity": 1, "unit_price": float(amount), "currency_id": "BRL"}],
             "payer": {"email": payer_email},

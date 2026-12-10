@@ -35,6 +35,9 @@ def list_sports(db: Session) -> list[Sport]:
 
 
 def create_event(db: Session, owner: User, data: EventCreate) -> Event:
+    from app.services import plans
+
+    plans.ensure_can_create_event(db, plans.lock_user(db, owner))
     sport = _get_sport(db, data.sport_id)
     address = Address(**data.address.model_dump())
     event = Event(

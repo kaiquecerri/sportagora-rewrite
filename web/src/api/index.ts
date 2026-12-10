@@ -4,6 +4,8 @@ import type {
   AdminEventFilters,
   AdminPage,
   AdminReport,
+  MyPlan,
+  Plan,
   AdminStats,
   ReportReason,
   AdminUser,
@@ -59,6 +61,12 @@ export const api = {
   removeMyImage: (field: 'icon' | 'banner') => request<User>(`/users/me/${field}`, { method: 'DELETE' }),
 
   // administração (só administrador)
+  listPlans: () => request<Plan[]>('/plans'),
+  myPlan: () => request<MyPlan>('/users/me/plan'),
+  planCheckout: (plan: string) =>
+    request<{ payment_id: number; checkout_url: string }>('/users/me/plan/checkout', { method: 'POST', body: { plan } }),
+  syncPlanPayment: (paymentId: string) =>
+    request<MyPlan>(`/users/me/plan/sync?payment_id=${encodeURIComponent(paymentId)}`, { method: 'POST' }),
   reportEvent: (eventId: number, reason: ReportReason, details?: string) =>
     request<void>(`/events/${eventId}/reports`, { method: 'POST', body: { reason, ...(details && { details }) } }),
   adminReports: (f: { status?: string; limit?: number; offset?: number } = {}) =>

@@ -10,6 +10,7 @@ from app.core.exceptions import (
     InvalidEventDatesError,
     InvalidImageError,
     NotEventOwnerError,
+    PlanLimitError,
     SportNotFoundError,
 )
 from app.schemas import EventCreate, EventFilters, EventPage, EventRead, EventUpdate
@@ -41,6 +42,8 @@ def create_event(data: EventCreate, user: CurrentOrganizer, db: DbSession):
         event = events_service.create_event(db, user, data)
     except SportNotFoundError:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail="Esporte não encontrado")
+    except PlanLimitError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc))
     db.commit()
     # commit expira os atributos (inclusive sport/address): recarrega com os joins
     return events_service.get_event(db, event.id)

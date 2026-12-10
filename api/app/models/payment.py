@@ -41,6 +41,7 @@ class Payment(Base):
     provider: Mapped[str] = mapped_column(String(20))
     provider_ref: Mapped[str | None] = mapped_column(String(100))
     provider_payment_id: Mapped[str | None] = mapped_column(String(40))
+    plan: Mapped[str | None] = mapped_column(String(12))  # preenchido quando a cobrança é de um plano
     status: Mapped[str] = mapped_column(String(12), server_default=PENDING)
     checkout_url: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

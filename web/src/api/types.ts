@@ -228,6 +228,20 @@ export interface AdminStats {
   reports_open: number
 }
 
+export interface Plan {
+  code: string
+  name: string
+  price: string
+  max_events: number | null
+  days: number
+}
+
+export interface MyPlan {
+  plan: Plan
+  expires_at: string | null
+  active_events: number
+}
+
 export type ReportReason = 'enganoso' | 'ilegal' | 'ofensivo' | 'spam' | 'outro'
 export type ReportStatus = 'aberta' | 'resolvida' | 'descartada'
 

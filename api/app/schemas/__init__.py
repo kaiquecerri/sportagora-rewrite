@@ -25,7 +25,10 @@ from app.schemas.sport import SportRead
 from app.schemas.ticket import TicketCreate, TicketRead, TicketUpdate
 from app.schemas.user import (
     AccountDelete,
+    MyPlan,
     PasswordChange,
+    PlanCheckoutIn,
+    PlanRead,
     UserCreate,
     UserRead,
     UserRegister,
@@ -48,8 +51,11 @@ __all__ = [
     "EventUpdate",
     "LinkToken",
     "Message",
+    "MyPlan",
     "PasswordChange",
     "PaymentCheckout",
+    "PlanCheckoutIn",
+    "PlanRead",
     "RegistrationRead",
     "ResetPasswordIn",
     "SportRead",

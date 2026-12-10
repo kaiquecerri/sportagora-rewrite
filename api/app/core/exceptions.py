@@ -71,6 +71,14 @@ class OwnEventReportError(AppError):
     """Ninguém denuncia o próprio evento."""
 
 
+class PlanLimitError(AppError):
+    """O plano atual não permite mais eventos ativos."""
+
+
+class PlanNotFoundError(AppError):
+    """Plano inexistente (ou gratuito, que não se compra)."""
+
+
 class TicketNotPaidError(AppError):
     """O ingresso existe, mas o pagamento ainda não foi confirmado."""
 

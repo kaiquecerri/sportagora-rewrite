@@ -92,6 +92,26 @@ class UserUpdate(BaseModel):
         return check_birth_date(value)
 
 
+class PlanRead(BaseModel):
+    code: str
+    name: str
+    price: str
+    max_events: int | None
+    days: int
+
+
+class MyPlan(BaseModel):
+    plan: PlanRead
+    expires_at: datetime | None
+    active_events: int
+
+
+class PlanCheckoutIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    plan: str = Field(min_length=1, max_length=12)
+
+
 class AccountDelete(BaseModel):
     """Exclusão da própria conta: exige a senha (e a confirmação explícita)."""
 

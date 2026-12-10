@@ -23,7 +23,7 @@ from app.core.exceptions import (
 )
 from app.models import Event, Payment, Registration, Ticket, User
 from app.models.payment import FAILED, PAID, PENDING, REFUNDED
-from app.services import payment_providers
+from app.services import payment_providers, plans
 from app.services.events import check_can_manage
 
 
@@ -116,6 +116,10 @@ def _mark_paid(db: Session, payment: Payment, provider_payment_id: str) -> None:
     payment.status = PAID
     payment.paid_at = _now()
     payment.provider_payment_id = provider_payment_id
+    if payment.plan:
+        plans.grant(db, payment)
+        db.flush()
+        return
     registration = db.get(Registration, payment.registration_id) if payment.registration_id else None
     if registration is not None and registration.paid_at is None:
         registration.paid_at = payment.paid_at
@@ -147,6 +151,8 @@ def apply_remote(db: Session, remote: payment_providers.RemotePayment) -> Paymen
     elif remote.status in ("refunded", "charged_back") and payment.status == PAID:
         payment.status = REFUNDED
         payment.refunded_at = _now()
+        if payment.plan:
+            plans.revoke(db, payment)
         registration = db.get(Registration, payment.registration_id) if payment.registration_id else None
         if registration is not None and registration.used_at is None:
             ticket = db.get(Ticket, registration.ticket_id)
@@ -168,6 +174,13 @@ def sync_from_provider(db: Session, user: User, registration_id: int, provider_p
     if payment is None or payment.user_id != user.id:
         raise PaymentNotAllowedError("Pagamento não encontrado para esta inscrição")
     db.refresh(registration)
+
+
+def sync_plan_payment(db: Session, user: User, provider_payment_id: str) -> None:
+    remote = payment_providers.get_provider().fetch(provider_payment_id)
+    payment = apply_remote(db, remote)
+    if payment is None or payment.user_id != user.id or not payment.plan:
+        raise PaymentNotAllowedError("Pagamento não encontrado")
 
 
 def handle_webhook(db: Session, provider_payment_id: str) -> None:

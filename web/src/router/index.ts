@@ -63,6 +63,11 @@ export const routes = [
     meta: { guestOnly: true },
   },
   {
+    path: '/planos',
+    name: 'plans',
+    component: () => import('@/views/PlansView.vue'),
+  },
+  {
     path: '/termos',
     name: 'terms',
     component: () => import('@/views/TermsView.vue'),
