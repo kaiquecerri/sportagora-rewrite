@@ -30,9 +30,10 @@ O site cria uma **order** (`POST /v1/orders`) para cada cobrança e leva o compr
 Estorno é `POST /v1/orders/{id}/refund` e a consulta é `GET /v1/orders/{id}`.
 
 1. Em mercadopago.com.br/developers crie uma aplicação do tipo **Checkout Pro** (Orders).
-2. **Teste (sem gastar):** crie as *contas de teste* (vendedor e comprador). Entre no painel de desenvolvedores
-   **com a conta de teste vendedora**, crie a aplicação e copie o **Access Token** dela para `MP_ACCESS_TOKEN`.
-   Pague logado com a **conta de teste compradora** (janela anônima), usando um cartão de teste (titular `APRO`).
+2. **Teste (sem gastar):** não precisa de conta de teste. No painel da aplicação, em **Credenciais**, deixe o
+   seletor em **Teste** e copie o **Access Token de teste** para `MP_ACCESS_TOKEN`. Pague numa **janela anônima, sem
+   estar logado no Mercado Pago**, com um cartão de teste do painel (validade 11/30, CVV 123) e titular `APRO`
+   (CPF 12345678909) para aprovar. Se o checkout pedir e-mail, use qualquer e-mail válido.
 3. **Produção:** troque pelo Access Token de produção. Nenhum código muda.
 4. Gere o segredo do webhook: `openssl rand -hex 32` e coloque em `PAYMENT_WEBHOOK_TOKEN`.
 5. **Webhook:** na aplicação, menu **Webhooks > Configurar notificações**, escolha **Teste** (e depois **Produção**),
