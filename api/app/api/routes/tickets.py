@@ -6,10 +6,10 @@ from app.core.exceptions import (
     EventNotFoundError,
     InvalidTicketQuantityError,
     NotEventOwnerError,
+    RegistrationNotFoundError,
     SoldOutError,
     TicketNotFoundError,
 )
-from app.schemas import RegistrationRead, TicketCreate, TicketRead, TicketUpdate
 from app.services import tickets as tickets_service
 
 router = APIRouter(tags=["tickets"])

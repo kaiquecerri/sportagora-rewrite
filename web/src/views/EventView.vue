@@ -83,7 +83,7 @@ async function register(ticket: Ticket) {
     success.value =
       Number(ticket.value) === 0
         ? 'Inscrição confirmada! Veja em "Meus ingressos".'
-        : 'Vaga reservada! O pagamento será liberado em breve; veja em "Meus ingressos".'
+        : 'Vaga reservada! Pague em "Meus ingressos".'
     tickets.value = await api.listTickets(props.id)
   } catch (e) {
     actionError.value = e instanceof Error ? e.message : 'Não foi possível se inscrever'

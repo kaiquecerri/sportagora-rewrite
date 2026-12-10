@@ -58,7 +58,11 @@ function toTop() {
 
     <div class="border-t border-white/20">
       <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-sm text-white/80">
-        <p>© {{ year }} SportAgora. Nenhum direito reservado.</p>
+        <p>
+          © {{ year }} SportAgora. Nenhum direito reservado. ·
+          <RouterLink :to="{ name: 'terms' }" class="underline hover:text-accent-400">Termos</RouterLink> ·
+          <RouterLink :to="{ name: 'privacy' }" class="underline hover:text-accent-400">Privacidade</RouterLink>
+        </p>
         <button
           type="button"
           class="inline-flex items-center gap-1 rounded-full border border-white/30 px-3 py-1 transition hover:bg-white/10 hover:text-accent-400"

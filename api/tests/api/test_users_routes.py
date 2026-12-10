@@ -133,7 +133,9 @@ def _mkuser(db, **kw):
 
 
 def test_update_profile_changes_only_sent_fields(client, db):
-    user, h = _mkuser(db)
+    from app.core.security import hash_password
+
+    user, h = _mkuser(db, password_hash=hash_password("senha-forte-123"))
     old_email = user.email
     r = client.patch("/users/me", json={"name": "  Novo Nome  ", "birth_date": "2000-05-17"}, headers=h)
     assert r.status_code == 200
@@ -227,3 +229,50 @@ def test_my_events_requires_login_and_is_empty_for_new_user(client, db):
     assert client.get("/users/me/events").status_code == 401
     _, h = _mkuser(db)
     assert client.get("/users/me/events", headers=h).json() == []
+
+
+# ---------- LGPD: aceite dos termos, exportação e exclusão da conta ----------
+def test_register_requires_terms_acceptance_and_records_it(client, db):
+    from sqlalchemy import select
+
+    from app.models import User
+
+    body = {"name": "Maria Silva", "email": "termos@teste.com", "password": "senha-forte-123", "birth_date": "2000-01-01"}
+    assert client.post("/auth/register", json=body).status_code == 422
+    assert client.post("/auth/register", json={**body, "accept_terms": False}).status_code == 422
+    assert client.post("/auth/register", json={**body, "accept_terms": True}).status_code in (200, 201, 202)
+    user = db.scalar(select(User).where(User.email == "termos@teste.com"))
+    assert user.terms_accepted_at is not None and user.terms_version
+
+
+def test_export_my_data(client, db):
+    user, h = _mkuser(db)
+    r = client.get("/users/me/export", headers=h)
+    assert r.status_code == 200
+    assert "attachment" in r.headers["content-disposition"]
+    data = r.json()
+    assert data["profile"]["email"] == user.email and data["registrations"] == []
+    assert client.get("/users/me/export").status_code == 401
+
+
+def test_delete_own_account_requires_password_and_erases_data(client, db):
+    from app.core.security import hash_password
+
+    user, h = _mkuser(db, password_hash=hash_password("senha-forte-123"))
+    old_email = user.email
+    assert client.post("/users/me/delete", json={"password": "errada-123"}, headers=h).status_code == 400
+    assert client.post("/users/me/delete", json={"password": "senha-forte-123"}, headers=h).status_code == 204
+    db.refresh(user)
+    assert user.status.value == "excluida" and user.email != old_email and user.name == "Usuário removido"
+    assert client.get("/users/me", headers=h).status_code == 401  # o acesso acaba na hora
+
+
+def test_last_admin_cannot_delete_own_account(client, db):
+    from app.core.security import create_access_token, hash_password
+    from app.models import AccountStatus, PermissionType
+    from tests.factories import make_user
+
+    admin = make_user(db, permission=PermissionType.ADMINISTRADOR, status=AccountStatus.ATIVADA, password_hash=hash_password("senha-forte-123"))
+    h = {"Authorization": f"Bearer {create_access_token(admin.id)}"}
+    r = client.post("/users/me/delete", json={"password": "senha-forte-123"}, headers=h)
+    assert r.status_code == 409

@@ -24,6 +24,7 @@ from app.schemas.user import (
     UserRegister,
     UserUpdate,
 )
+    AccountDelete,
 
 __all__ = [
     "AddressIn",
@@ -32,6 +33,7 @@ __all__ = [
     "EmailIn",
     "EventCreate",
     "EventFilters",
+    "AccountDelete",
     "EventPage",
     "EventRead",
     "EventUpdate",

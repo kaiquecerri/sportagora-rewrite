@@ -152,6 +152,7 @@ export interface AdminUser {
   created_at: string
   events_count: number
   registrations_count: number
+  accept_terms: boolean
 }
 
 export interface AdminPage<T> {

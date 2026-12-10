@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -9,11 +9,21 @@ from app.core.exceptions import (
     EmailAlreadyRegisteredError,
     InvalidCredentialsError,
     InvalidLinkError,
+    LastAdminError,
     WeakPasswordError,
 )
 from app.core.passwords import check_strength
 from app.core.security import hash_password, verify_password
-from app.models import TokenPurpose, User
+from app.models import (
+    AccountStatus,
+    AuthToken,
+    Event,
+    PermissionType,
+    Registration,
+    Ticket,
+    TokenPurpose,
+    User,
+)
 from app.schemas import UserUpdate
 from app.services import auth as auth_service
 from app.services import email_templates as tpl

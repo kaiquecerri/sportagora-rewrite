@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { confirmDialog } from '@/lib/confirm'
 import { onMounted, ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { api, type Registration, type RegistrationStatus } from '@/api'
 import ErrorMessage from '@/components/ErrorMessage.vue'
 import { formatDateTime, formatMoney } from '@/lib/format'
@@ -30,7 +30,9 @@ async function load() {
 async function cancel(registration: Registration) {
   const ok = await confirmDialog({
     title: 'Cancelar inscrição',
-    message: `Cancelar a inscrição em "${registration.event_title}"? A vaga volta a ficar disponível.`,
+    message: registration.status === 'pago' && registration.price_paid && Number(registration.price_paid) > 0
+      ? `Cancelar a inscrição em "${registration.event_title}"? O valor pago será estornado.`
+      : `Cancelar a inscrição em "${registration.event_title}"? A vaga volta a ficar disponível.`,
     confirmText: 'Cancelar inscrição',
     cancelText: 'Manter',
     danger: true,
@@ -79,3 +81,4 @@ onMounted(load)
     </ul>
   </section>
 </template>
+    <p v-if="notice" role="status" class="mt-4 rounded-xl bg-brand-soft px-4 py-3 text-sm font-medium text-heading">{{ notice }}</p>

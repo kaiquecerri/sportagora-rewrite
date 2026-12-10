@@ -66,7 +66,7 @@ describe('auth store', () => {
       'POST /auth/register': { status: 202, body: { message: 'Enviamos um link' } },
     })
     const auth = useAuthStore()
-    const message = await auth.signUp({ name: 'Maria', email: 'm@x.com', password: 'senha-forte-123', birth_date: '2000-01-01' })
+    const message = await auth.signUp({ name: 'Maria', email: 'm@x.com', password: 'senha-forte-123', birth_date: '2000-01-01', accept_terms: true })
     expect(message).toBe('Enviamos um link')
     expect(auth.isLoggedIn).toBe(false)
     expect(fetchFn).toHaveBeenCalledTimes(1)

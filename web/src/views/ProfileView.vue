@@ -5,11 +5,56 @@ import ErrorMessage from '@/components/ErrorMessage.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
 import ImageUpload from '@/components/ImageUpload.vue'
 import { avatarSrc } from '@/lib/media'
+import { confirmDialog } from '@/lib/confirm'
 import { RouterLink, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
 const router = useRouter()
+
+// ---------- LGPD: baixar dados e excluir conta ----------
+const lgpdBusy = ref(false)
+const lgpdError = ref('')
+const deletePassword = ref('')
+
+async function downloadData() {
+  lgpdBusy.value = true
+  lgpdError.value = ''
+  try {
+    const data = await api.exportMyData()
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'meus-dados-sportagora.json'
+    a.click()
+    URL.revokeObjectURL(url)
+  } catch (e) {
+    lgpdError.value = e instanceof Error ? e.message : 'Não foi possível baixar seus dados'
+  } finally {
+    lgpdBusy.value = false
+  }
+}
+
+async function deleteAccount() {
+  lgpdError.value = ''
+  const ok = await confirmDialog({
+    title: 'Excluir minha conta',
+    message: 'Seus dados pessoais serão apagados e você perde o acesso na hora. Eventos criados por você saem do ar. Isso não pode ser desfeito.',
+    confirmText: 'Excluir minha conta',
+    danger: true,
+  })
+  if (!ok) return
+  lgpdBusy.value = true
+  try {
+    await api.deleteMyAccount(deletePassword.value)
+    auth.logout()
+    await router.push({ name: 'home' })
+  } catch (e) {
+    lgpdError.value = e instanceof Error ? e.message : 'Não foi possível excluir a conta'
+  } finally {
+    lgpdBusy.value = false
+  }
+}
 
 // ---------- dados pessoais ----------
 const profile = reactive({
@@ -232,5 +277,19 @@ async function remove(field: 'icon' | 'banner') {
       <button class="btn-primary" :disabled="pwBusy">{{ pwBusy ? 'Salvando…' : 'Alterar senha' }}</button>
     </form>
 
+    <section class="card mt-6 space-y-4 p-6">
+      <h2 class="text-lg font-bold">Seus dados e privacidade</h2>
+      <p class="text-sm text-ink-soft">
+        Você pode baixar uma cópia dos seus dados ou excluir a conta. Veja a
+        <RouterLink :to="{ name: 'privacy' }" class="font-semibold text-heading underline">Política de privacidade</RouterLink>.
+      </p>
+      <ErrorMessage v-if="lgpdError" :message="lgpdError" />
+      <button type="button" class="btn-secondary" :disabled="lgpdBusy" @click="downloadData">Baixar meus dados (JSON)</button>
+      <form class="space-y-3 border-t border-line pt-4" @submit.prevent="deleteAccount">
+        <label class="label" for="del-pw">Para excluir a conta, confirme sua senha</label>
+        <input id="del-pw" v-model="deletePassword" class="input sm:max-w-sm" type="password" autocomplete="current-password" required />
+        <div><button class="btn-danger" :disabled="lgpdBusy">Excluir minha conta</button></div>
+      </form>
+    </section>
   </section>
 </template>

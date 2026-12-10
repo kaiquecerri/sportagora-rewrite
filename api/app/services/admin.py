@@ -19,7 +19,6 @@ from app.core.passwords import check_strength
 from app.core.security import hash_password
 from app.models import (
     AccountStatus,
-    AuthToken,
     Event,
     PermissionType,
     Registration,
@@ -38,6 +37,7 @@ from app.schemas.admin import (
     OwnerRead,
 )
 from app.services.events import _escape_like
+from app.services.users import erase_user
 
 COUNT_CAP = 10_000
 
@@ -156,19 +156,7 @@ def delete_user(db: Session, admin: User, user_id: int) -> list[str | None]:
     user = get_user(db, user_id)
     if user.id == admin.id:
         raise AdminSelfActionError("Você não pode excluir a própria conta")
-    old = [user.icon, user.banner]
-    user.status = AccountStatus.EXCLUIDA
-    user.deleted_at = datetime.now(UTC)
-    user.name = "Usuário removido"
-    user.email = f"removido+{user.id}@removido.invalid"
-    user.icon = user.banner = None
-    user.birth_date = None
-    user.password_hash = hash_password(f"x-{user.id}-{datetime.now(UTC).timestamp()}")  # inutiliza a senha
-    db.query(AuthToken).filter(AuthToken.user_id == user.id).delete()
-    # os eventos dela saem do ar
-    db.query(Event).filter(Event.user_id == user.id).update({"active": False})
-    db.flush()
-    return old
+    return erase_user(db, user)
 
 
 # ---------- eventos ----------

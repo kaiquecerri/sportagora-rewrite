@@ -97,3 +97,7 @@ class SportNameTakenError(AppError):
 
 class SportInUseError(AppError):
     """O esporte tem eventos e não pode ser excluído."""
+class LastAdminError(AppError):
+    """O único administrador tentou excluir a própria conta."""
+
+

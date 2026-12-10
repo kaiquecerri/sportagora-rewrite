@@ -50,6 +50,9 @@ export const api = {
     request<void>('/users/me/password', { method: 'POST', body: { current_password, new_password } }),
   becomeOrganizer: () => request<User>('/users/me/organizer', { method: 'POST' }),
   removeMyImage: (field: 'icon' | 'banner') => request<User>(`/users/me/${field}`, { method: 'DELETE' }),
+  exportMyData: () => request<Record<string, unknown>>('/users/me/export'),
+  deleteMyAccount: (password: string) =>
+    request<void>('/users/me/delete', { method: 'POST', body: { password } }),
 
   // administração (só administrador)
   adminStats: () => request<AdminStats>('/admin/stats'),

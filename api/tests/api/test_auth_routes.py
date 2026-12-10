@@ -10,7 +10,7 @@ VALID = {
     "name": "Maria Silva",
     "email": "maria@teste.com",
     "password": "senha-forte-123",
-    "birth_date": "2000-01-01",
+    "birth_date": "2000-01-01", "accept_terms": True,
 }
 
 

@@ -40,7 +40,7 @@ def _auth(user):
 
 # ---------- confirmação de e-mail ----------
 def test_full_signup_flow_with_email_confirmation(client, db):
-    body = {"name": "Maria Silva", "email": "maria@teste.com", "password": PW, "birth_date": "2000-01-01"}
+    body = {"name": "Maria Silva", "email": "maria@teste.com", "password": PW, "birth_date": "2000-01-01", "accept_terms": True}
     assert client.post("/auth/register", json=body).status_code == 202
     mail = mailer.outbox[-1]
     assert mail.to == "maria@teste.com" and "Confirme" in mail.subject
@@ -51,14 +51,14 @@ def test_full_signup_flow_with_email_confirmation(client, db):
 
 
 def test_token_is_stored_hashed_only(client, db):
-    client.post("/auth/register", json={"name": "Maria Silva", "email": "m@teste.com", "password": PW, "birth_date": "2000-01-01"})
+    client.post("/auth/register", json={"name": "Maria Silva", "email": "m@teste.com", "password": PW, "birth_date": "2000-01-01", "accept_terms": True})
     token = _token_from(mailer.outbox[-1])
     stored = db.scalars(select(AuthToken)).all()
     assert stored and all(token not in t.token_hash and len(t.token_hash) == 64 for t in stored)
 
 
 def test_verification_link_works_only_once(client, db):
-    client.post("/auth/register", json={"name": "Maria Silva", "email": "m@teste.com", "password": PW, "birth_date": "2000-01-01"})
+    client.post("/auth/register", json={"name": "Maria Silva", "email": "m@teste.com", "password": PW, "birth_date": "2000-01-01", "accept_terms": True})
     token = _token_from(mailer.outbox[-1])
     assert client.post("/auth/verify-email", json={"token": token}).status_code == 204
     assert client.post("/auth/verify-email", json={"token": token}).status_code == 400
@@ -67,14 +67,14 @@ def test_verification_link_works_only_once(client, db):
 def test_garbage_and_expired_links_are_rejected(client, db):
     assert client.post("/auth/verify-email", json={"token": "x" * 40}).status_code == 400
     assert client.post("/auth/verify-email", json={"token": "curto"}).status_code == 422
-    client.post("/auth/register", json={"name": "Maria Silva", "email": "m@teste.com", "password": PW, "birth_date": "2000-01-01"})
+    client.post("/auth/register", json={"name": "Maria Silva", "email": "m@teste.com", "password": PW, "birth_date": "2000-01-01", "accept_terms": True})
     token = _token_from(mailer.outbox[-1])
     db.execute(text("UPDATE auth_tokens SET expires_at = now() - interval '1 minute'"))
     assert client.post("/auth/verify-email", json={"token": token}).status_code == 400
 
 
 def test_a_link_cannot_be_used_for_another_purpose(client, db):
-    client.post("/auth/register", json={"name": "Maria Silva", "email": "m@teste.com", "password": PW, "birth_date": "2000-01-01"})
+    client.post("/auth/register", json={"name": "Maria Silva", "email": "m@teste.com", "password": PW, "birth_date": "2000-01-01", "accept_terms": True})
     token = _token_from(mailer.outbox[-1])  # token de verificação
     r = client.post("/auth/reset-password", json={"token": token, "new_password": "outra-senha-987"})
     assert r.status_code == 400
@@ -225,7 +225,7 @@ def test_forgot_password_is_rate_limited_per_email(client, db):
 def test_register_is_rate_limited_per_ip(client):
     codes = []
     for i in range(12):
-        body = {"name": "Maria Silva", "email": f"m{i}@teste.com", "password": PW, "birth_date": "2000-01-01"}
+        body = {"name": "Maria Silva", "email": f"m{i}@teste.com", "password": PW, "birth_date": "2000-01-01", "accept_terms": True}
         codes.append(client.post("/auth/register", json=body).status_code)
     assert codes[:10] == [202] * 10 and codes[10] == 429
 
@@ -308,7 +308,7 @@ def test_auth_responses_are_not_cached_and_have_security_headers(client, db):
 
 
 def test_password_policy_blocks_common_and_personal_passwords(client):
-    base = {"name": "Maria Silva", "birth_date": "2000-01-01"}
+    base = {"name": "Maria Silva", "birth_date": "2000-01-01", "accept_terms": True}
     for pw in ("12345678", "password", "aaaaaaaa", "maria@teste.com", "maria123"):
         r = client.post("/auth/register", json={**base, "email": "maria@teste.com", "password": pw})
         assert r.status_code == 422, pw

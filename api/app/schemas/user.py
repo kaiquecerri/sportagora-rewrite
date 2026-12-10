@@ -67,6 +67,14 @@ class UserRegister(UserCreate):
     """
 
     birth_date: date
+    accept_terms: bool
+
+    @field_validator("accept_terms")
+    @classmethod
+    def must_accept(cls, value: bool) -> bool:
+        if not value:
+            raise ValueError("É preciso aceitar os Termos de uso e a Política de privacidade")
+        return value
 
 
 class UserUpdate(BaseModel):
@@ -82,6 +90,14 @@ class UserUpdate(BaseModel):
     @classmethod
     def birth_date_min_age(cls, value: date | None) -> date | None:
         return check_birth_date(value)
+
+
+class AccountDelete(BaseModel):
+    """Exclusão da própria conta: exige a senha (e a confirmação explícita)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    password: str = Field(min_length=1, max_length=128)
 
 
 class PasswordChange(BaseModel):

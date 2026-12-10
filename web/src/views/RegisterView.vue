@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { RouterLink } from 'vue-router'
 import AuthLayout from '@/components/AuthLayout.vue'
 import ErrorMessage from '@/components/ErrorMessage.vue'
 import { api } from '@/api'
@@ -11,6 +12,7 @@ const name = ref('')
 const email = ref('')
 const password = ref('')
 const birthDate = ref('')
+const acceptTerms = ref(false)
 
 // data máxima aceita: quem faz 14 anos hoje
 const maxBirth = (() => {
@@ -36,7 +38,7 @@ async function submit() {
   loading.value = true
   error.value = ''
   try {
-    sent.value = await auth.signUp({ name: name.value, email: email.value, password: password.value, birth_date: birthDate.value })
+    sent.value = await auth.signUp({ name: name.value, email: email.value, password: password.value, birth_date: birthDate.value, accept_terms: acceptTerms.value })
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'Não foi possível criar a conta'
   } finally {
@@ -101,8 +103,17 @@ async function submit() {
         />
         <p class="mt-1 text-xs text-ink-mute">Data de nascimento. É preciso ter pelo menos 14 anos.</p>
       </div>
+      <label class="mt-6 flex items-start gap-2 text-sm text-ink-soft">
+        <input v-model="acceptTerms" type="checkbox" class="mt-1 h-4 w-4 shrink-0 accent-brand-500" required />
+        <span>
+          Li e aceito os
+          <RouterLink :to="{ name: 'terms' }" target="_blank" class="font-semibold text-heading underline">Termos de uso</RouterLink>
+          e a
+          <RouterLink :to="{ name: 'privacy' }" target="_blank" class="font-semibold text-heading underline">Política de privacidade</RouterLink>.
+        </span>
+      </label>
       <button
-        class="mt-10 w-full rounded-2xl bg-brand-500 py-3.5 text-base font-semibold text-white transition hover:bg-brand-700 disabled:opacity-60"
+        class="mt-6 w-full rounded-2xl bg-brand-500 py-3.5 text-base font-semibold text-white transition hover:bg-brand-700 disabled:opacity-60"
         :disabled="loading"
       >
         {{ loading ? 'Criando…' : 'Registrar' }}

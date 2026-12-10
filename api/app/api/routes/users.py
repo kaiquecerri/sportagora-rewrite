@@ -8,16 +8,19 @@ from fastapi import (
     UploadFile,
     status,
 )
+from fastapi.responses import JSONResponse
 
 from app.api.deps import CurrentUser, DbSession
 from app.core.exceptions import (
     ImageTooLargeError,
     InvalidCredentialsError,
     InvalidImageError,
+    LastAdminError,
     WeakPasswordError,
 )
 from app.models import PermissionType
 from app.schemas import (
+    AccountDelete,
     EmailChangeIn,
     EventRead,
     Message,
@@ -64,6 +67,29 @@ def change_my_password(data: PasswordChange, user: CurrentUser, db: DbSession, b
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc))
     db.commit()
     background.add_task(send_email, mail)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get("/me/export")
+def export_my_data(user: CurrentUser, db: DbSession):
+    return JSONResponse(
+        users_service.export_data(db, user),
+        headers={"Content-Disposition": 'attachment; filename="meus-dados-sportagora.json"'},
+    )
+
+
+@router.post("/me/delete", status_code=status.HTTP_204_NO_CONTENT)
+def delete_my_account(data: AccountDelete, user: CurrentUser, db: DbSession):
+    try:
+        old = users_service.delete_own_account(db, user, data.password)
+    except InvalidCredentialsError:
+        db.commit()  # grava a falha contada
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="Senha incorreta")
+    except LastAdminError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc))
+    db.commit()
+    for path in old:
+        images.delete(path)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

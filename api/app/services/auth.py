@@ -53,6 +53,9 @@ def register_user(db: Session, data: UserCreate) -> User:
         password_hash=hash_password(data.password),
         birth_date=data.birth_date,
         status=AccountStatus.ATIVADA,
+        # o aceite dos Termos é validado no schema de cadastro; guardamos quando e qual versão
+        terms_accepted_at=datetime.now(UTC) if getattr(data, "accept_terms", False) else None,
+        terms_version=settings.terms_version if getattr(data, "accept_terms", False) else None,
         # email_verified_at fica vazio: a conta só entra depois de confirmar o e-mail
     )
 
