@@ -1,6 +1,7 @@
 from app.models.address import Address
 from app.models.auth import AuthToken, RateLimit, RefreshToken, TokenPurpose
 from app.models.event import Event
+from app.models.favorite import Favorite
 from app.models.notification import Notification
 from app.models.payment import Payment
 from app.models.place import Place, PlaceSport
@@ -17,6 +18,7 @@ __all__ = [
     "AuthToken",
     "Event",
     "EventReport",
+    "Favorite",
     "Notification",
     "Payment",
     "PermissionType",

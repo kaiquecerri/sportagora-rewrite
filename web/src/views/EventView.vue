@@ -99,6 +99,7 @@ async function joinQueue(ticket: Ticket) {
   try {
     await api.joinWaitlist(ticket.id)
     await loadWaitlist()
+    await loadFavorite()
   } catch (e) {
     waitError.value = e instanceof Error ? e.message : 'Não foi possível entrar na lista de espera'
     tickets.value = await api.listTickets(props.id).catch(() => tickets.value) // pode ter aberto vaga
@@ -207,6 +208,25 @@ async function removeEvent() {
   }
 }
 
+// ---------- favorito ----------
+const favorite = ref(false)
+async function loadFavorite() {
+  favorite.value = auth.isLoggedIn ? (await api.myFavorites().catch(() => [])).some((e) => e.id === props.id) : false
+}
+async function toggleFavorite() {
+  if (!auth.isLoggedIn) {
+    await router.push({ name: 'login', query: { redirect: route.fullPath } })
+    return
+  }
+  const next = !favorite.value
+  favorite.value = next
+  try {
+    await (next ? api.favoriteEvent(props.id) : api.unfavoriteEvent(props.id))
+  } catch {
+    favorite.value = !next
+  }
+}
+
 // ---------- compartilhar e agenda ----------
 const copied = ref(false)
 const calendarUrl = computed(() => `${import.meta.env.VITE_API_URL ?? '/api'}/events/${props.id}/calendar.ics`)
@@ -242,6 +262,9 @@ onMounted(load)
         <span class="rounded-full bg-accent-400 px-3 py-1 text-xs font-bold text-slate-900">{{ event.sport.name }}</span>
         <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-heading">{{ event.title }}</h1>
         <div class="mt-3 flex flex-wrap gap-2">
+          <button type="button" class="btn-secondary" :aria-pressed="favorite" @click="toggleFavorite">
+            {{ favorite ? '★ Favorito' : '☆ Favoritar' }}
+          </button>
           <button type="button" class="btn-secondary" @click="share">{{ copied ? 'Link copiado!' : 'Compartilhar' }}</button>
           <a :href="calendarUrl" class="btn-secondary" download>Adicionar ao calendário</a>
         </div>

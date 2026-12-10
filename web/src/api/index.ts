@@ -123,6 +123,9 @@ export const api = {
   register: (ticketId: number) =>
     request<Registration>(`/tickets/${ticketId}/registrations`, { method: 'POST' }),
   myRegistrations: () => request<Registration[]>('/users/me/registrations'),
+  myFavorites: () => request<EventItem[]>('/users/me/favorites'),
+  favoriteEvent: (id: number) => request<void>(`/events/${id}/favorite`, { method: 'PUT' }),
+  unfavoriteEvent: (id: number) => request<void>(`/events/${id}/favorite`, { method: 'DELETE' }),
   myWaitlist: () => request<WaitlistEntry[]>('/users/me/waitlist'),
   joinWaitlist: (ticketId: number) => request<WaitlistEntry>(`/tickets/${ticketId}/waitlist`, { method: 'POST' }),
   leaveWaitlist: (ticketId: number) => request<void>(`/tickets/${ticketId}/waitlist`, { method: 'DELETE' }),

@@ -2,7 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, Response, UploadFile, status
 
-from app.api.deps import CurrentOrganizer, DbSession
+from app.api.deps import CurrentOrganizer, CurrentUser, DbSession
 from app.core.exceptions import (
     EventAlreadyStartedError,
     EventNotFoundError,
@@ -16,6 +16,7 @@ from app.core.exceptions import (
 from app.schemas import EventCreate, EventFilters, EventPage, EventRead, EventUpdate
 from app.services import calendar as calendar_service
 from app.services import events as events_service
+from app.services import favorites as favorites_service
 from app.services import images, media
 
 router = APIRouter(prefix="/events", tags=["events"])
@@ -108,3 +109,27 @@ def upload_event_banner(event_id: int, file: UploadFile, user: CurrentOrganizer,
     db.commit()
     images.delete(old)
     return events_service.get_event(db, event_id)
+
+
+# ---------- favoritos ----------
+favorites_router = APIRouter(tags=["favorites"])
+
+
+@favorites_router.get("/users/me/favorites", response_model=list[EventRead])
+def my_favorites(user: CurrentUser, db: DbSession):
+    return favorites_service.my_events(db, user)
+
+
+@favorites_router.put("/events/{event_id}/favorite", status_code=status.HTTP_204_NO_CONTENT)
+def favorite_event(event_id: int, user: CurrentUser, db: DbSession):
+    try:
+        favorites_service.add(db, user, event_id)
+    except EventNotFoundError:
+        raise NOT_FOUND
+    db.commit()
+
+
+@favorites_router.delete("/events/{event_id}/favorite", status_code=status.HTTP_204_NO_CONTENT)
+def unfavorite_event(event_id: int, user: CurrentUser, db: DbSession):
+    favorites_service.remove(db, user, event_id)
+    db.commit()

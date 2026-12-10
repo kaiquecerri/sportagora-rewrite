@@ -51,6 +51,12 @@ export const routes = [
     meta: { requiresAuth: true },
   },
   {
+    path: '/me/favorites',
+    name: 'favorites',
+    component: () => import('@/views/FavoritesView.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
     path: '/me',
     name: 'profile',
     component: () => import('@/views/ProfileView.vue'),
