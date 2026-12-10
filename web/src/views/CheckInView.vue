@@ -68,6 +68,9 @@ const scanning = ref(false)
 const video = ref<HTMLVideoElement | null>(null)
 let stream: MediaStream | null = null
 let timer: number | undefined
+// depois de ler um QR a câmera pausa: senão ela lê o mesmo código de novo e o resultado vira "ingresso já utilizado"
+const SCAN_PAUSE_MS = 3000
+const pausedUntil = ref(0)
 
 async function startScan() {
   if (!Detector) return
@@ -85,10 +88,13 @@ async function startScan() {
   await video.value.play()
   const detector = new Detector({ formats: ['qr_code'] })
   timer = window.setInterval(async () => {
-    if (!video.value || busy.value) return
+    if (!video.value || busy.value || Date.now() < pausedUntil.value) return
     const found = await detector.detect(video.value).catch(() => [])
     const first = found[0]
-    if (first) await validate(first.rawValue)
+    if (!first) return
+    pausedUntil.value = Date.now() + SCAN_PAUSE_MS
+    await validate(first.rawValue)
+    pausedUntil.value = Date.now() + SCAN_PAUSE_MS // a pausa conta a partir da resposta, não da leitura
   }, 600)
 }
 
@@ -122,6 +128,7 @@ onBeforeUnmount(stopScan)
         <button v-if="!scanning" type="button" class="btn-secondary" @click="startScan">Ler QR code com a câmera</button>
         <div v-else class="space-y-2">
           <video ref="video" class="w-full max-w-sm rounded-xl bg-black" playsinline muted />
+          <p class="text-xs text-ink-mute">Depois de cada leitura a câmera pausa por 3 segundos.</p>
           <button type="button" class="btn-secondary" @click="stopScan">Parar câmera</button>
         </div>
       </div>

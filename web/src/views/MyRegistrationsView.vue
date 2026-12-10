@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { confirmDialog } from '@/lib/confirm'
-import { onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { api, type Registration, type RegistrationStatus } from '@/api'
 import ErrorMessage from '@/components/ErrorMessage.vue'
@@ -50,6 +50,30 @@ const badge: Record<RegistrationStatus, string> = {
   pago: 'bg-brand-soft text-heading',
   usado: 'bg-sunken text-ink-soft',
 }
+
+// com o QR aberto, confere a cada 5 s se a portaria já validou o ingresso
+const POLL_MS = 5000
+let poll: number | undefined
+
+async function refreshQuietly() {
+  try {
+    const fresh = await api.myRegistrations()
+    const was = registrations.value.find((r) => r.id === openId.value)
+    const now = fresh.find((r) => r.id === openId.value)
+    registrations.value = fresh
+    if (was && now && was.status !== 'usado' && now.status === 'usado') {
+      notice.value = 'Entrada confirmada na portaria. Bom evento!'
+    }
+  } catch {
+    // sem rede por um instante: tenta de novo no próximo ciclo
+  }
+}
+
+watch(openId, (id) => {
+  window.clearInterval(poll)
+  if (id !== null) poll = window.setInterval(refreshQuietly, POLL_MS)
+})
+onBeforeUnmount(() => window.clearInterval(poll))
 
 async function load() {
   try {
@@ -120,7 +144,10 @@ onMounted(load)
           </button>
           <button v-if="r.status !== 'usado'" class="btn-danger" @click="cancel(r)">Cancelar</button>
         </div>
-        <div v-if="r.code && openId === r.id" class="flex w-full flex-col items-center gap-2 border-t border-line pt-4">
+        <div v-if="r.status === 'usado' && openId === r.id" class="w-full border-t border-line pt-4 text-center">
+          <p class="font-semibold text-heading">Ingresso utilizado: entrada confirmada na portaria.</p>
+        </div>
+        <div v-else-if="r.code && openId === r.id" class="flex w-full flex-col items-center gap-2 border-t border-line pt-4">
           <QrCode :value="r.code" />
           <p class="text-sm text-ink-soft">Mostre este QR code na portaria.</p>
           <p class="break-all text-center font-mono text-xs text-ink-mute">{{ r.code }}</p>
