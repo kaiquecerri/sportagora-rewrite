@@ -126,6 +126,69 @@ def register(db: Session, user: User, ticket_id: int) -> tuple[Registration, Tic
     return registration, ticket, event
 
 
+class GroupRegistrationResult:
+    """Resultado de uma tentativa, dentro de uma compra em grupo, para um e-mail."""
+
+    def __init__(self, email: str, ok: bool, reason: str | None = None, registration_id: int | None = None):
+        self.email = email
+        self.ok = ok
+        self.reason = reason
+        self.registration_id = registration_id
+
+
+def register_group(db: Session, buyer: User, ticket_id: int, emails: list[str]) -> list[GroupRegistrationResult]:
+    """Reserva 1 ingresso deste tipo para cada e-mail da lista (precisam ter conta no Sport Agora).
+
+    Cada pessoa é responsável por pagar a própria vaga depois (ingresso pago já nasce com o prazo
+    de pagamento normal). Quem já está inscrito, não tem conta, ou chegou quando já esgotou,
+    aparece no resultado em vez de travar a compra inteira."""
+    from app.services import notifications
+
+    ticket = _lock_ticket(db, ticket_id)
+    event = _event_of(db, ticket)
+    if event.ends_at <= _now():
+        raise EventClosedError("O evento já terminou")
+    if ticket.value > 0:
+        from app.services import payments
+
+        payments.release_expired(db, ticket.id)
+
+    results = []
+    for raw_email in emails:
+        email = raw_email.strip().lower()
+        attendee = db.scalar(select(User).where(User.email == email))
+        if attendee is None:
+            results.append(GroupRegistrationResult(email, False, "sem conta no Sport Agora"))
+            continue
+        already = db.scalar(
+            select(Registration.id)
+            .join(Ticket, Registration.ticket_id == Ticket.id)
+            .where(Registration.user_id == attendee.id, Ticket.event_id == event.id)
+            .limit(1)
+        )
+        if already is not None:
+            results.append(GroupRegistrationResult(email, False, "já estava inscrito"))
+            continue
+        if ticket.sold >= ticket.quantity:
+            results.append(GroupRegistrationResult(email, False, "esgotou durante a compra"))
+            continue
+        registration = create_registration(db, attendee, ticket)
+        if ticket.value == 0:
+            notifications.notify(
+                db, attendee.id, "Inscrição confirmada",
+                f"{buyer.name} te inscreveu em {event.title}. Seu QR code está em Meus ingressos.",
+                "/me/registrations",
+            )
+        else:
+            notifications.notify(
+                db, attendee.id, "Vaga reservada para você",
+                f"{buyer.name} reservou uma vaga para você em {event.title}. Pague em Meus ingressos para garantir.",
+                "/me/registrations",
+            )
+        results.append(GroupRegistrationResult(email, True, registration_id=registration.id))
+    return results
+
+
 def has_registration(db: Session, user_id: int, event_id: int) -> bool:
     return (
         db.scalar(

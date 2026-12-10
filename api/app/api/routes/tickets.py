@@ -19,6 +19,8 @@ from app.schemas import (
     AttendeeRead,
     CheckInIn,
     CheckInResult,
+    GroupRegistrationIn,
+    GroupRegistrationItem,
     RegistrationRead,
     TicketCreate,
     TicketRead,
@@ -90,6 +92,26 @@ def register(ticket_id: int, user: CurrentUser, db: DbSession):
     result = RegistrationRead.build(registration, ticket, event)
     db.commit()  # solta o lock da linha do ingresso
     return result
+
+
+@router.post(
+    "/tickets/{ticket_id}/registrations/group",
+    response_model=list[GroupRegistrationItem],
+    status_code=status.HTTP_201_CREATED,
+)
+def register_group(ticket_id: int, data: GroupRegistrationIn, user: CurrentUser, db: DbSession):
+    """Reserva 1 vaga para cada e-mail da lista (cada amigo precisa já ter conta no Sport Agora)."""
+    try:
+        results = tickets_service.register_group(db, user, ticket_id, data.emails)
+    except TicketNotFoundError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Ingresso não encontrado")
+    except EventClosedError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc))
+    db.commit()
+    return [
+        GroupRegistrationItem(email=r.email, ok=r.ok, reason=r.reason, registration_id=r.registration_id)
+        for r in results
+    ]
 
 
 @router.post("/events/{event_id}/check-in", response_model=CheckInResult)

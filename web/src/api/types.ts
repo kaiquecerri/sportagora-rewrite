@@ -259,6 +259,13 @@ export interface Registration {
   status: RegistrationStatus
 }
 
+export interface GroupRegistrationItem {
+  email: string
+  ok: boolean
+  reason: string | null
+  registration_id: number | null
+}
+
 export interface CheckInResult {
   attendee_name: string
   ticket_name: string

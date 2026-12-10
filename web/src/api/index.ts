@@ -26,6 +26,7 @@ import type {
   Message,
   Attendee,
   CheckInResult,
+  GroupRegistrationItem,
   Registration,
   SignUpInput,
   Sport,
@@ -139,6 +140,11 @@ export const api = {
     request<Ticket>(`/tickets/${ticketId}`, { method: 'PATCH', body: data }),
   register: (ticketId: number) =>
     request<Registration>(`/tickets/${ticketId}/registrations`, { method: 'POST' }),
+  registerGroup: (ticketId: number, emails: string[]) =>
+    request<GroupRegistrationItem[]>(`/tickets/${ticketId}/registrations/group`, {
+      method: 'POST',
+      body: { emails },
+    }),
   myRegistrations: () => request<Registration[]>('/users/me/registrations'),
   eventReviews: (id: number) => request<ReviewSummary>(`/events/${id}/reviews`),
   myReview: (id: number) => request<MyReview>(`/events/${id}/reviews/me`),

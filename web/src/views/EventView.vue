@@ -1,7 +1,17 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { api, type EventItem, type Coupon, type MyReview, type ReportReason, type ReviewSummary, type Ticket, type WaitlistEntry } from '@/api'
+import {
+  api,
+  type EventItem,
+  type Coupon,
+  type GroupRegistrationItem,
+  type MyReview,
+  type ReportReason,
+  type ReviewSummary,
+  type Ticket,
+  type WaitlistEntry,
+} from '@/api'
 import { confirmDialog } from '@/lib/confirm'
 import ErrorMessage from '@/components/ErrorMessage.vue'
 import EventBanner from '@/components/EventBanner.vue'
@@ -21,6 +31,39 @@ const error = ref('')
 const actionError = ref('')
 const success = ref('')
 const busyTicket = ref<number | null>(null)
+
+// ---------- compra em grupo ----------
+const groupOpenTicket = ref<number | null>(null)
+const groupEmails = ref('')
+const groupBusy = ref(false)
+const groupResults = ref<GroupRegistrationItem[]>([])
+const groupError = ref('')
+
+function toggleGroupForm(ticket: Ticket) {
+  groupOpenTicket.value = groupOpenTicket.value === ticket.id ? null : ticket.id
+  groupEmails.value = ''
+  groupResults.value = []
+  groupError.value = ''
+}
+
+async function submitGroup(ticket: Ticket) {
+  const emails = groupEmails.value
+    .split(/[\n,;]+/)
+    .map((e) => e.trim())
+    .filter(Boolean)
+  if (!emails.length) return
+  groupBusy.value = true
+  groupError.value = ''
+  try {
+    groupResults.value = await api.registerGroup(ticket.id, emails)
+    tickets.value = await api.listTickets(props.id)
+    await loadMine()
+  } catch (e) {
+    groupError.value = e instanceof Error ? e.message : 'Não foi possível concluir a compra em grupo'
+  } finally {
+    groupBusy.value = false
+  }
+}
 
 // ---------- denúncia ----------
 const reporting = ref(false)
@@ -477,8 +520,42 @@ onMounted(load)
               >
                 {{ ended ? 'Encerrado' : busyTicket === ticket.id ? '…' : 'Inscrever-se' }}
               </button>
+              <button
+                v-if="!ended && ticket.available > 0"
+                type="button"
+                class="btn-secondary"
+                @click="toggleGroupForm(ticket)"
+              >
+                Comprar para o grupo
+              </button>
               <button v-if="isOwner" type="button" class="btn-secondary" @click="startEdit(ticket)">Editar ingresso</button>
             </div>
+            <form
+              v-if="groupOpenTicket === ticket.id"
+              class="mt-3 w-full rounded-xl bg-sunken p-3"
+              @submit.prevent="submitGroup(ticket)"
+            >
+              <label class="label" :for="`group-emails-${ticket.id}`">
+                E-mails dos amigos (um por linha ou separados por vírgula) — cada um precisa já ter conta no Sport Agora
+              </label>
+              <textarea
+                :id="`group-emails-${ticket.id}`"
+                v-model="groupEmails"
+                class="input mt-1 w-full"
+                rows="3"
+                placeholder="amiga@exemplo.com, amigo@exemplo.com"
+              />
+              <ErrorMessage v-if="groupError" :message="groupError" class="mt-2" />
+              <ul v-if="groupResults.length" class="mt-2 space-y-1 text-sm">
+                <li v-for="r in groupResults" :key="r.email" :class="r.ok ? 'text-ink-soft' : 'text-red-700 dark:text-red-300'">
+                  {{ r.email }}: {{ r.ok ? 'vaga reservada ✓' : r.reason }}
+                </li>
+              </ul>
+              <div class="mt-2 flex gap-2">
+                <button class="btn-primary" :disabled="groupBusy">{{ groupBusy ? '…' : 'Reservar vagas' }}</button>
+                <button type="button" class="btn-secondary" @click="toggleGroupForm(ticket)">Fechar</button>
+              </div>
+            </form>
            </div>
           </li>
         </ul>

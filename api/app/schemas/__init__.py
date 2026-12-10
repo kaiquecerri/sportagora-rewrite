@@ -20,6 +20,8 @@ from app.schemas.registration import (
     AttendeeRead,
     CheckInIn,
     CheckInResult,
+    GroupRegistrationIn,
+    GroupRegistrationItem,
     PaymentCheckout,
     RegistrationRead,
 )
@@ -53,6 +55,8 @@ __all__ = [
     "EventPage",
     "EventRead",
     "EventUpdate",
+    "GroupRegistrationIn",
+    "GroupRegistrationItem",
     "LinkToken",
     "Message",
     "MyPlan",

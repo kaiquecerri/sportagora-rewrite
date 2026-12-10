@@ -64,6 +64,19 @@ class RegistrationRead(BaseModel):
         )
 
 
+class GroupRegistrationIn(BaseModel):
+    """Compra em grupo: 1 vaga para cada e-mail (cada um já precisa ter conta no Sport Agora)."""
+
+    emails: list[str] = Field(min_length=1, max_length=20)
+
+
+class GroupRegistrationItem(BaseModel):
+    email: str
+    ok: bool
+    reason: str | None = None
+    registration_id: int | None = None
+
+
 class PaymentCheckout(BaseModel):
     payment_id: int | None = None  # None: cupom de 100%, nada a pagar
     checkout_url: str | None = None
