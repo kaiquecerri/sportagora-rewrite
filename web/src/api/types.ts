@@ -125,6 +125,25 @@ export interface Dashboard {
   last_days: { day: string; count: number }[]
 }
 
+export interface ReviewItem {
+  rating: number
+  comment: string | null
+  author: string
+  created_at: string
+}
+
+export interface ReviewSummary {
+  average: number | null
+  count: number
+  items: ReviewItem[]
+}
+
+export interface MyReview {
+  can_review: boolean
+  rating: number | null
+  comment: string | null
+}
+
 export interface WaitlistEntry {
   ticket_id: number
   ticket_name: string

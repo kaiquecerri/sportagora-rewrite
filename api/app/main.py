@@ -18,6 +18,7 @@ from app.api.routes import (
     plans,
     registrations,
     reports,
+    reviews,
     seo,
     sports,
     tickets,
@@ -92,6 +93,7 @@ app.include_router(users.router)
 app.include_router(sports.router)
 app.include_router(events.router)
 app.include_router(events.favorites_router)
+app.include_router(reviews.router)
 app.include_router(tickets.router)
 app.include_router(registrations.router)
 app.include_router(payments.router)

@@ -28,6 +28,8 @@ import type {
   Sport,
   Ticket,
   TicketInput,
+  ReviewSummary,
+  MyReview,
   Dashboard,
   WaitlistEntry,
   Token,
@@ -126,6 +128,11 @@ export const api = {
   register: (ticketId: number) =>
     request<Registration>(`/tickets/${ticketId}/registrations`, { method: 'POST' }),
   myRegistrations: () => request<Registration[]>('/users/me/registrations'),
+  eventReviews: (id: number) => request<ReviewSummary>(`/events/${id}/reviews`),
+  myReview: (id: number) => request<MyReview>(`/events/${id}/reviews/me`),
+  saveReview: (id: number, data: { rating: number; comment?: string | null }) =>
+    request<void>(`/events/${id}/reviews/me`, { method: 'PUT', body: data }),
+  deleteReview: (id: number) => request<void>(`/events/${id}/reviews/me`, { method: 'DELETE' }),
   myDashboard: () => request<Dashboard>('/users/me/dashboard'),
   myFavorites: () => request<EventItem[]>('/users/me/favorites'),
   favoriteEvent: (id: number) => request<void>(`/events/${id}/favorite`, { method: 'PUT' }),

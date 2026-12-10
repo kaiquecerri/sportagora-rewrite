@@ -7,6 +7,7 @@ from app.models.payment import Payment
 from app.models.place import Place, PlaceSport
 from app.models.registration import Registration
 from app.models.report import EventReport
+from app.models.review import Review
 from app.models.sport import Sport
 from app.models.ticket import Ticket
 from app.models.user import AccountStatus, PermissionType, User
@@ -27,6 +28,7 @@ __all__ = [
     "RateLimit",
     "RefreshToken",
     "Registration",
+    "Review",
     "Sport",
     "Ticket",
     "TokenPurpose",

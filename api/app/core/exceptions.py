@@ -153,3 +153,7 @@ class SportNameTakenError(AppError):
 
 class SportInUseError(AppError):
     """O esporte tem eventos e não pode ser excluído."""
+
+
+class ReviewNotAllowedError(AppError):
+    """Só quem compareceu (check-in feito) a um evento já encerrado pode avaliá-lo."""

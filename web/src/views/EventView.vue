@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { api, type EventItem, type ReportReason, type Ticket, type WaitlistEntry } from '@/api'
+import { api, type EventItem, type MyReview, type ReportReason, type ReviewSummary, type Ticket, type WaitlistEntry } from '@/api'
 import { confirmDialog } from '@/lib/confirm'
 import ErrorMessage from '@/components/ErrorMessage.vue'
 import EventBanner from '@/components/EventBanner.vue'
@@ -100,6 +100,7 @@ async function joinQueue(ticket: Ticket) {
     await api.joinWaitlist(ticket.id)
     await loadWaitlist()
     await loadFavorite()
+    await loadReviews()
   } catch (e) {
     waitError.value = e instanceof Error ? e.message : 'Não foi possível entrar na lista de espera'
     tickets.value = await api.listTickets(props.id).catch(() => tickets.value) // pode ter aberto vaga
@@ -207,6 +208,51 @@ async function removeEvent() {
     actionError.value = e instanceof Error ? e.message : 'Não foi possível desativar o evento'
   }
 }
+
+// ---------- avaliações ----------
+const reviews = ref<ReviewSummary | null>(null)
+const myReview = ref<MyReview | null>(null)
+const reviewForm = reactive({ rating: 0, comment: '' })
+const reviewBusy = ref(false)
+const reviewError = ref('')
+
+async function loadReviews() {
+  reviews.value = await api.eventReviews(props.id).catch(() => null)
+  myReview.value = auth.isLoggedIn ? await api.myReview(props.id).catch(() => null) : null
+  reviewForm.rating = myReview.value?.rating ?? 0
+  reviewForm.comment = myReview.value?.comment ?? ''
+}
+
+async function submitReview() {
+  if (!reviewForm.rating) {
+    reviewError.value = 'Escolha de 1 a 5 estrelas'
+    return
+  }
+  reviewBusy.value = true
+  reviewError.value = ''
+  try {
+    await api.saveReview(props.id, { rating: reviewForm.rating, comment: reviewForm.comment || null })
+    await loadReviews()
+  } catch (e) {
+    reviewError.value = e instanceof Error ? e.message : 'Não foi possível salvar a avaliação'
+  } finally {
+    reviewBusy.value = false
+  }
+}
+
+async function removeReview() {
+  reviewBusy.value = true
+  try {
+    await api.deleteReview(props.id)
+    await loadReviews()
+  } catch (e) {
+    reviewError.value = e instanceof Error ? e.message : 'Não foi possível remover a avaliação'
+  } finally {
+    reviewBusy.value = false
+  }
+}
+
+const stars = (n: number) => '★'.repeat(n) + '☆'.repeat(5 - n)
 
 // ---------- repetir evento ----------
 const repeat = reactive({ open: false, frequency: 'semanal' as 'semanal' | 'quinzenal' | 'mensal', count: 4 })
@@ -362,6 +408,39 @@ onMounted(load)
        </div>
       </li>
     </ul>
+
+    <section v-if="reviews && (reviews.count > 0 || myReview?.can_review)" class="mt-10" aria-labelledby="reviews-title">
+      <h2 id="reviews-title" class="text-xl font-bold text-heading">
+        Avaliações
+        <span v-if="reviews.average" class="ml-2 text-base font-semibold text-ink-soft">
+          <span class="text-accent-500" aria-hidden="true">★</span> {{ reviews.average.toFixed(1) }} ({{ reviews.count }})
+        </span>
+      </h2>
+      <form v-if="myReview?.can_review" class="card mt-3 space-y-3 p-4" @submit.prevent="submitReview">
+        <p class="font-semibold">{{ myReview.rating ? 'Sua avaliação' : 'Você participou: avalie o evento' }}</p>
+        <div class="flex gap-1" role="radiogroup" aria-label="Nota">
+          <button
+            v-for="n in 5" :key="n" type="button" role="radio" :aria-checked="reviewForm.rating === n"
+            :aria-label="`${n} estrela${n > 1 ? 's' : ''}`"
+            class="text-3xl leading-none" :class="n <= reviewForm.rating ? 'text-accent-500' : 'text-ink-mute'"
+            @click="reviewForm.rating = n"
+          >★</button>
+        </div>
+        <textarea v-model="reviewForm.comment" class="input" rows="3" maxlength="500" placeholder="Conte como foi (opcional)" aria-label="Comentário" />
+        <ErrorMessage v-if="reviewError" :message="reviewError" />
+        <div class="flex gap-2">
+          <button class="btn-primary" :disabled="reviewBusy">Salvar avaliação</button>
+          <button v-if="myReview.rating" type="button" class="btn-secondary" :disabled="reviewBusy" @click="removeReview">Remover</button>
+        </div>
+      </form>
+      <ul class="mt-3 space-y-3">
+        <li v-for="(r, i) in reviews.items" :key="i" class="card p-4">
+          <p class="text-accent-500" :aria-label="`${r.rating} de 5 estrelas`">{{ stars(r.rating) }}</p>
+          <p v-if="r.comment" class="mt-1 whitespace-pre-line text-ink-soft">{{ r.comment }}</p>
+          <p class="mt-1 text-xs text-ink-mute">{{ r.author }} · {{ formatDateTime(r.created_at) }}</p>
+        </li>
+      </ul>
+    </section>
 
     <section v-if="isOwner" class="card mt-10 space-y-4 p-5">
       <h2 class="text-lg font-bold">Gerenciar evento</h2>
