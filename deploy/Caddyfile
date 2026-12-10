@@ -36,6 +36,17 @@
 		reverse_proxy api:8000
 	}
 
+	# Robôs (Google, WhatsApp, Facebook…) recebem uma página de evento já pronta, com título, descrição,
+	# Open Graph e dados estruturados: o app é renderizado no navegador e eles não executam o JavaScript.
+	@bot_event {
+		path_regexp ev ^/events/([0-9]+)$
+		header_regexp ua User-Agent (?i)(googlebot|bingbot|duckduckbot|yandexbot|baiduspider|applebot|facebookexternalhit|facebot|twitterbot|linkedinbot|slackbot|whatsapp|telegrambot|discordbot|pinterest)
+	}
+	handle @bot_event {
+		rewrite * /seo/events/{re.ev.1}
+		reverse_proxy api:8000
+	}
+
 	# rotas do front (SPA): caem no index.html com status 200
 	@spa path / /events /events/* /me /me/* /login /register /admin /admin/* /pratique /planos /termos /privacidade /notificacoes /pay/* /forgot-password /reset-password /verify-email /confirm-email
 	handle @spa {
