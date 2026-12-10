@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
-import { api, type ReferralInfo } from '@/api'
+import { api, type Badge, type ReferralInfo } from '@/api'
 import ErrorMessage from '@/components/ErrorMessage.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
 import ImageUpload from '@/components/ImageUpload.vue'
@@ -29,7 +29,11 @@ onMounted(async () => {
   } catch {
     // o cartão de indicação é opcional: o resto do perfil funciona sem ele
   }
+  badges.value = await api.myBadges().catch(() => [])
 })
+
+// ---------- selos de participação ----------
+const badges = ref<Badge[]>([])
 
 async function copyReferralLink() {
   await navigator.clipboard.writeText(referralLink.value)
@@ -300,6 +304,23 @@ async function remove(field: 'icon' | 'banner') {
       <p class="text-xs text-ink-mute">Mínimo de 8 caracteres, sem ser uma senha comum nem parecida com seu e-mail. Ao trocar, todas as sessões são encerradas.</p>
       <button class="btn-primary" :disabled="pwBusy">{{ pwBusy ? 'Salvando…' : 'Alterar senha' }}</button>
     </form>
+
+    <section v-if="badges.length" class="card mt-6 space-y-3 p-6">
+      <h2 class="text-lg font-bold">Selos de participação</h2>
+      <p class="text-sm text-ink-soft">Desbloqueados conforme você comparece aos eventos (check-in na entrada).</p>
+      <div class="flex flex-wrap gap-3">
+        <div
+          v-for="b in badges"
+          :key="b.threshold"
+          class="flex w-28 flex-col items-center gap-1 rounded-xl border p-3 text-center"
+          :class="b.unlocked ? 'border-accent-400 bg-accent-50' : 'border-line opacity-40'"
+        >
+          <span class="text-3xl" aria-hidden="true">{{ b.icon }}</span>
+          <span class="text-xs font-semibold text-heading">{{ b.name }}</span>
+          <span class="text-xs text-ink-mute">{{ b.threshold }} evento{{ b.threshold > 1 ? 's' : '' }}</span>
+        </div>
+      </div>
+    </section>
 
     <section class="card mt-6 space-y-3 p-6">
       <h2 class="text-lg font-bold">🎁 Indique e ganhe</h2>

@@ -47,6 +47,13 @@ export interface Organizer {
   following: boolean
 }
 
+export interface Badge {
+  threshold: number
+  name: string
+  icon: string
+  unlocked: boolean
+}
+
 export interface EventQuestion {
   id: number
   user_id: number

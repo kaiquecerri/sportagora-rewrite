@@ -19,6 +19,7 @@ import type {
   AdminUserInput,
   EventFilters,
   EventInput,
+  Badge,
   EventItem,
   EventQuestion,
   Organizer,
@@ -178,6 +179,7 @@ export const api = {
     request<SavedSearch>('/users/me/saved-searches', { method: 'POST', body: JSON.stringify(data) }),
   deleteSavedSearch: (id: number) => request<void>(`/users/me/saved-searches/${id}`, { method: 'DELETE' }),
   getMyReferral: () => request<ReferralInfo>('/users/me/referral'),
+  myBadges: () => request<Badge[]>('/users/me/badges'),
   listQuestions: (eventId: number) => request<EventQuestion[]>(`/events/${eventId}/questions`),
   askQuestion: (eventId: number, question: string) =>
     request<EventQuestion>(`/events/${eventId}/questions`, { method: 'POST', body: JSON.stringify({ question }) }),
