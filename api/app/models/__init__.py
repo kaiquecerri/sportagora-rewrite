@@ -3,6 +3,7 @@ from app.models.auth import AuthToken, RateLimit, RefreshToken, TokenPurpose
 from app.models.coupon import Coupon
 from app.models.event import Event
 from app.models.favorite import Favorite
+from app.models.follow import Follow
 from app.models.notification import Notification
 from app.models.payment import Payment
 from app.models.payout import Payout
@@ -24,6 +25,7 @@ __all__ = [
     "Event",
     "EventReport",
     "Favorite",
+    "Follow",
     "Notification",
     "Payment",
     "Payout",

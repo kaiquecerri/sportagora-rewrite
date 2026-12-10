@@ -16,6 +16,7 @@ from app.schemas.event import (
     EventUpdate,
     RepeatIn,
 )
+from app.schemas.follow import OrganizerRead
 from app.schemas.registration import (
     AttendeeRead,
     CheckInIn,
@@ -68,6 +69,7 @@ __all__ = [
     "LinkToken",
     "Message",
     "MyPlan",
+    "OrganizerRead",
     "PasswordChange",
     "PaymentCheckout",
     "PlanCheckoutIn",

@@ -41,6 +41,12 @@ export interface AddressInput {
   complement?: string
 }
 
+export interface Organizer {
+  id: number
+  name: string
+  following: boolean
+}
+
 export interface EventItem {
   id: number
   user_id: number

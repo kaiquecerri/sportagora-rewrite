@@ -138,7 +138,18 @@ def create_event(db: Session, owner: User, data: EventCreate) -> Event:
     )
     db.add(event)
     db.flush()
+    _notify_followers(db, owner, event)
     return event
+
+
+def _notify_followers(db: Session, owner: User, event: Event) -> None:
+    from app.services import follows, notifications
+
+    for follower_id in follows.follower_ids(db, owner.id):
+        notifications.notify(
+            db, follower_id, f"Novo evento de {owner.name}",
+            f"{owner.name} publicou \"{event.title}\". Dá uma olhada!", f"/events/{event.id}",
+        )
 
 
 def get_event(db: Session, event_id: int) -> Event:

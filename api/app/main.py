@@ -15,6 +15,7 @@ from app.api.routes import (
     auth,
     coupons,
     events,
+    follows,
     notifications,
     payments,
     places,
@@ -117,6 +118,7 @@ app.include_router(users.router)
 app.include_router(sports.router)
 app.include_router(events.router)
 app.include_router(events.favorites_router)
+app.include_router(follows.router)
 app.include_router(reviews.router)
 app.include_router(coupons.router)
 app.include_router(tickets.router)

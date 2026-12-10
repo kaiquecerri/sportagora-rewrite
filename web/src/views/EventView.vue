@@ -7,6 +7,7 @@ import {
   type Coupon,
   type GroupRegistrationItem,
   type MyReview,
+  type Organizer,
   type ReportReason,
   type ReviewSummary,
   type Ticket,
@@ -256,11 +257,46 @@ async function load() {
     const [ev, tk] = await Promise.all([api.getEvent(props.id), api.listTickets(props.id)])
     event.value = ev
     tickets.value = tk
-    await loadWaitlist()
+    await Promise.all([loadWaitlist(), loadOrganizer()])
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'Erro ao carregar o evento'
   } finally {
     loading.value = false
+  }
+}
+
+// ---------- seguir organizador ----------
+const organizer = ref<Organizer | null>(null)
+const followBusy = ref(false)
+
+async function loadOrganizer() {
+  if (!event.value) return
+  organizer.value = await api.getOrganizer(event.value.user_id).catch(() => null)
+  if (organizer.value && auth.isLoggedIn && auth.user?.id !== event.value.user_id) {
+    const status = await api.followStatus(event.value.user_id).catch(() => null)
+    if (status) organizer.value.following = status.following
+  }
+}
+
+async function toggleFollow() {
+  if (!auth.isLoggedIn) {
+    await router.push({ name: 'login', query: { redirect: route.fullPath } })
+    return
+  }
+  if (!organizer.value) return
+  followBusy.value = true
+  try {
+    if (organizer.value.following) {
+      await api.unfollowOrganizer(organizer.value.id)
+      organizer.value.following = false
+    } else {
+      await api.followOrganizer(organizer.value.id)
+      organizer.value.following = true
+    }
+  } catch (e) {
+    actionError.value = e instanceof Error ? e.message : 'Não foi possível atualizar'
+  } finally {
+    followBusy.value = false
   }
 }
 
@@ -514,6 +550,18 @@ onMounted(load)
        <div>
         <span class="rounded-full bg-accent-400 px-3 py-1 text-xs font-bold text-slate-900">{{ event.sport.name }}</span>
         <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-heading">{{ event.title }}</h1>
+        <p v-if="organizer" class="mt-1 flex items-center gap-2 text-sm text-ink-soft">
+          Organizado por <strong>{{ organizer.name }}</strong>
+          <button
+            v-if="auth.user?.id !== event.user_id"
+            type="button"
+            class="underline disabled:opacity-60"
+            :disabled="followBusy"
+            @click="toggleFollow"
+          >
+            {{ organizer.following ? 'Deixar de seguir' : 'Seguir organizador' }}
+          </button>
+        </p>
         <div class="mt-3 flex flex-wrap gap-2">
           <button type="button" class="btn-secondary" :aria-pressed="favorite" @click="toggleFavorite">
             {{ favorite ? '★ Favorito' : '☆ Favoritar' }}
