@@ -91,6 +91,14 @@ Modelo completo e comentado em [`deploy/.env.example`](deploy/.env.example).
 - Cada inscrição paga tem um código secreto de 32 caracteres, exibido como QR code no ingresso.
 - Tela de **Portaria** (`/events/:id/check-in`): escaneia pela câmera (quando o navegador suporta `BarcodeDetector`) ou digita o código; mostra a lista de inscritos e marca presença. Ingresso usado duas vezes ou não pago é recusado.
 
+### Favoritos, avaliações, cupons, eventos recorrentes e painel
+- **Favoritos:** ☆ na página do evento e lista em *Favoritos* (menu da conta).
+- **Avaliações:** quem fez check-in, depois que o evento termina, dá de 1 a 5 estrelas e comenta; a média aparece no evento.
+- **Cupons:** o organizador cria códigos de desconto (%) por evento, com limite de usos e validade; o participante aplica em *Meus ingressos* antes de pagar. Cupom de 100 % confirma sem passar pelo Mercado Pago.
+- **Repetir evento:** cria cópias semanais, quinzenais ou mensais (até 12) com os mesmos ingressos, respeitando o limite do plano.
+- **Painel do organizador:** inscrições, presenças, fila e receita por evento, e gráfico dos últimos 14 dias.
+- **Testes ponta a ponta:** Playwright (`npm run e2e` em `web/`), também no CI.
+
 ### Lista de espera
 Quando um ingresso esgota, a pessoa entra na fila (`Entrar na lista de espera`, na página do evento) e vê a posição em *Meus ingressos*. Ao abrir uma vaga (cancelamento, estorno, reserva não paga que venceu, conta apagada ou organizador que aumentou a quantidade), o **primeiro da fila recebe a vaga automaticamente** e é avisado no site e por e-mail: grátis já fica inscrito; pago ganha uma reserva de 30 minutos para pagar (se não pagar, a vaga passa ao próximo). Ao conseguir a vaga, a pessoa sai das outras filas do mesmo evento.
 
@@ -172,4 +180,4 @@ docs/     guias de deploy e operação
 
 ## Roadmap
 
-Repasse automático aos organizadores, renovação automática de planos, lista de espera, favoritos, PWA/instalável, pré-renderização (SSR) para SEO por evento, testes e2e no CI e domínio próprio com SPF/DKIM (o SPF aparece como pendência no relatório de SEO: é um registro de DNS, não de código).
+Repasse automático aos organizadores (hoje é manual: `docs/operacao.md` §8), renovação automática de planos, PWA/instalável, reenvio de e-mails que falham e domínio próprio com SPF/DKIM (pendência de DNS, passo a passo em `docs/operacao.md` §6). Já entregues: lista de espera, favoritos, avaliações, cupons, eventos recorrentes, painel do organizador, páginas de evento pré-renderizadas para robôs e testes e2e no CI.

@@ -47,3 +47,64 @@ Estorno é `POST /v1/orders/{id}/refund` e a consulta é `GET /v1/orders/{id}`.
 ## 5. Rotina de atualização
 `git push` na `main` → CI (lint, testes com cobertura ≥ 95 %, front, build Docker) → deploy.
 As migrations rodam sozinhas na subida do container.
+
+## 6. E-mail de verdade com Amazon SES (passo a passo)
+O site envia por SMTP (`MAIL_BACKEND=smtp`). O SES é barato (US$ 0,10 por mil e-mails) e entrega bem **se** o domínio estiver autenticado.
+
+1. **Verifique o domínio** (SES > Identities > Create identity > Domain, na mesma região da EC2, ex.: `sa-east-1`).
+   Marque **Easy DKIM**. O SES mostra 3 registros CNAME: crie-os no DNS do domínio.
+2. **SPF:** registro TXT no domínio: `v=spf1 include:amazonses.com ~all` (se já houver SPF, acrescente só o `include:`).
+3. **DMARC:** registro TXT em `_dmarc.SEU_DOMINIO`: `v=DMARC1; p=none; rua=mailto:voce@seu-dominio` (depois de 2 semanas sem
+   problemas, suba para `p=quarantine`).
+4. **Saia do sandbox:** SES > Account dashboard > *Request production access* (conta nova só envia para e-mails verificados até isso).
+5. **Credenciais SMTP:** SES > SMTP settings > *Create SMTP credentials* (gera usuário e senha SMTP; não são as chaves da AWS).
+6. No `.env` do servidor:
+   ```
+   MAIL_BACKEND=smtp
+   MAIL_FROM=Sport Agora <nao-responda@SEU_DOMINIO>
+   SMTP_HOST=email-smtp.sa-east-1.amazonaws.com
+   SMTP_PORT=587
+   SMTP_USER=...        # usuário SMTP do passo 5
+   SMTP_PASSWORD=...    # senha SMTP do passo 5
+   ```
+7. `docker compose up -d` e teste: crie uma conta nova e confira se o e-mail de confirmação chega (veja também o cabeçalho
+   do e-mail: `dkim=pass`, `spf=pass`, `dmarc=pass`). Acompanhe taxa de rejeição e reclamação no painel do SES (mantenha < 5 % / < 0,1 %).
+
+## 7. Mercado Pago em produção: checklist
+- [ ] `MP_ACCESS_TOKEN` é o de **produção** (painel > Credenciais > Produção) e `PAYMENT_PROVIDER=mercadopago`.
+- [ ] Aplicação com as credenciais de produção **ativadas** (o MP pede dados do negócio na primeira vez).
+- [ ] Webhook cadastrado no modo **Produção** com a URL `https://SEU_DOMINIO/api/payments/webhook?token=...` e evento *Order*.
+- [ ] `FRONTEND_URL` com `https://` (as URLs de retorno e os cookies seguros dependem disso).
+- [ ] Faça **uma compra real de baixo valor** (ex.: ingresso de R$ 1,00 criado por você) e confira: pedido aprovado no painel do MP,
+      ingresso liberado em *Meus ingressos*, e-mail "Pagamento confirmado". Depois peça o estorno pelo próprio site e confira o reembolso.
+- [ ] Cupons que deixam o valor entre R$ 0,01 e R$ 0,99 podem ser recusados pelo MP (valor mínimo): prefira cupons de 100 % ou que mantenham o valor ≥ R$ 1.
+- [ ] Veja `docker compose logs api` logo após a primeira venda real para garantir que nenhum erro de provedor apareceu.
+
+## 8. Repasse aos organizadores (processo manual, até automatizar)
+O dinheiro dos ingressos cai na conta Mercado Pago da plataforma. Enquanto não houver split automático:
+1. Defina a regra (ex.: repasse em até 7 dias após o evento, menos a taxa do MP e a comissão da plataforma, se houver).
+2. Para ver quanto cada organizador tem a receber, use o **Painel do organizador** (receita por evento) ou, para conferir como administrador:
+   ```sql
+   SELECT e.id, e.title, u.email AS organizador,
+          COUNT(*) FILTER (WHERE r.paid_at IS NOT NULL AND r.price_paid > 0) AS pagas,
+          COALESCE(SUM(r.price_paid) FILTER (WHERE r.paid_at IS NOT NULL), 0) AS bruto
+   FROM events e
+   JOIN users u ON u.id = e.user_id
+   JOIN tickets t ON t.event_id = e.id
+   LEFT JOIN registrations r ON r.ticket_id = t.id
+   WHERE e.ends_at < now() - interval '7 days'
+   GROUP BY e.id, u.email ORDER BY e.ends_at;
+   ```
+3. Pague por Pix e **registre** (planilha com evento, valor, data e comprovante). Estornos feitos depois do repasse precisam ser descontados do próximo.
+4. Quando o volume justificar, o caminho é o **Mercado Pago Marketplace** (cada organizador conecta a própria conta por OAuth e o MP divide o pagamento na hora). Exige mudar a criação da order para usar o token do vendedor.
+
+## 9. Testes ponta a ponta (Playwright)
+- No CI o job **e2e** sobe Postgres + API real, roda `python -m scripts.seed_e2e` e executa `web/e2e/*.spec.ts` no Chromium.
+- Local: com a API no ar (`docker compose up -d`), rode `cd api && python -m scripts.seed_e2e` (zera o estado dos eventos `[E2E]`) e depois `cd web && npm run e2e`.
+- Falhou no CI? Baixe o artefato **playwright-report** (traces e capturas de tela).
+
+## 10. SEO: páginas de evento para robôs
+O app é renderizado no navegador; Google/WhatsApp/Facebook nem sempre executam JavaScript. Por isso o Caddy detecta o
+User-Agent de robôs em `/events/<id>` e entrega o HTML pronto gerado pela API (`/seo/events/<id>`: título, descrição, Open Graph e
+JSON-LD `SportsEvent`). Pessoas continuam recebendo o app normal. Para testar: `curl -A "facebookexternalhit/1.1" https://SEU_DOMINIO/events/1`.
+Depois de atualizar o Caddyfile no servidor, rode `docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile`.
