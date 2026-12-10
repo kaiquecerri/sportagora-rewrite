@@ -1,0 +1,525 @@
+[
+  {
+    "name": "Parque Villa-Lobos",
+    "address": "Av. Prof. Fonseca Rodrigues, 2001 - Alto de Pinheiros",
+    "city": "São Paulo",
+    "uf": "SP",
+    "lat": -23.546284,
+    "lng": -46.723728,
+    "description": "Parque estadual com pista de cooper, ciclovia, quadras e campos. Confira horários e disponibilidade antes de ir.",
+    "sports": [
+      "Futebol",
+      "Futsal",
+      "Basquete",
+      "Corrida",
+      "Ciclismo"
+    ],
+    "osm": "way/23268044"
+  },
+  {
+    "name": "Vans Skatepark São Paulo (Parque Cândido Portinari)",
+    "address": "Boaçava",
+    "city": "São Paulo",
+    "uf": "SP",
+    "lat": -23.544375,
+    "lng": -46.730433,
+    "description": "Pista de skate pública anexa ao Parque Villa-Lobos. Confira horários e disponibilidade antes de ir.",
+    "sports": [
+      "Skate"
+    ],
+    "osm": "way/320142569"
+  },
+  {
+    "name": "Parque Ibirapuera",
+    "address": "Av. Pedro Álvares Cabral - Vila Mariana",
+    "city": "São Paulo",
+    "uf": "SP",
+    "lat": -23.587713,
+    "lng": -46.658521,
+    "description": "Maior parque urbano da capital: pistas de corrida e ciclovia. Confira horários e disponibilidade antes de ir.",
+    "sports": [
+      "Corrida",
+      "Ciclismo",
+      "Futebol"
+    ],
+    "osm": "way/125450993"
+  },
+  {
+    "name": "Ginásio do Ibirapuera (Geraldo José de Almeida)",
+    "address": "R. Manoel da Nóbrega, 1361 - Paraíso",
+    "city": "São Paulo",
+    "uf": "SP",
+    "lat": -23.577926,
+    "lng": -46.656134,
+    "description": "Ginásio poliesportivo municipal usado por campeonatos de quadra. Confira horários e disponibilidade antes de ir.",
+    "sports": [
+      "Basquete",
+      "Vôlei",
+      "Handebol",
+      "Futsal"
+    ],
+    "osm": "way/33798359"
+  },
+  {
+    "name": "Centro Esportivo Tietê",
+    "address": "Av. Santos Dumont, 843 - Luz",
+    "city": "São Paulo",
+    "uf": "SP",
+    "lat": -23.520663,
+    "lng": -46.6313,
+    "description": "Centro esportivo municipal com quadras de tênis, ginásio e pista de atletismo. Confira horários e disponibilidade antes de ir.",
+    "sports": [
+      "Tênis",
+      "Futsal",
+      "Basquete",
+      "Vôlei",
+      "Corrida"
+    ],
+    "osm": "node/5257501089"
+  },
+  {
+    "name": "CERET - Centro de Esportes do Trabalhador",
+    "address": "Travessa Anésio Collepicolo - Vila Gomes Cardim",
+    "city": "São Paulo",
+    "uf": "SP",
+    "lat": -23.554616,
+    "lng": -46.559468,
+    "description": "Centro esportivo municipal no Tatuapé, conhecido pela grande piscina. Confira horários e disponibilidade antes de ir.",
+    "sports": [
+      "Natação",
+      "Futsal",
+      "Vôlei",
+      "Corrida"
+    ],
+    "osm": "node/2647917774"
+  },
+  {
+    "name": "Parque do Carmo",
+    "address": "Parque do Carmo",
+    "city": "São Paulo",
+    "uf": "SP",
+    "lat": -23.578708,
+    "lng": -46.458056,
+    "description": "Parque municipal na zona leste com pistas de caminhada e corrida. Confira horários e disponibilidade antes de ir.",
+    "sports": [
+      "Corrida",
+      "Ciclismo",
+      "Futebol"
+    ],
+    "osm": "relation/3049505"
+  },
+  {
+    "name": "Praça Franklin Roosevelt",
+    "address": "Vila Buarque",
+    "city": "São Paulo",
+    "uf": "SP",
+    "lat": -23.548695,
+    "lng": -46.646781,
+    "description": "Praça central tradicional entre skatistas da cidade. Confira horários e disponibilidade antes de ir.",
+    "sports": [
+      "Skate"
+    ],
+    "osm": "way/161217162"
+  },
+  {
+    "name": "Parque Municipal Dom José",
+    "address": "R. Ângela Mirella, 500 - Barueri",
+    "city": "Barueri",
+    "uf": "SP",
+    "lat": -23.497278,
+    "lng": -46.87459,
+    "description": "Parque com pista de skate e quadras poliesportivas. Confira horários e disponibilidade antes de ir.",
+    "sports": [
+      "Skate",
+      "Futsal",
+      "Basquete",
+      "Tênis",
+      "Vôlei"
+    ],
+    "osm": "way/637959170"
+  },
+  {
+    "name": "Arena Barueri",
+    "address": "Avenida Prefeito João Vilallobo Quero, 1001 - Conjunto Habitacional Mirante dos Altos",
+    "city": "Barueri",
+    "uf": "SP",
+    "lat": -23.512913,
+    "lng": -46.899516,
+    "description": "Estádio municipal de Barueri. Confira horários e disponibilidade antes de ir.",
+    "sports": [
+      "Futebol"
+    ],
+    "osm": "way/214491463"
+  },
+  {
+    "name": "Parque Imperial (Taddeo Cananéia)",
+    "address": "Parque Imperial",
+    "city": "Barueri",
+    "uf": "SP",
+    "lat": -23.491196,
+    "lng": -46.807156,
+    "description": "Parque municipal com pista de skate e equipamentos esportivos. Confira horários e disponibilidade antes de ir.",
+    "sports": [
+      "Skate",
+      "Futsal",
+      "Basquete"
+    ],
+    "osm": "way/1305306713"
+  },
+  {
+    "name": "Lagoa do Taquaral (Parque Portugal)",
+    "address": "Taquaral",
+    "city": "Campinas",
+    "uf": "SP",
+    "lat": -22.874427,
+    "lng": -47.048845,
+    "description": "Parque em torno da lagoa, com pista de caminhada e ciclovia. Confira horários e disponibilidade antes de ir.",
+    "sports": [
+      "Corrida",
+      "Ciclismo"
+    ],
+    "osm": "relation/17154522"
+  },
+  {
+    "name": "Orla da Praia de Santos",
+    "address": "Gonzaga",
+    "city": "Santos",
+    "uf": "SP",
+    "lat": -23.970543,
+    "lng": -46.335465,
+    "description": "Longa faixa de jardins e ciclovia à beira-mar, com quadras de areia. Confira horários e disponibilidade antes de ir.",
+    "sports": [
+      "Ciclismo",
+      "Corrida",
+      "Vôlei"
+    ],
+    "osm": "relation/5353928"
+  },
+  {
+    "name": "Parque Madureira",
+    "address": "R. Soares Caldeira, 115 - Madureira",
+    "city": "Rio de Janeiro",
+    "uf": "RJ",
+    "lat": -22.857887,
+    "lng": -43.350207,
+    "description": "Parque com pista de skate, quadras e ciclovia. Confira horários e disponibilidade antes de ir.",
+    "sports": [
+      "Skate",
+      "Basquete",
+      "Vôlei",
+      "Futebol",
+      "Ciclismo"
+    ],
+    "osm": "relation/14120797"
+  },
+  {
+    "name": "Aterro do Flamengo",
+    "address": "Praia do Flamengo - Flamengo",
+    "city": "Rio de Janeiro",
+    "uf": "RJ",
+    "lat": -22.926849,
+    "lng": -43.173649,
+    "description": "Grande parque à beira da Baía de Guanabara, com ciclovia, pistas e campos. Confira horários e disponibilidade antes de ir.",
+    "sports": [
+      "Corrida",
+      "Ciclismo",
+      "Skate",
+      "Futebol"
+    ],
+    "osm": "node/704976508"
+  },
+  {
+    "name": "Lagoa Rodrigo de Freitas",
+    "address": "Lagoa",
+    "city": "Rio de Janeiro",
+    "uf": "RJ",
+    "lat": -22.971627,
+    "lng": -43.212059,
+    "description": "Pista de corrida e ciclovia em volta da lagoa. Confira horários e disponibilidade antes de ir.",
+    "sports": [
+      "Corrida",
+      "Ciclismo"
+    ],
+    "osm": "relation/2138398"
+  },
+  {
+    "name": "Parque Olímpico da Barra",
+    "address": "Avenida Embaixador Abelardo Bueno - Barra Olímpica",
+    "city": "Rio de Janeiro",
+    "uf": "RJ",
+    "lat": -22.973218,
+    "lng": -43.393496,
+    "description": "Complexo olímpico com arenas de tênis, basquete, handebol e natação. Confira horários e disponibilidade antes de ir.",
+    "sports": [
+      "Tênis",
+      "Basquete",
+      "Handebol",
+      "Natação"
+    ],
+    "osm": "way/378126295"
+  },
+  {
+    "name": "Parque Aquático Júlio Delamare",
+    "address": "R. Prof. Eurico Rabelo, s/n - Maracanã",
+    "city": "Rio de Janeiro",
+    "uf": "RJ",
+    "lat": -22.912387,
+    "lng": -43.227861,
+    "description": "Parque aquático no complexo do Maracanã. Confira horários e disponibilidade antes de ir.",
+    "sports": [
+      "Natação"
+    ],
+    "osm": "way/30627936"
+  },
+  {
+    "name": "Ginásio do Maracanãzinho",
+    "address": "R. Prof. Eurico Rabelo, s/n - Maracanã",
+    "city": "Rio de Janeiro",
+    "uf": "RJ",
+    "lat": -22.913918,
+    "lng": -43.229283,
+    "description": "Ginásio tradicional do vôlei e do basquete brasileiros. Confira horários e disponibilidade antes de ir.",
+    "sports": [
+      "Vôlei",
+      "Basquete",
+      "Handebol"
+    ],
+    "osm": "relation/5588915"
+  },
+  {
+    "name": "Praia de Ipanema",
+    "address": "Ipanema",
+    "city": "Rio de Janeiro",
+    "uf": "RJ",
+    "lat": -22.987311,
+    "lng": -43.202126,
+    "description": "Praia com redes de vôlei e futevôlei e calçadão para corrida. Confira horários e disponibilidade antes de ir.",
+    "sports": [
+      "Vôlei",
+      "Futebol",
+      "Corrida"
+    ],
+    "osm": "way/42364539"
+  },
+  {
+    "name": "Ginásio do Mineirinho",
+    "address": "Avenida Antônio Abrahão Caram, 1000 - São José",
+    "city": "Belo Horizonte",
+    "uf": "MG",
+    "lat": -19.862016,
+    "lng": -43.97275,
+    "description": "Ginásio poliesportivo na Pampulha. Confira horários e disponibilidade antes de ir.",
+    "sports": [
+      "Vôlei",
+      "Basquete",
+      "Handebol",
+      "Futsal"
+    ],
+    "osm": "way/8601182"
+  },
+  {
+    "name": "Orla da Lagoa da Pampulha",
+    "address": "Jardim Atlântico",
+    "city": "Belo Horizonte",
+    "uf": "MG",
+    "lat": -19.853383,
+    "lng": -43.974785,
+    "description": "Circuito em volta da lagoa para corrida e ciclismo. Confira horários e disponibilidade antes de ir.",
+    "sports": [
+      "Corrida",
+      "Ciclismo"
+    ],
+    "osm": "relation/8728885"
+  },
+  {
+    "name": "Parque Barigui",
+    "address": "Santo Inácio",
+    "city": "Curitiba",
+    "uf": "PR",
+    "lat": -25.427626,
+    "lng": -49.309844,
+    "description": "Um dos maiores parques da cidade, com pistas e campos. Confira horários e disponibilidade antes de ir.",
+    "sports": [
+      "Corrida",
+      "Ciclismo",
+      "Futebol"
+    ],
+    "osm": "way/559133781"
+  },
+  {
+    "name": "Parque São Lourenço",
+    "address": "São Lourenço",
+    "city": "Curitiba",
+    "uf": "PR",
+    "lat": -25.384799,
+    "lng": -49.266469,
+    "description": "Parque com pista de caminhada e corrida ao redor do lago. Confira horários e disponibilidade antes de ir.",
+    "sports": [
+      "Corrida",
+      "Ciclismo"
+    ],
+    "osm": "way/123121414"
+  },
+  {
+    "name": "Parque Farroupilha (Redenção)",
+    "address": "Farroupilha",
+    "city": "Porto Alegre",
+    "uf": "RS",
+    "lat": -30.037032,
+    "lng": -51.215587,
+    "description": "Parque central de Porto Alegre, frequentado por corredores e ciclistas. Confira horários e disponibilidade antes de ir.",
+    "sports": [
+      "Corrida",
+      "Ciclismo",
+      "Futebol"
+    ],
+    "osm": "relation/3190472"
+  },
+  {
+    "name": "Parque Marinha do Brasil",
+    "address": "Praia de Belas",
+    "city": "Porto Alegre",
+    "uf": "RS",
+    "lat": -30.055814,
+    "lng": -51.232321,
+    "description": "Parque à beira do Guaíba com pistas de corrida e ciclovia. Confira horários e disponibilidade antes de ir.",
+    "sports": [
+      "Corrida",
+      "Ciclismo",
+      "Futebol"
+    ],
+    "osm": "relation/3190439"
+  },
+  {
+    "name": "Beira-Mar Norte",
+    "address": "Avenida Jornalista Rubens de Arruda Ramos - Centro",
+    "city": "Florianópolis",
+    "uf": "SC",
+    "lat": -27.583812,
+    "lng": -48.545916,
+    "description": "Avenida à beira-mar com ciclovia e calçadão de corrida. Confira horários e disponibilidade antes de ir.",
+    "sports": [
+      "Corrida",
+      "Ciclismo"
+    ],
+    "osm": "way/211173298"
+  },
+  {
+    "name": "Parque da Cidade Dona Sarah Kubitschek",
+    "address": "Brasília - DF",
+    "city": "Brasília",
+    "uf": "DF",
+    "lat": -15.801256,
+    "lng": -47.910213,
+    "description": "Um dos maiores parques urbanos do mundo, com pistas e quadras. Confira horários e disponibilidade antes de ir.",
+    "sports": [
+      "Corrida",
+      "Ciclismo",
+      "Futebol",
+      "Skate"
+    ],
+    "osm": "way/25535698"
+  },
+  {
+    "name": "Ginásio Nilson Nelson",
+    "address": "Setor de Recreação Pública Norte (SRPN) - Brasília",
+    "city": "Brasília",
+    "uf": "DF",
+    "lat": -15.783089,
+    "lng": -47.9032,
+    "description": "Ginásio poliesportivo na capital. Confira horários e disponibilidade antes de ir.",
+    "sports": [
+      "Vôlei",
+      "Basquete",
+      "Handebol",
+      "Futsal"
+    ],
+    "osm": "way/75776398"
+  },
+  {
+    "name": "Parque Flamboyant",
+    "address": "Parque Flamboyant",
+    "city": "Goiânia",
+    "uf": "GO",
+    "lat": -16.737044,
+    "lng": -49.219162,
+    "description": "Parque urbano com pista de caminhada e corrida. Confira horários e disponibilidade antes de ir.",
+    "sports": [
+      "Corrida",
+      "Ciclismo"
+    ],
+    "osm": "node/3379582733"
+  },
+  {
+    "name": "Parque da Jaqueira",
+    "address": "Jaqueira",
+    "city": "Recife",
+    "uf": "PE",
+    "lat": -8.036922,
+    "lng": -34.904772,
+    "description": "Parque na zona norte do Recife, popular para corrida. Confira horários e disponibilidade antes de ir.",
+    "sports": [
+      "Corrida",
+      "Futebol"
+    ],
+    "osm": "way/666323894"
+  },
+  {
+    "name": "Orla de Boa Viagem",
+    "address": "Boa Viagem",
+    "city": "Recife",
+    "uf": "PE",
+    "lat": -8.127568,
+    "lng": -34.897664,
+    "description": "Calçadão e ciclovia à beira-mar, com quadras de areia. Confira horários e disponibilidade antes de ir.",
+    "sports": [
+      "Corrida",
+      "Ciclismo",
+      "Vôlei"
+    ],
+    "osm": "way/131641460"
+  },
+  {
+    "name": "Parque do Cocó",
+    "address": "Parque do Cocó - São João do Tauape",
+    "city": "Fortaleza",
+    "uf": "CE",
+    "lat": -3.754076,
+    "lng": -38.499174,
+    "description": "Grande parque urbano com trilhas e pistas. Confira horários e disponibilidade antes de ir.",
+    "sports": [
+      "Corrida",
+      "Ciclismo"
+    ],
+    "osm": "way/510608880"
+  },
+  {
+    "name": "Avenida Beira-Mar",
+    "address": "Avenida Beira Mar - Meireles",
+    "city": "Fortaleza",
+    "uf": "CE",
+    "lat": -3.725707,
+    "lng": -38.496834,
+    "description": "Calçadão e ciclovia à beira da praia. Confira horários e disponibilidade antes de ir.",
+    "sports": [
+      "Corrida",
+      "Ciclismo",
+      "Vôlei"
+    ],
+    "osm": "way/570025712"
+  },
+  {
+    "name": "Parque de Pituaçu",
+    "address": "Salvador - BA",
+    "city": "Salvador",
+    "uf": "BA",
+    "lat": -12.957132,
+    "lng": -38.418993,
+    "description": "Parque com ciclovia e pista de corrida em volta da lagoa. Confira horários e disponibilidade antes de ir.",
+    "sports": [
+      "Corrida",
+      "Ciclismo"
+    ],
+    "osm": "way/29204845"
+  }
+]
