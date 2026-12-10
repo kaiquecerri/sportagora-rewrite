@@ -8,7 +8,8 @@
 		Referrer-Policy strict-origin-when-cross-origin
 		# HTTPS obrigatório por 1 ano (o navegador nem tenta http depois da primeira visita)
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
-		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		# câmera (QR da portaria) e localização (Pratique > "perto de mim") só para o próprio site
+		Permissions-Policy "camera=(self), microphone=(), geolocation=(self), payment=(), usb=()"
 		Cross-Origin-Opener-Policy same-origin
 		# Só carrega script do próprio site (bloqueia XSS por script injetado). O único site externo
 		# que o navegador consulta é o ViaCEP (busca de endereço pelo CEP).
