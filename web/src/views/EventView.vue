@@ -221,7 +221,15 @@ async function removeEvent() {
 
 // ---------- cupons (organizador) ----------
 const coupons = ref<Coupon[]>([])
-const couponForm = reactive({ code: '', percent: 10, max_uses: null as number | null, expires: '' })
+const couponForm = reactive({
+  code: '',
+  kind: 'percent' as 'percent' | 'amount',
+  percent: 10,
+  amount_off: null as number | null,
+  max_uses: null as number | null,
+  max_uses_per_user: null as number | null,
+  expires: '',
+})
 const couponError = ref('')
 
 async function loadCoupons() {
@@ -233,8 +241,10 @@ async function addCoupon() {
   try {
     await api.createCoupon(props.id, {
       code: couponForm.code,
-      percent: Number(couponForm.percent),
+      percent: couponForm.kind === 'percent' ? Number(couponForm.percent) : null,
+      amount_off: couponForm.kind === 'amount' ? String(couponForm.amount_off) : null,
       max_uses: couponForm.max_uses || null,
+      max_uses_per_user: couponForm.max_uses_per_user || null,
       expires_at: couponForm.expires ? new Date(couponForm.expires).toISOString() : null,
     })
     couponForm.code = ''
@@ -540,11 +550,38 @@ onMounted(load)
       </form>
       <div v-show="manageTab === 'cupons'">
         <h3 class="font-bold text-heading">Cupons de desconto</h3>
-        <p class="mt-1 text-xs text-ink-mute">Crie um código com desconto em % para divulgar aos participantes.</p>
-        <form class="mt-2 grid gap-3 sm:grid-cols-5" @submit.prevent="addCoupon">
+        <p class="mt-1 text-xs text-ink-mute">Crie um código com desconto percentual ou em R$ para divulgar aos participantes.</p>
+        <form class="mt-2 grid gap-3 sm:grid-cols-6" @submit.prevent="addCoupon">
           <input v-model="couponForm.code" class="input uppercase" maxlength="20" placeholder="CÓDIGO" aria-label="Código" required />
-          <input v-model.number="couponForm.percent" class="input" type="number" min="1" max="100" aria-label="Desconto (%)" title="Desconto (%)" required />
-          <input v-model.number="couponForm.max_uses" class="input" type="number" min="1" placeholder="Usos (ilimitado)" aria-label="Limite de usos" />
+          <select v-model="couponForm.kind" class="input" aria-label="Tipo de desconto">
+            <option value="percent">% desconto</option>
+            <option value="amount">R$ desconto</option>
+          </select>
+          <input
+            v-if="couponForm.kind === 'percent'"
+            v-model.number="couponForm.percent"
+            class="input"
+            type="number"
+            min="1"
+            max="100"
+            aria-label="Desconto (%)"
+            title="Desconto (%)"
+            required
+          />
+          <input
+            v-else
+            v-model.number="couponForm.amount_off"
+            class="input"
+            type="number"
+            min="0.01"
+            step="0.01"
+            placeholder="Valor em R$"
+            aria-label="Desconto em R$"
+            title="Desconto em R$"
+            required
+          />
+          <input v-model.number="couponForm.max_uses" class="input" type="number" min="1" placeholder="Usos no total (ilimitado)" aria-label="Limite de usos" />
+          <input v-model.number="couponForm.max_uses_per_user" class="input" type="number" min="1" placeholder="Usos por pessoa (ilimitado)" aria-label="Limite de usos por pessoa" />
           <input v-model="couponForm.expires" class="input" type="datetime-local" aria-label="Validade" title="Validade (opcional)" />
           <button class="btn-primary">Criar cupom</button>
         </form>
@@ -552,7 +589,9 @@ onMounted(load)
         <ul v-if="coupons.length" class="mt-3 space-y-1 text-sm">
           <li v-for="c in coupons" :key="c.id" class="flex items-center justify-between gap-3">
             <span :class="{ 'line-through opacity-60': !c.active }">
-              <strong>{{ c.code }}</strong> · {{ c.percent }}% · {{ c.used }}{{ c.max_uses ? `/${c.max_uses}` : '' }} uso(s)
+              <strong>{{ c.code }}</strong> · {{ c.percent != null ? `${c.percent}%` : `R$ ${c.amount_off}` }} ·
+              {{ c.used }}{{ c.max_uses ? `/${c.max_uses}` : '' }} uso(s)
+              <template v-if="c.max_uses_per_user"> · até {{ c.max_uses_per_user }} por pessoa</template>
               <template v-if="c.expires_at"> · até {{ formatDateTime(c.expires_at) }}</template>
             </span>
             <button v-if="c.active" type="button" class="underline text-ink-soft" @click="disableCoupon(c)">Desativar</button>

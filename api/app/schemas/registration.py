@@ -35,6 +35,8 @@ class RegistrationRead(BaseModel):
 
     @classmethod
     def build(cls, registration, ticket, event) -> "RegistrationRead":
+        from app.services import coupons
+
         return cls(
             id=registration.id,
             ticket_id=ticket.id,
@@ -50,7 +52,7 @@ class RegistrationRead(BaseModel):
             needs_payment=registration.paid_at is None and ticket.value > 0,
             coupon_code=registration.coupon.code if registration.coupon else None,
             amount_due=(
-                (Decimal(ticket.value) * (100 - (registration.coupon.percent if registration.coupon else 0)) / 100).quantize(Decimal("0.01"))
+                (coupons.discounted(ticket.value, registration.coupon) if registration.coupon else Decimal(ticket.value))
                 if registration.paid_at is None and ticket.value > 0
                 else None
             ),

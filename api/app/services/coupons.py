@@ -19,8 +19,14 @@ from app.services import payments
 from app.services.events import check_can_manage
 
 
-def discounted(value: Decimal, percent: int) -> Decimal:
-    return (Decimal(value) * (100 - percent) / 100).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+def discounted(value: Decimal, coupon: Coupon) -> Decimal:
+    """Preço final com o cupom aplicado: percentual OU valor fixo (nunca abaixo de zero)."""
+    value = Decimal(value)
+    if coupon.percent is not None:
+        final = value * (100 - coupon.percent) / 100
+    else:
+        final = max(value - coupon.amount_off, Decimal(0))
+    return final.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
 def _used(db: Session, coupon_id: int, except_registration: int | None = None) -> int:
@@ -30,9 +36,19 @@ def _used(db: Session, coupon_id: int, except_registration: int | None = None) -
     return db.scalar(q)
 
 
+def _used_by_user(db: Session, coupon_id: int, user_id: int, except_registration: int | None = None) -> int:
+    q = select(func.count()).select_from(Registration).where(
+        Registration.coupon_id == coupon_id, Registration.user_id == user_id
+    )
+    if except_registration is not None:
+        q = q.where(Registration.id != except_registration)
+    return db.scalar(q)
+
+
 def _read(db: Session, coupon: Coupon) -> CouponRead:
     return CouponRead(
-        id=coupon.id, code=coupon.code, percent=coupon.percent, max_uses=coupon.max_uses,
+        id=coupon.id, code=coupon.code, percent=coupon.percent, amount_off=coupon.amount_off,
+        max_uses=coupon.max_uses, max_uses_per_user=coupon.max_uses_per_user,
         used=_used(db, coupon.id), expires_at=coupon.expires_at, active=coupon.active,
     )
 
@@ -49,7 +65,8 @@ def _owned_event(db: Session, user: User, event_id: int) -> Event:
 def create(db: Session, user: User, event_id: int, data: CouponCreate) -> CouponRead:
     _owned_event(db, user, event_id)
     coupon = Coupon(
-        event_id=event_id, code=data.code, percent=data.percent, max_uses=data.max_uses, expires_at=data.expires_at
+        event_id=event_id, code=data.code, percent=data.percent, amount_off=data.amount_off,
+        max_uses=data.max_uses, max_uses_per_user=data.max_uses_per_user, expires_at=data.expires_at,
     )
     try:
         with db.begin_nested():  # savepoint: o erro de duplicidade não invalida o resto da transação
@@ -82,6 +99,10 @@ def check_usable(db: Session, coupon: Coupon | None, registration: Registration,
         raise InvalidCouponError("Este cupom venceu")
     if coupon.max_uses is not None and _used(db, coupon.id, except_registration=registration.id) >= coupon.max_uses:
         raise InvalidCouponError("Este cupom já foi usado o máximo de vezes")
+    if coupon.max_uses_per_user is not None:
+        used_by_user = _used_by_user(db, coupon.id, registration.user_id, except_registration=registration.id)
+        if used_by_user >= coupon.max_uses_per_user:
+            raise InvalidCouponError("Você já usou este cupom o máximo de vezes permitido")
     return coupon
 
 
@@ -101,7 +122,8 @@ def apply(db: Session, user: User, registration_id: int, code: str) -> CouponQuo
     _supersede_pending(db, registration)
     db.flush()
     return CouponQuote(
-        code=coupon.code, percent=coupon.percent, original=Decimal(ticket.value), final=discounted(ticket.value, coupon.percent)
+        code=coupon.code, percent=coupon.percent, amount_off=coupon.amount_off,
+        original=Decimal(ticket.value), final=discounted(ticket.value, coupon),
     )
 
 

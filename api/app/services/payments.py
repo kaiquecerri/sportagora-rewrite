@@ -98,7 +98,7 @@ def start_payment(db: Session, user: User, registration_id: int) -> Payment | No
             coupon = coupons.check_usable(db, registration.coupon, registration, event.id)
         except InvalidCouponError as exc:
             raise PaymentNotAllowedError(f"{exc}. Remova o cupom e tente de novo") from exc
-        amount = coupons.discounted(ticket.value, coupon.percent)
+        amount = coupons.discounted(ticket.value, coupon)
         if amount <= 0:  # 100% de desconto: não há o que cobrar, o ingresso já sai pago
             registration.paid_at = _now()
             registration.price_paid = Decimal(0)

@@ -150,8 +150,10 @@ export interface MyReview {
 export interface Coupon {
   id: number
   code: string
-  percent: number
+  percent: number | null
+  amount_off: string | null
   max_uses: number | null
+  max_uses_per_user: number | null
   used: number
   expires_at: string | null
   active: boolean
@@ -159,14 +161,17 @@ export interface Coupon {
 
 export interface CouponInput {
   code: string
-  percent: number
+  percent?: number | null
+  amount_off?: string | null
   max_uses?: number | null
+  max_uses_per_user?: number | null
   expires_at?: string | null
 }
 
 export interface CouponQuote {
   code: string
-  percent: number
+  percent: number | null
+  amount_off: string | null
   original: string
   final: string
 }

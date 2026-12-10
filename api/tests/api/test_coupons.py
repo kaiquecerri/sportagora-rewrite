@@ -113,3 +113,62 @@ def test_free_or_paid_registration_cannot_take_coupon(client, db):
     client.post(f"/events/{event.id}/coupons", json={"code": "X10", "percent": 10}, headers=_h(owner))
     user, reg_id = _reserve(client, db, free)
     assert client.put(f"/registrations/{reg_id}/coupon", json={"code": "X10"}, headers=_h(user)).status_code == 409
+
+
+def test_coupon_fixed_amount_discount(client, db):
+    owner, event, ticket = _scene(db, value=100)
+    r = client.post(f"/events/{event.id}/coupons", json={"code": "MENOS15", "amount_off": "15.00"}, headers=_h(owner))
+    assert r.status_code == 201 and r.json()["percent"] is None and r.json()["amount_off"] == "15.00"
+    user, reg_id = _reserve(client, db, ticket)
+    q = client.put(f"/registrations/{reg_id}/coupon", json={"code": "MENOS15"}, headers=_h(user)).json()
+    assert Decimal(q["final"]) == Decimal("85.00")
+
+
+def test_coupon_fixed_amount_never_goes_negative(client, db):
+    owner, event, ticket = _scene(db, value=10)
+    client.post(f"/events/{event.id}/coupons", json={"code": "GRANDE", "amount_off": "50.00"}, headers=_h(owner))
+    user, reg_id = _reserve(client, db, ticket)
+    q = client.put(f"/registrations/{reg_id}/coupon", json={"code": "GRANDE"}, headers=_h(user)).json()
+    assert Decimal(q["final"]) == Decimal("0.00")
+
+
+def test_coupon_requires_exactly_one_discount_kind(client, db):
+    owner, event, _ = _scene(db)
+    assert client.post(f"/events/{event.id}/coupons", json={"code": "A"}, headers=_h(owner)).status_code == 422
+    body = {"code": "B", "percent": 10, "amount_off": "5.00"}
+    assert client.post(f"/events/{event.id}/coupons", json=body, headers=_h(owner)).status_code == 422
+
+
+def test_coupon_max_uses_per_user(client, db):
+    """Uma pessoa só tem 1 inscrição por evento hoje (ver test_already_registered_*), então o
+    limite por pessoa só é alcançável quando ela se inscreve em nome de outras também (feature de
+    compra em grupo): simulamos isso aqui direto no serviço, no nível em que a regra vale."""
+    from app.core.exceptions import InvalidCouponError
+    from app.services import coupons as coupons_service
+    from tests.factories import make_registration
+
+    owner, event, ticket = _scene(db, value=100)
+    client.post(
+        f"/events/{event.id}/coupons",
+        json={"code": "UMAVEZ", "percent": 10, "max_uses_per_user": 1},
+        headers=_h(owner),
+    )
+    coupon_id = client.get(f"/events/{event.id}/coupons", headers=_h(owner)).json()[0]["id"]
+    user, reg_id = _reserve(client, db, ticket)
+    assert client.put(f"/registrations/{reg_id}/coupon", json={"code": "UMAVEZ"}, headers=_h(user)).status_code == 200
+
+    # uma segunda inscrição da mesma pessoa (ex.: registrada por ela para um amigo) já usando o cupom
+    make_registration(db, user=user, ticket=ticket, coupon_id=coupon_id)
+    db.flush()
+    coupon = db.get(coupons_service.Coupon, coupon_id)
+    third = make_registration(db, user=user, ticket=ticket)
+    try:
+        coupons_service.check_usable(db, coupon, third, event.id)
+        raised = False
+    except InvalidCouponError:
+        raised = True
+    assert raised
+
+    # outra pessoa ainda pode usar
+    other = make_registration(db, ticket=ticket)
+    coupons_service.check_usable(db, coupon, other, event.id)  # não levanta
