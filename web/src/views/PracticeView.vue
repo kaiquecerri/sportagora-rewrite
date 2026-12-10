@@ -3,22 +3,36 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
-import { api, type Place, type Sport } from '@/api'
+import { api, type Place, type PlaceMarker, type PlaceNear, type Sport } from '@/api'
 import ErrorMessage from '@/components/ErrorMessage.vue'
+import Pager from '@/components/Pager.vue'
 import { useAuthStore } from '@/stores/auth'
 
 // Pratique: mapa de locais esportivos (OpenStreetMap, sem chave de API).
+// Carrega só o que está na tela: pinos da região visível + lista paginada dos mais próximos.
+// Clicar num pino busca só aquele local.
 const auth = useAuthStore()
 const router = useRouter()
 
-const places = ref<Place[]>([])
+const PAGE = 10
+const MIN_ZOOM = 9 // abaixo disso a região é grande demais: pedimos para aproximar
 const sports = ref<Sport[]>([])
 const sportId = ref<number | ''>('')
 const error = ref('')
+const info = ref('')
 const mapEl = ref<HTMLDivElement | null>(null)
 let map: L.Map | null = null
 let layer: L.LayerGroup | null = null
 let picker: L.CircleMarker | null = null
+
+const markers = ref<PlaceMarker[]>([])
+const items = ref<PlaceNear[]>([])
+const total = ref(0)
+const offset = ref(0)
+const loading = ref(false)
+const zoomedOut = ref(false)
+const selected = ref<Place | null>(null)
+const userPos = ref<[number, number] | null>(null)
 
 // ---------- sugestão de local ----------
 const suggesting = ref(false)
@@ -28,48 +42,97 @@ const formError = ref('')
 const sent = ref('')
 
 const dot = { radius: 9, color: '#ffffff', weight: 2, fillColor: '#D72638', fillOpacity: 0.95 }
+const dotSelected = { radius: 12, color: '#0f172a', weight: 3, fillColor: '#FFC107', fillOpacity: 1 }
 
-function draw() {
-  if (!map || !layer) return
-  layer.clearLayers()
-  for (const p of places.value) {
-    const el = document.createElement('div')
-    const title = document.createElement('strong')
-    title.textContent = p.name
-    const addr = document.createElement('div')
-    addr.textContent = `${p.address} · ${p.city}/${p.uf}`
-    const sp = document.createElement('div')
-    sp.textContent = p.sports.map((s) => s.name).join(', ')
-    el.append(title, addr, sp)
-    L.circleMarker([p.lat, p.lng], dot).bindPopup(el).addTo(layer)
-  }
-  if (places.value.length) {
-    map.fitBounds(L.latLngBounds(places.value.map((p) => [p.lat, p.lng] as [number, number])).pad(0.2), { maxZoom: 14 })
+function area() {
+  const b = map!.getBounds()
+  const center = userPos.value ?? ([map!.getCenter().lat, map!.getCenter().lng] as [number, number])
+  return {
+    south: b.getSouth(), north: b.getNorth(), west: b.getWest(), east: b.getEast(),
+    lat: center[0], lng: center[1],
+    ...(sportId.value !== '' && { sport_id: sportId.value }),
   }
 }
 
-async function load() {
+function draw() {
+  if (!layer) return
+  layer.clearLayers()
+  for (const m of markers.value) {
+    const isSel = selected.value?.id === m.id
+    L.circleMarker([m.lat, m.lng], isSel ? dotSelected : dot)
+      .bindTooltip(m.name)
+      .on('click', () => void select(m.id))
+      .addTo(layer)
+  }
+}
+
+// Evita que uma resposta antiga (mapa já movido) sobrescreva a mais nova.
+let ticket = 0
+async function refresh(resetPage = true) {
+  if (!map) return
+  if (resetPage) offset.value = 0
+  if (map.getZoom() < MIN_ZOOM) {
+    zoomedOut.value = true
+    markers.value = []
+    items.value = []
+    total.value = 0
+    draw()
+    return
+  }
+  zoomedOut.value = false
+  const mine = ++ticket
+  loading.value = true
   try {
-    places.value = await api.listPlaces(sportId.value === '' ? undefined : sportId.value)
+    const a = area()
+    const [pins, page] = await Promise.all([
+      resetPage || markers.value.length === 0 ? api.placeMarkers(a) : Promise.resolve(markers.value),
+      api.searchPlaces({ ...a, limit: PAGE, offset: offset.value }),
+    ])
+    if (mine !== ticket) return
+    markers.value = pins
+    items.value = page.items
+    total.value = page.total
+    error.value = ''
     draw()
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Erro ao carregar os locais'
+    if (mine === ticket) error.value = e instanceof Error ? e.message : 'Erro ao carregar os locais'
+  } finally {
+    if (mine === ticket) loading.value = false
   }
+}
+
+let moveTimer: ReturnType<typeof setTimeout> | undefined
+function onMove() {
+  clearTimeout(moveTimer)
+  moveTimer = setTimeout(() => void refresh(), 350)
+}
+
+async function select(id: number) {
+  try {
+    selected.value = await api.getPlace(id)
+    map?.panTo([selected.value.lat, selected.value.lng])
+    draw()
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : 'Não foi possível abrir o local'
+  }
+}
+
+function clearSelection() {
+  selected.value = null
+  draw()
+}
+
+function go(next: number) {
+  offset.value = next
+  void refresh(false)
 }
 
 let me: L.CircleMarker | null = null
-const nearNote = ref('')
 const locating = ref(false)
-
-function km(a: [number, number], b: [number, number]) {
-  const r = (d: number) => (d * Math.PI) / 180
-  const h = Math.sin(r(b[0] - a[0]) / 2) ** 2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(r(b[1] - a[1]) / 2) ** 2
-  return 12742 * Math.asin(Math.sqrt(h))
-}
 
 function locate() {
   error.value = ''
-  nearNote.value = ''
+  info.value = ''
   if (!navigator.geolocation) {
     error.value = 'Seu navegador não oferece localização. Use a busca no mapa.'
     return
@@ -79,21 +142,13 @@ function locate() {
     (pos) => {
       locating.value = false
       const at: [number, number] = [pos.coords.latitude, pos.coords.longitude]
-      const sorted = places.value.map((p) => ({ p, d: km(at, [p.lat, p.lng]) })).sort((x, y) => x.d - y.d)
-      const near = sorted.filter((x) => x.d <= 30)
-      if (near.length) {
-        map?.fitBounds(L.latLngBounds([at, ...near.slice(0, 8).map((x) => [x.p.lat, x.p.lng] as [number, number])]).pad(0.2), { maxZoom: 15 })
-        nearNote.value = `${near.length} local(is) esportivo(s) a até 30 km de você.`
-      } else {
-        map?.setView(at, 11)
-        nearNote.value = sorted.length
-          ? `Nenhum local cadastrado a menos de 30 km. O mais próximo (${sorted[0]!.p.name}) fica a ${Math.round(sorted[0]!.d)} km. Que tal sugerir um local?`
-          : 'Ainda não há locais cadastrados. Que tal sugerir um?'
-      }
+      userPos.value = at
       me?.remove()
       me = L.circleMarker(at, { radius: 9, color: '#fff', weight: 3, fillColor: '#2563eb', fillOpacity: 1 })
         .bindTooltip('Você está aqui')
         .addTo(map!)
+      selected.value = null
+      map?.setView(at, 13) // o moveend recarrega só os locais dessa região
     },
     (err) => {
       locating.value = false
@@ -141,12 +196,13 @@ async function submit() {
 }
 
 onMounted(async () => {
-  map = L.map(mapEl.value!).setView([-23.55, -46.65], 6)
+  map = L.map(mapEl.value!).setView([-23.55, -46.65], 11)
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   }).addTo(map)
   layer = L.layerGroup().addTo(map)
+  map.on('moveend', onMove)
   map.on('click', (e: L.LeafletMouseEvent) => {
     if (!suggesting.value) return
     form.lat = Number(e.latlng.lat.toFixed(6))
@@ -155,10 +211,19 @@ onMounted(async () => {
     picker = L.circleMarker(e.latlng, { ...dot, fillColor: '#FFC107', color: '#0f172a' }).addTo(map!)
   })
   sports.value = await api.listSports().catch(() => [])
-  await load()
+  await refresh()
 })
-onBeforeUnmount(() => map?.remove())
-watch(sportId, load)
+onBeforeUnmount(() => {
+  clearTimeout(moveTimer)
+  map?.remove()
+})
+// trocar o esporte filtra a região que já está na tela (não move o mapa)
+watch(sportId, () => {
+  selected.value = null
+  void refresh()
+})
+
+const sportName = () => sports.value.find((s) => s.id === sportId.value)?.name
 </script>
 
 <template>
@@ -179,10 +244,9 @@ watch(sportId, load)
     </div>
 
     <ErrorMessage v-if="error" :message="error" class="mt-4" />
-    <p v-if="nearNote" role="status" class="mt-4 rounded-xl bg-brand-soft px-4 py-3 text-sm font-medium text-heading">{{ nearNote }}</p>
     <p v-if="sent" role="status" class="mt-4 rounded-xl bg-brand-soft px-4 py-3 text-sm font-medium text-heading">{{ sent }}</p>
 
-    <div ref="mapEl" class="relative z-0 mt-4 h-[60vh] min-h-[22rem] w-full overflow-hidden rounded-2xl border border-line" role="application" aria-label="Mapa de locais esportivos" />
+    <div ref="mapEl" class="relative z-0 mt-4 h-[55vh] min-h-[22rem] w-full overflow-hidden rounded-2xl border border-line" role="application" aria-label="Mapa de locais esportivos" />
 
     <form v-if="suggesting" class="card mt-4 space-y-4 p-5" @submit.prevent="submit">
       <h2 class="text-lg font-bold">Sugerir um local</h2>
@@ -210,23 +274,55 @@ watch(sportId, load)
       <button class="btn-primary" :disabled="busy || form.sport_ids.length === 0">{{ busy ? 'Enviando…' : 'Enviar sugestão' }}</button>
     </form>
 
-    <ul class="mt-6 grid gap-3 sm:grid-cols-2">
-      <li v-for="p in places" :key="p.id" class="card p-4">
-        <p class="font-bold text-heading">{{ p.name }}</p>
-        <p class="text-sm text-ink-soft">{{ p.address }} · {{ p.city }}/{{ p.uf }}</p>
-        <p class="mt-1 flex flex-wrap gap-1 text-xs">
-          <span v-for="s in p.sports" :key="s.id" class="rounded-full bg-accent-400 px-2 py-0.5 font-bold text-slate-900">{{ s.name }}</span>
+    <!-- local escolhido no mapa: só ele -->
+    <div v-if="selected" class="mt-6">
+      <div class="flex items-center justify-between gap-3">
+        <h2 class="text-lg font-bold text-heading">Local selecionado</h2>
+        <button type="button" class="btn-secondary" @click="clearSelection">← Ver locais da região</button>
+      </div>
+      <article class="card mt-3 p-4">
+        <p class="text-lg font-bold text-heading">{{ selected.name }}</p>
+        <p class="text-sm text-ink-soft">{{ selected.address }} · {{ selected.city }}/{{ selected.uf }}</p>
+        <p class="mt-2 flex flex-wrap gap-1 text-xs">
+          <span v-for="s in selected.sports" :key="s.id" class="rounded-full bg-accent-400 px-2 py-0.5 font-bold text-slate-900">{{ s.name }}</span>
         </p>
-        <p v-if="p.description" class="mt-2 text-sm">{{ p.description }}</p>
+        <p v-if="selected.description" class="mt-2 text-sm">{{ selected.description }}</p>
         <a
-          :href="`https://www.openstreetmap.org/directions?to=${p.lat}%2C${p.lng}`"
-          target="_blank" rel="noopener noreferrer" class="mt-2 inline-block text-sm font-semibold text-heading underline"
+          :href="`https://www.openstreetmap.org/directions?to=${selected.lat}%2C${selected.lng}`"
+          target="_blank" rel="noopener noreferrer" class="btn-primary mt-3"
         >Como chegar</a>
-      </li>
-    </ul>
-    <p v-if="places.length === 0 && !error" class="mt-6 text-center text-ink-mute">
-      Nenhum local cadastrado para este filtro ainda.
-      <RouterLink :to="{ name: 'home' }" class="underline">Ver eventos</RouterLink>
-    </p>
+      </article>
+    </div>
+
+    <!-- locais da região visível, do mais perto para o mais longe, de 10 em 10 -->
+    <div v-else class="mt-6" :aria-busy="loading">
+      <p v-if="zoomedOut" class="rounded-2xl border-2 border-dashed border-line-strong p-8 text-center text-ink-mute">
+        Aproxime o mapa para ver os locais da região, ou toque em <strong>Perto de mim</strong>.
+      </p>
+      <template v-else>
+        <h2 class="text-lg font-bold text-heading">
+          {{ total }} {{ total === 1 ? 'local' : 'locais' }} nesta região<template v-if="sportName()"> · {{ sportName() }}</template>
+          <span v-if="userPos" class="text-sm font-medium text-ink-mute">· mais perto de você primeiro</span>
+        </h2>
+        <ul class="mt-3 grid gap-3 sm:grid-cols-2" :class="{ 'opacity-60': loading }">
+          <li v-for="p in items" :key="p.id" class="card p-4">
+            <button type="button" class="text-left" @click="select(p.id)">
+              <span class="block font-bold text-heading hover:underline">{{ p.name }}</span>
+            </button>
+            <p class="text-sm text-ink-soft">{{ p.address }} · {{ p.city }}/{{ p.uf }}</p>
+            <p v-if="userPos && p.distance_km !== null" class="text-xs font-semibold text-ink-mute">a {{ p.distance_km }} km de você</p>
+            <p class="mt-1 flex flex-wrap gap-1 text-xs">
+              <span v-for="s in p.sports" :key="s.id" class="rounded-full bg-accent-400 px-2 py-0.5 font-bold text-slate-900">{{ s.name }}</span>
+            </p>
+          </li>
+        </ul>
+        <p v-if="!loading && items.length === 0 && !error" class="mt-4 text-center text-ink-mute">
+          Nenhum local<template v-if="sportName()"> de {{ sportName() }}</template> nesta região. Afaste o mapa ou
+          <button type="button" class="font-semibold text-heading underline" @click="startSuggest">sugira um local</button>.
+          <RouterLink :to="{ name: 'home' }" class="underline">Ver eventos</RouterLink>
+        </p>
+        <Pager :total="total" :limit="PAGE" :offset="offset" @go="go" />
+      </template>
+    </div>
   </section>
 </template>

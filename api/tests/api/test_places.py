@@ -75,3 +75,32 @@ def test_validation_and_permissions(client, db, users):
     assert client.post("/places", json={**_body(db), "status": "aprovado"}, headers=_h(common)).status_code == 422
     assert client.get("/admin/places", headers=_h(common)).status_code == 403
     assert client.post("/admin/places/1", json={"action": "approve"}, headers=_h(common)).status_code == 403
+
+
+def test_area_markers_search_and_detail(client, db, users):
+    _, admin = users
+    sport = get_sport(db)
+    for name, lat, lng in [("Perto", -23.50, -46.80), ("Médio", -23.60, -46.90), ("Longe", -22.90, -43.20)]:
+        client.post("/places", json=_body(db, name=name, lat=lat, lng=lng), headers=_h(admin))
+    # um pendente nunca aparece no mapa
+    pend = client.post("/places", json=_body(db, name="Pendente", lat=-23.5, lng=-46.8), headers=_h(users[0])).json()
+    box = "south=-24&north=-23&west=-47.5&east=-46"
+
+    markers = client.get(f"/places/map?{box}").json()
+    assert sorted(m["name"] for m in markers) == ["Médio", "Perto"] and set(markers[0]) == {"id", "name", "lat", "lng"}
+    assert client.get(f"/places/map?{box}&sport_id=999999").json() == []
+
+    page = client.get(f"/places/search?{box}&lat=-23.5&lng=-46.8&limit=1").json()
+    assert page["total"] == 2 and page["limit"] == 1 and len(page["items"]) == 1
+    assert page["items"][0]["name"] == "Perto" and page["items"][0]["distance_km"] < 1
+    second = client.get(f"/places/search?{box}&lat=-23.5&lng=-46.8&limit=1&offset=1").json()["items"][0]
+    assert second["name"] == "Médio" and second["distance_km"] > 5
+    # sem ponto de referência: ordem alfabética e sem distância
+    plain = client.get(f"/places/search?sport_id={sport.id}").json()
+    assert [p["name"] for p in plain["items"]] == ["Longe", "Médio", "Perto"] and plain["items"][0]["distance_km"] is None
+
+    one = client.get(f"/places/{markers[0]['id']}")
+    assert one.status_code == 200 and one.json()["sports"]
+    assert client.get(f"/places/{pend['id']}").status_code == 404
+    assert client.get("/places/999999").status_code == 404
+    assert client.get("/places/search?limit=500").status_code == 422

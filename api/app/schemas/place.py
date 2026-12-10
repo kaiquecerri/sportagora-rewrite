@@ -54,6 +54,40 @@ class PlaceFilters(BaseModel):
     offset: int = Field(default=0, ge=0, le=100_000)
 
 
+class PlaceAreaFilters(BaseModel):
+    """Locais de uma região do mapa (caixa visível) e/ou perto de um ponto, com paginação."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    south: float | None = Field(default=None, ge=-90, le=90)
+    north: float | None = Field(default=None, ge=-90, le=90)
+    west: float | None = Field(default=None, ge=-180, le=180)
+    east: float | None = Field(default=None, ge=-180, le=180)
+    lat: float | None = Field(default=None, ge=-90, le=90)
+    lng: float | None = Field(default=None, ge=-180, le=180)
+    sport_id: int | None = Field(default=None, ge=1)
+    limit: int = Field(default=10, ge=1, le=50)
+    offset: int = Field(default=0, ge=0, le=100_000)
+
+
+class PlaceMarker(BaseModel):
+    id: int
+    name: str
+    lat: float
+    lng: float
+
+
+class PlaceNear(PlaceRead):
+    distance_km: float | None = None
+
+
+class PlacePage(BaseModel):
+    items: list[PlaceNear]
+    total: int
+    limit: int
+    offset: int
+
+
 class PlaceAction(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

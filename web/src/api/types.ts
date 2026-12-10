@@ -381,6 +381,35 @@ export interface Place {
   submitted_by_name: string | null
 }
 
+export interface PlaceMarker {
+  id: number
+  name: string
+  lat: number
+  lng: number
+}
+
+export interface PlaceNear extends Place {
+  distance_km: number | null
+}
+
+export interface PlacePage {
+  items: PlaceNear[]
+  total: number
+  limit: number
+  offset: number
+}
+
+/** Região do mapa (caixa visível), ponto de referência e esporte. */
+export type PlaceArea = {
+  south?: number
+  north?: number
+  west?: number
+  east?: number
+  lat?: number
+  lng?: number
+  sport_id?: number
+}
+
 export interface PlaceInput {
   name: string
   address: string
