@@ -13,3 +13,7 @@ api/uploads/
 
 # instruções locais do Claude (não vão para o GitHub)
 CLAUDE.md
+
+# Playwright
+web/test-results/
+web/playwright-report/
