@@ -371,7 +371,7 @@ onMounted(load)
     <RouterLink :to="{ name: 'home' }" class="btn-secondary mt-4">Voltar</RouterLink>
   </section>
 
-  <article v-else-if="event">
+  <article v-else-if="event" class="pb-20 lg:pb-0">
     <RouterLink :to="{ name: 'home' }" class="text-sm text-heading hover:underline">← Todos os eventos</RouterLink>
 
     <div class="card mt-3 overflow-hidden">
@@ -398,7 +398,7 @@ onMounted(load)
         </p>
         <div class="rich-content mt-5 border-t border-line pt-5" v-html="event.description" />
        </div>
-       <aside class="lg:sticky lg:top-20 lg:self-start" aria-label="Ingressos">
+       <aside id="ingressos" class="scroll-mt-20 lg:sticky lg:top-20 lg:self-start" aria-label="Ingressos">
         <h2 class="text-xl font-bold">Ingressos</h2>
         <ErrorMessage v-if="actionError" :message="actionError" class="mt-3" />
         <p v-if="success" role="status" class="mt-3 rounded-lg border border-brand-soft bg-brand-soft px-3 py-2 text-sm text-heading">
@@ -406,7 +406,12 @@ onMounted(load)
         </p>
 
         <ErrorMessage v-if="waitError" :message="waitError" class="mt-3" />
-        <p v-if="tickets.length === 0" class="mt-3 text-ink-mute">Ainda não há ingressos disponíveis.</p>
+        <div v-if="tickets.length === 0 && isOwner" class="mt-3 rounded-2xl border-2 border-dashed border-accent-400 p-4 text-sm">
+          <p class="font-bold text-heading">Próximo passo: adicione um ingresso</p>
+          <p class="mt-1 text-ink-soft">Sem ingresso ninguém consegue se inscrever. Use "Gerenciar evento" aqui embaixo (pode ser grátis).</p>
+          <a href="#gerenciar" class="btn-primary mt-3">Adicionar ingresso</a>
+        </div>
+        <p v-else-if="tickets.length === 0" class="mt-3 text-ink-mute">Ainda não há ingressos disponíveis.</p>
         <ul v-else class="mt-3 space-y-3">
           <li v-for="ticket in tickets" :key="ticket.id" class="card p-4">
            <form v-if="editing === ticket.id" class="grid gap-3 sm:grid-cols-4" @submit.prevent="saveEdit(ticket)">
@@ -504,7 +509,7 @@ onMounted(load)
       </ul>
     </section>
 
-    <section v-if="isOwner" class="card mt-10 space-y-4 p-5">
+    <section v-if="isOwner" id="gerenciar" class="card mt-10 scroll-mt-20 space-y-4 p-5">
       <h2 class="text-lg font-bold">Gerenciar evento</h2>
       <div class="flex gap-2 border-b border-line pb-3" role="tablist" aria-label="Gerenciar evento">
         <button
@@ -605,5 +610,19 @@ onMounted(load)
         </form>
       </template>
     </section>
+
+    <!-- celular: botão de ação sempre à mão (lei de Fitts), só quando dá para se inscrever -->
+    <div
+      v-if="!isOwner && !ended && !registeredHere && tickets.length"
+      class="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-3 border-t border-line bg-surface/95 px-4 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.15)] backdrop-blur lg:hidden"
+    >
+      <span class="text-sm font-bold">
+        <template v-if="Math.min(...tickets.map((t) => Number(t.value))) > 0">
+          <span class="text-xs font-medium text-ink-mute">a partir de </span>{{ formatMoney(Math.min(...tickets.map((t) => Number(t.value)))) }}
+        </template>
+        <template v-else>Grátis</template>
+      </span>
+      <a href="#ingressos" class="btn-primary !px-6 !py-3 !text-base">Ver ingressos</a>
+    </div>
   </article>
 </template>

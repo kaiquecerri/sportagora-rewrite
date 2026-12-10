@@ -16,7 +16,15 @@ const loading = ref(true)
 const error = ref('')
 const offset = ref(0)
 const route = useRoute()
-const filters = reactive({ q: String(route.query.q ?? ''), sportId: '', uf: '', city: '' })
+// Lembra a cidade e a UF da última busca: quem mora num lugar procura quase sempre nele.
+const savedPlace = (() => {
+  try {
+    return JSON.parse(localStorage.getItem('sportagora.place') ?? '{}') as { city?: string; uf?: string }
+  } catch {
+    return {}
+  }
+})()
+const filters = reactive({ q: String(route.query.q ?? ''), sportId: '', uf: savedPlace.uf ?? '', city: savedPlace.city ?? '' })
 
 // Destaques do topo: os próximos eventos que têm imagem de capa (ou, na falta, os primeiros).
 const featured = ref<EventItem[]>([])
@@ -85,6 +93,11 @@ onBeforeUnmount(() => clearInterval(slideTimer))
 // Mudou um filtro: volta para a primeira página (com um pequeno atraso enquanto digita).
 let timer: ReturnType<typeof setTimeout> | undefined
 watch(filters, () => {
+  try {
+    localStorage.setItem('sportagora.place', JSON.stringify({ city: filters.city, uf: filters.uf }))
+  } catch {
+    // sem armazenamento: só não lembra
+  }
   clearTimeout(timer)
   timer = setTimeout(() => {
     offset.value = 0

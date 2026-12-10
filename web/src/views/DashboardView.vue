@@ -51,6 +51,17 @@ const cards = computed(() =>
       ]
     : [],
 )
+// Primeiros passos: mostra o quanto já foi feito (efeito de progresso) e o que falta.
+const steps = computed(() => {
+  if (!data.value) return []
+  return [
+    { label: 'Criar o primeiro evento', done: data.value.events > 0, to: { name: 'event-new' } },
+    { label: 'Adicionar um ingresso', done: data.value.per_event.some((e) => e.capacity > 0), to: { name: 'my-events' } },
+    { label: 'Cadastrar a chave Pix para receber', done: !!payouts.value?.pix_key, to: null },
+    { label: 'Receber a primeira inscrição', done: data.value.confirmed > 0, to: null },
+  ]
+})
+const stepsDone = computed(() => steps.value.filter((s) => s.done).length)
 const brl = (v: number | string) => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 type SortKey = 'starts_at' | 'capacity' | 'confirmed' | 'pending' | 'checked_in' | 'waitlist' | 'revenue'
 const sortKey = ref<SortKey>('starts_at')
@@ -83,6 +94,23 @@ const dayLabel = (iso: string) => iso.slice(8, 10) + '/' + iso.slice(5, 7)
       <div class="h-48 animate-pulse rounded-2xl bg-sunken" />
     </div>
     <template v-else-if="data">
+      <div v-if="stepsDone < steps.length" class="card mt-6 border-l-8 border-accent-400 p-5">
+        <div class="flex items-center justify-between gap-3">
+          <h2 class="font-bold text-heading">Primeiros passos</h2>
+          <span class="text-sm font-semibold text-ink-soft">{{ stepsDone }} de {{ steps.length }}</span>
+        </div>
+        <div class="mt-2 h-2 overflow-hidden rounded-full bg-sunken" role="progressbar" aria-label="Primeiros passos concluídos" :aria-valuenow="stepsDone" aria-valuemin="0" :aria-valuemax="steps.length">
+          <div class="h-full rounded-full bg-accent-400 transition-all" :style="{ width: `${(stepsDone / steps.length) * 100}%` }" />
+        </div>
+        <ul class="mt-3 grid gap-1 text-sm sm:grid-cols-2">
+          <li v-for="s in steps" :key="s.label" class="flex items-center gap-2" :class="s.done ? 'text-ink-mute line-through' : 'text-ink'">
+            <span aria-hidden="true">{{ s.done ? '✓' : '○' }}</span>
+            <RouterLink v-if="!s.done && s.to" :to="s.to" class="font-semibold text-heading hover:underline">{{ s.label }}</RouterLink>
+            <span v-else>{{ s.label }}</span>
+          </li>
+        </ul>
+      </div>
+
       <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <div v-for="c in cards" :key="c.label" class="card p-4">
           <p class="text-sm text-ink-mute">{{ c.label }}</p>

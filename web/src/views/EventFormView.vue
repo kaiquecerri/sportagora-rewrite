@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
+import { onBeforeRouteLeave, RouterLink, useRouter } from 'vue-router'
 import { api, type EventItem, type Sport } from '@/api'
 import ErrorMessage from '@/components/ErrorMessage.vue'
 import ImageCropper from '@/components/ImageCropper.vue'
 import ImageUpload from '@/components/ImageUpload.vue'
 import RichTextEditor from '@/components/RichTextEditor.vue'
+import { confirmDialog } from '@/lib/confirm'
 import { formatCep, lookupCep, onlyCepDigits } from '@/lib/cep'
 import { isoToLocalInput, localInputToIso } from '@/lib/format'
 import { validateImageFile } from '@/lib/media'
@@ -67,6 +68,24 @@ async function replaceBanner(file: File) {
   original.value = await api.uploadEventBanner(props.id!, file)
 }
 
+// ---------- alterações não salvas ----------
+// Quem preencheu metade do formulário e clica em outro link perde o trabalho: avisamos antes.
+const dirty = ref(false)
+const tracking = ref(false)
+watch([form, bannerFile], () => {
+  if (tracking.value) dirty.value = true
+})
+onBeforeRouteLeave(async () => {
+  if (!dirty.value) return true
+  return confirmDialog({
+    title: 'Sair sem salvar?',
+    message: 'Você preencheu dados do evento que ainda não foram salvos. Se sair agora, eles serão perdidos.',
+    confirmText: 'Sair sem salvar',
+    cancelText: 'Continuar editando',
+    danger: true,
+  })
+})
+
 // ---------- CEP ----------
 const cepStatus = ref<'idle' | 'loading' | 'ok' | 'notfound' | 'error'>('idle')
 
@@ -127,7 +146,7 @@ async function loadEvent() {
 }
 
 onMounted(async () => {
-  void (editing.value ? loadEvent() : Promise.resolve())
+  void (editing.value ? loadEvent() : Promise.resolve()).then(() => nextTick(() => (tracking.value = true)))
   try {
     sports.value = await api.listSports()
   } catch (e) {
@@ -180,6 +199,7 @@ async function submit() {
       if (startsChanged.value) changes.starts_at = localInputToIso(form.startsAt)
       await api.updateEvent(props.id!, changes)
       if (bannerFile.value) await api.uploadEventBanner(props.id!, bannerFile.value)
+      dirty.value = false
       await router.push({ name: 'event', params: { id: props.id } })
       return
     }
@@ -199,6 +219,7 @@ async function submit() {
       await api.deleteEvent(created.id).catch(() => undefined)
       throw e
     }
+    dirty.value = false
     await router.push({ name: 'event', params: { id: created.id } })
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'Não foi possível salvar o evento'
