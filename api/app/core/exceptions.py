@@ -189,3 +189,11 @@ class SavedSearchLimitError(AppError):
 
 class SavedSearchNotFoundError(AppError):
     """Busca salva inexistente ou de outra pessoa."""
+
+
+class QuestionNotFoundError(AppError):
+    """Pergunta inexistente ou de outro evento."""
+
+
+class QuestionAlreadyAnsweredError(AppError):
+    """Pergunta já respondida."""

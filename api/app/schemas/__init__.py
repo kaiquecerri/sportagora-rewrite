@@ -16,6 +16,7 @@ from app.schemas.event import (
     EventUpdate,
     RepeatIn,
 )
+from app.schemas.event_question import AnswerIn, QuestionIn, QuestionRead
 from app.schemas.follow import OrganizerRead
 from app.schemas.referral import ReferralInfo
 from app.schemas.registration import (
@@ -55,6 +56,7 @@ __all__ = [
     "AccountDelete",
     "AddressIn",
     "AddressRead",
+    "AnswerIn",
     "AttendeeRead",
     "CheckInIn",
     "CheckInResult",
@@ -76,6 +78,8 @@ __all__ = [
     "PaymentCheckout",
     "PlanCheckoutIn",
     "PlanRead",
+    "QuestionIn",
+    "QuestionRead",
     "ReferralInfo",
     "RegistrationRead",
     "RepeatIn",

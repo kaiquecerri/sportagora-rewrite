@@ -5,6 +5,7 @@ import {
   api,
   type EventItem,
   type Coupon,
+  type EventQuestion,
   type GroupRegistrationItem,
   type MyReview,
   type Organizer,
@@ -257,7 +258,7 @@ async function load() {
     const [ev, tk] = await Promise.all([api.getEvent(props.id), api.listTickets(props.id)])
     event.value = ev
     tickets.value = tk
-    await Promise.all([loadWaitlist(), loadOrganizer()])
+    await Promise.all([loadWaitlist(), loadOrganizer(), loadQuestions()])
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'Erro ao carregar o evento'
   } finally {
@@ -297,6 +298,54 @@ async function toggleFollow() {
     actionError.value = e instanceof Error ? e.message : 'Não foi possível atualizar'
   } finally {
     followBusy.value = false
+  }
+}
+
+// ---------- perguntas e respostas ----------
+const questions = ref<EventQuestion[]>([])
+const newQuestion = ref('')
+const askBusy = ref(false)
+const askError = ref('')
+const answerDrafts = reactive<Record<number, string>>({})
+const answerBusy = ref<number | null>(null)
+
+async function loadQuestions() {
+  if (!event.value) return
+  questions.value = await api.listQuestions(event.value.id).catch(() => [])
+}
+
+async function askQuestion() {
+  if (!auth.isLoggedIn) {
+    await router.push({ name: 'login', query: { redirect: route.fullPath } })
+    return
+  }
+  if (!event.value || !newQuestion.value.trim()) return
+  askBusy.value = true
+  askError.value = ''
+  try {
+    const created = await api.askQuestion(event.value.id, newQuestion.value.trim())
+    questions.value.unshift(created)
+    newQuestion.value = ''
+  } catch (e) {
+    askError.value = e instanceof Error ? e.message : 'Não foi possível enviar a pergunta'
+  } finally {
+    askBusy.value = false
+  }
+}
+
+async function sendAnswer(q: EventQuestion) {
+  const text = (answerDrafts[q.id] ?? '').trim()
+  if (!text) return
+  answerBusy.value = q.id
+  try {
+    const updated = await api.answerQuestion(q.id, text)
+    const i = questions.value.findIndex((x) => x.id === q.id)
+    if (i !== -1) questions.value[i] = updated
+    delete answerDrafts[q.id]
+  } catch (e) {
+    askError.value = e instanceof Error ? e.message : 'Não foi possível responder'
+  } finally {
+    answerBusy.value = null
   }
 }
 
@@ -755,6 +804,35 @@ onMounted(load)
           <p class="text-accent-500" :aria-label="`${r.rating} de 5 estrelas`">{{ stars(r.rating) }}</p>
           <p v-if="r.comment" class="mt-1 whitespace-pre-line text-ink-soft">{{ r.comment }}</p>
           <p class="mt-1 text-xs text-ink-mute">{{ r.author }} · {{ formatDateTime(r.created_at) }}</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="mt-10" aria-labelledby="qa-title">
+      <h2 id="qa-title" class="text-xl font-bold text-heading">Perguntas e respostas</h2>
+      <form class="card mt-3 flex flex-wrap gap-2 p-4" @submit.prevent="askQuestion">
+        <input
+          v-model="newQuestion"
+          class="input flex-1"
+          maxlength="300"
+          placeholder="Tire sua dúvida sobre o evento"
+          aria-label="Sua pergunta"
+        />
+        <button type="submit" class="btn-primary" :disabled="askBusy || !newQuestion.trim()">Perguntar</button>
+      </form>
+      <ErrorMessage v-if="askError" :message="askError" class="mt-2" />
+      <p v-if="questions.length === 0" class="mt-3 text-sm text-ink-mute">Nenhuma pergunta ainda. Seja o primeiro a perguntar.</p>
+      <ul class="mt-3 space-y-3">
+        <li v-for="q in questions" :key="q.id" class="card p-4">
+          <p class="font-medium text-heading">{{ q.question }}</p>
+          <p class="text-xs text-ink-mute">{{ q.asker_name }} · {{ formatDateTime(q.created_at) }}</p>
+          <p v-if="q.answer" class="mt-2 rounded-xl bg-sunken p-3 text-sm text-ink-soft">
+            <strong>Resposta do organizador:</strong> {{ q.answer }}
+          </p>
+          <form v-else-if="isOwner" class="mt-2 flex flex-wrap gap-2" @submit.prevent="sendAnswer(q)">
+            <input v-model="answerDrafts[q.id]" class="input flex-1" maxlength="1000" placeholder="Responder…" />
+            <button type="submit" class="btn-secondary" :disabled="answerBusy === q.id">Responder</button>
+          </form>
         </li>
       </ul>
     </section>

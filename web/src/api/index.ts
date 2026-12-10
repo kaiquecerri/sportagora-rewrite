@@ -20,6 +20,7 @@ import type {
   EventFilters,
   EventInput,
   EventItem,
+  EventQuestion,
   Organizer,
   ReferralInfo,
   SavedSearch,
@@ -177,6 +178,11 @@ export const api = {
     request<SavedSearch>('/users/me/saved-searches', { method: 'POST', body: JSON.stringify(data) }),
   deleteSavedSearch: (id: number) => request<void>(`/users/me/saved-searches/${id}`, { method: 'DELETE' }),
   getMyReferral: () => request<ReferralInfo>('/users/me/referral'),
+  listQuestions: (eventId: number) => request<EventQuestion[]>(`/events/${eventId}/questions`),
+  askQuestion: (eventId: number, question: string) =>
+    request<EventQuestion>(`/events/${eventId}/questions`, { method: 'POST', body: JSON.stringify({ question }) }),
+  answerQuestion: (id: number, answer: string) =>
+    request<EventQuestion>(`/questions/${id}/answer`, { method: 'PUT', body: JSON.stringify({ answer }) }),
   myWaitlist: () => request<WaitlistEntry[]>('/users/me/waitlist'),
   joinWaitlist: (ticketId: number) => request<WaitlistEntry>(`/tickets/${ticketId}/waitlist`, { method: 'POST' }),
   leaveWaitlist: (ticketId: number) => request<void>(`/tickets/${ticketId}/waitlist`, { method: 'DELETE' }),

@@ -47,6 +47,16 @@ export interface Organizer {
   following: boolean
 }
 
+export interface EventQuestion {
+  id: number
+  user_id: number
+  asker_name: string
+  question: string
+  answer: string | null
+  answered_at: string | null
+  created_at: string
+}
+
 export interface ReferralInfo {
   code: string
   credits_available: string
