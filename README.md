@@ -98,6 +98,7 @@ Modelo completo e comentado em [`deploy/.env.example`](deploy/.env.example).
 - **Repetir evento:** cria cópias semanais, quinzenais ou mensais (até 12) com os mesmos ingressos, respeitando o limite do plano.
 - **Painel do organizador:** inscrições, presenças, fila e receita por evento, e gráfico dos últimos 14 dias.
 - **Repasses:** o organizador cadastra a chave Pix e acompanha o saldo por evento; o admin vê o que está a pagar (já sem estornos, com comissão e prazo), paga por Pix e registra o repasse.
+- **App instalável (PWA):** no celular, "Adicionar à tela inicial" abre o site em tela cheia, com ícone e atalhos (Pratique, Meus ingressos). Não há modo offline.
 - **Testes ponta a ponta:** Playwright (`npm run e2e` em `web/`), também no CI.
 
 ### Lista de espera
@@ -181,4 +182,4 @@ docs/     guias de deploy e operação
 
 ## Roadmap
 
-Repasse automático via Mercado Pago Marketplace (hoje é Pix manual com controle no site: `docs/operacao.md` §8), renovação automática de planos, PWA/instalável, reenvio de e-mails que falham e domínio próprio com SPF/DKIM (pendência de DNS, passo a passo em `docs/operacao.md` §6). Já entregues: lista de espera, favoritos, avaliações, cupons, eventos recorrentes, painel do organizador, páginas de evento pré-renderizadas para robôs e testes e2e no CI.
+Repasse automático via Mercado Pago Marketplace (hoje é Pix manual com controle no site: `docs/operacao.md` §8), renovação automática de planos, modo offline do PWA e domínio próprio com SPF/DKIM (pendência de DNS, passo a passo em `docs/operacao.md` §6). Já entregues: lista de espera, favoritos, avaliações, cupons, eventos recorrentes, painel do organizador, páginas de evento pré-renderizadas para robôs e testes e2e no CI.

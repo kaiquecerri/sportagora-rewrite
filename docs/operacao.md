@@ -44,6 +44,13 @@ Estorno é `POST /v1/orders/{id}/refund` e a consulta é `GET /v1/orders/{id}`.
 7. O dinheiro dos ingressos cai na conta Mercado Pago da plataforma; o repasse aos organizadores é
    manual por enquanto (ver "Roadmap" no README).
 
+## 4b. Rotina em segundo plano e e-mails
+A cada minuto a API libera reservas vencidas, manda lembretes (evento e plano vencendo) e envia os e-mails da caixa de saída.
+E-mail que falha é tentado de novo depois de 1, 5, 15 min, 1 h e 3 h; na 6ª falha desiste e escreve `E-mail desistido` no log.
+`/health/ready` mostra `"worker": "ok"`; se a rotina parar por mais de 5 minutos responde **503** com `"worker": "parado"`
+(configure o monitor de disponibilidade para avisar nesse caso). E-mails de confirmação de conta e de redefinição de senha são
+enviados na hora (sem fila): se o SMTP estiver fora, o usuário pode pedir o reenvio na tela de login.
+
 ## 5. Rotina de atualização
 `git push` na `main` → CI (lint, testes com cobertura ≥ 95 %, front, build Docker) → deploy.
 As migrations rodam sozinhas na subida do container.

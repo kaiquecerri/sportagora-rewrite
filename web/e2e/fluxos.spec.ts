@@ -84,3 +84,11 @@ test('organizador cadastra a chave Pix no painel de repasses', async ({ page }) 
   await page.reload()
   await expect(page.getByLabel(/Sua chave Pix/)).toHaveValue('e2e.org@teste.local')
 })
+
+test('o site é instalável: manifesto válido e ícones', async ({ page, request }) => {
+  await page.goto('/')
+  await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', '/manifest.webmanifest')
+  const manifest = await (await request.get('/manifest.webmanifest')).json()
+  expect(manifest.display).toBe('standalone')
+  for (const icon of manifest.icons) expect((await request.get(icon.src)).ok()).toBeTruthy()
+})
