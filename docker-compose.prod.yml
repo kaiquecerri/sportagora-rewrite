@@ -56,7 +56,10 @@ services:
     # Tudo numa linha só: no YAML, quebras de linha dentro do sh -c cortariam o comando.
     # --proxy-headers: enxerga o IP real que o Caddy repassa; --root-path /api: o Swagger
     # (/api/docs) passa a apontar para /api/openapi.json.
-    command: ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2 --proxy-headers --forwarded-allow-ips='*' --root-path /api"]
+    # --limit-concurrency (por worker): acima disso, pedido novo recebe 503 na hora em vez de
+    # ficar na fila -- sem isso, uma onda de acessos simultaneos deixa a API lenta por minutos
+    # DEPOIS de passar, ainda tentando atender pedidos acumulados (quem ja desistiu tambem).
+    command: ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2 --limit-concurrency 30 --proxy-headers --forwarded-allow-ips='*' --root-path /api"]
     expose:
       - "8000"
     volumes:

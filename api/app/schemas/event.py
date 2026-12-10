@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from typing import Literal
 
@@ -20,6 +20,16 @@ def _must_be_future(value: datetime | None) -> datetime | None:
     if value is not None and value <= datetime.now(UTC):
         raise ValueError("A data de início deve estar no futuro")
     return value
+
+
+# Teto de duração de um evento (também é uma restrição no banco, veja models/event.py): mantém as
+# consultas de "eventos em andamento ou futuros" rápidas mesmo com o catálogo crescendo bastante.
+MAX_EVENT_DURATION = timedelta(days=30)
+
+
+def _within_max_duration(starts_at: datetime, ends_at: datetime) -> None:
+    if ends_at - starts_at > MAX_EVENT_DURATION:
+        raise ValueError(f"O evento não pode durar mais que {MAX_EVENT_DURATION.days} dias")
 
 
 def _strip_not_empty(value: str | None) -> str | None:
@@ -79,6 +89,7 @@ class EventCreate(BaseModel):
     def ends_after_start(self) -> "EventCreate":
         if self.ends_at <= self.starts_at:
             raise ValueError("ends_at deve ser maior que starts_at")
+        _within_max_duration(self.starts_at, self.ends_at)
         return self
 
 
@@ -111,8 +122,10 @@ class EventUpdate(BaseModel):
 
     @model_validator(mode="after")
     def ends_after_start(self) -> "EventUpdate":
-        if self.starts_at and self.ends_at and self.ends_at <= self.starts_at:
-            raise ValueError("ends_at deve ser maior que starts_at")
+        if self.starts_at and self.ends_at:
+            if self.ends_at <= self.starts_at:
+                raise ValueError("ends_at deve ser maior que starts_at")
+            _within_max_duration(self.starts_at, self.ends_at)
         return self
 
 

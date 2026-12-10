@@ -24,7 +24,11 @@ def sitemap(db: DbSession):
     base = settings.frontend_url.rstrip("/")
     events = db.execute(
         select(Event.id, Event.updated_at)
-        .where(Event.active.is_(True), Event.ends_at > datetime.now(UTC))
+        .where(
+            Event.active.is_(True),
+            Event.ends_at > datetime.now(UTC),
+            Event.starts_at >= events_service.upcoming_floor(),
+        )
         .order_by(Event.id.desc())
         .limit(5000)
     ).all()

@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import TimeoutError as PoolTimeoutError
 
 from app.api.errors import too_many_response
 from app.api.routes import (
@@ -71,6 +72,17 @@ app = FastAPI(title="SportAgora", version="0.1.0", lifespan=lifespan)
 @app.exception_handler(TooManyAttemptsError)
 def too_many_attempts(_: Request, exc: TooManyAttemptsError):
     return too_many_response(exc.retry_after)
+
+
+@app.exception_handler(PoolTimeoutError)
+def pool_exhausted(_: Request, __: PoolTimeoutError):
+    # Todas as conexões do banco estão ocupadas (pico de acessos): resposta rápida e limpa em vez
+    # de deixar a exceção subir como um 500 cru. O cliente pode tentar de novo em instantes.
+    return JSONResponse(
+        status_code=503,
+        content={"detail": "Serviço ocupado no momento. Tente novamente em instantes."},
+        headers={"Retry-After": "2"},
+    )
 
 
 @app.exception_handler(InvalidLinkError)

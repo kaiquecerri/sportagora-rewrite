@@ -121,3 +121,28 @@ O app é renderizado no navegador; Google/WhatsApp/Facebook nem sempre executam 
 User-Agent de robôs em `/events/<id>` e entrega o HTML pronto gerado pela API (`/seo/events/<id>`: título, descrição, Open Graph e
 JSON-LD `SportsEvent`). Pessoas continuam recebendo o app normal. Para testar: `curl -A "facebookexternalhit/1.1" https://SEU_DOMINIO/events/1`.
 Depois de atualizar o Caddyfile no servidor, rode `docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile`.
+
+## 11. Revisao de seguranca e capacidade (dez/2026)
+Revisao manual do codigo (auth/JWT, rotacao de refresh token, CSRF, rate limit, upload de imagem,
+sanitizacao de HTML, webhook de pagamento, permissoes/IDOR) e checagens nao destrutivas em
+producao: nada de grave encontrado -- a base ja seguia boas praticas (ver `app/core/security.py`,
+`app/api/deps.py`, `app/api/cookies.py`, `app/core/html.py`). `pip-audit` sem CVEs conhecidos nas
+dependencias.
+
+Teste de carga **local** (nunca em producao: a instancia e uma t3.micro pequena usada para
+apresentacoes) revelou dois problemas reais de **capacidade/disponibilidade**, ja corrigidos:
+
+1. **Consulta da home ficava mais lenta para sempre.** `GET /events` varria o historico inteiro
+   de eventos, do mais antigo ao mais novo, pulando um por um os que ja tinham terminado, ate
+   achar os 20 da pagina. Com ~100 mil eventos de teste, isso ja custava ~56 ms e 28 mil paginas
+   lidas; o problema cresce para sempre conforme o catalogo cresce. Corrigido limitando a duracao
+   de um evento a 30 dias (`max_duration`, migration `a7c1f49e6d82`) e usando esse teto para a
+   consulta pular direto para a janela certa (`upcoming_floor()` em `app/services/events.py`):
+   caiu para ~5 ms e 2 mil paginas, e deixa de piorar com o tempo.
+2. **Sob pico de acessos, a API ficava travada por MINUTOS depois do pico passar.** Sem limite de
+   concorrencia, o uvicorn empilhava pedidos sem fim; o pool de conexoes do banco (20 por worker)
+   estourava e virava um erro 500 cru. Corrigido com `--limit-concurrency 30` (uvicorn, alinhado
+   ao pool) -- acima disso a API responde 503 na hora -- e um handler que transforma o esgotamento
+   do pool num 503 limpo (`app/main.py`), em vez de um 500 sem tratamento. Testado localmente com
+   ate 600 usuarios simultaneos: zero erro 500, e o site volta ao normal (resposta em ~20 ms)
+   assim que o pico passa, sem deixar rastro de pedidos acumulados.

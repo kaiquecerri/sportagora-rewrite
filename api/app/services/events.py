@@ -13,6 +13,7 @@ from app.core.exceptions import (
 )
 from app.models import Address, Event, PermissionType, Sport, Ticket, User
 from app.schemas import EventCreate, EventFilters, EventUpdate, RepeatIn
+from app.schemas.event import MAX_EVENT_DURATION
 
 
 def attach_ticket_summary(db: Session, events: list[Event]) -> list[Event]:
@@ -134,9 +135,21 @@ def get_event(db: Session, event_id: int) -> Event:
 COUNT_CAP = 10_000
 
 
+def upcoming_floor() -> datetime:
+    """Menor `starts_at` que um evento "em andamento ou futuro" ainda pode ter.
+
+    Como a duração é limitada a MAX_EVENT_DURATION (veja schemas/event.py e a restrição no banco),
+    todo evento com `ends_at > agora` necessariamente começou depois deste instante. Usar isso
+    como condição (além de `ends_at > agora`) deixa a consulta pular direto para esta posição no
+    índice (starts_at, id), em vez de varrer o histórico inteiro evento por evento: sem isso, a
+    busca fica mais lenta para sempre conforme o catálogo cresce.
+    """
+    return datetime.now(UTC) - MAX_EVENT_DURATION
+
+
 def list_events(db: Session, filters: EventFilters) -> tuple[list[Event], int]:
     """Eventos ativos que ainda não terminaram, ordenados por data de início."""
-    conditions = [Event.active.is_(True), Event.ends_at > datetime.now(UTC)]
+    conditions = [Event.active.is_(True), Event.ends_at > datetime.now(UTC), Event.starts_at >= upcoming_floor()]
     if filters.sport_id is not None:
         conditions.append(Event.sport_id == filters.sport_id)
     if filters.uf is not None:
@@ -197,6 +210,8 @@ def update_event(db: Session, user: User, event_id: int, data: EventUpdate) -> E
     ends_at = changes.get("ends_at", event.ends_at)
     if ends_at <= starts_at:
         raise InvalidEventDatesError("O fim do evento deve ser depois do início")
+    if ends_at - starts_at > MAX_EVENT_DURATION:
+        raise InvalidEventDatesError(f"O evento não pode durar mais que {MAX_EVENT_DURATION.days} dias")
 
     if "sport_id" in changes:
         event.sport = _get_sport(db, changes.pop("sport_id"))

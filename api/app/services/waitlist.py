@@ -68,11 +68,16 @@ def leave(db: Session, user: User, ticket_id: int) -> None:
 
 
 def my_entries(db: Session, user: User) -> list[tuple[WaitlistEntry, Ticket, Event, int]]:
+    from app.services.events import upcoming_floor
+
     rows = db.execute(
         select(WaitlistEntry, Ticket, Event)
         .join(Ticket, WaitlistEntry.ticket_id == Ticket.id)
         .join(Event, Ticket.event_id == Event.id)
-        .where(WaitlistEntry.user_id == user.id, Event.active.is_(True), Event.ends_at > _now())
+        .where(
+            WaitlistEntry.user_id == user.id, Event.active.is_(True), Event.ends_at > _now(),
+            Event.starts_at >= upcoming_floor(),
+        )
         .order_by(Event.starts_at, WaitlistEntry.id)
     ).all()
     return [(e, t, ev, position(db, e)) for e, t, ev in rows]

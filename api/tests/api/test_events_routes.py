@@ -98,6 +98,31 @@ def test_create_event_ends_before_start_422(client, db):
     assert client.post("/events", json=p, headers=_h(_user(db))).status_code == 422
 
 
+def test_create_event_longer_than_30_days_422(client, db):
+    start = datetime.now(UTC) + timedelta(days=3)
+    p = _payload(db, starts_at=_iso(start), ends_at=_iso(start + timedelta(days=31)))
+    assert client.post("/events", json=p, headers=_h(_user(db))).status_code == 422
+
+
+def test_create_event_exactly_30_days_ok(client, db):
+    start = datetime.now(UTC) + timedelta(days=3)
+    p = _payload(db, starts_at=_iso(start), ends_at=_iso(start + timedelta(days=30)))
+    assert client.post("/events", json=p, headers=_h(_user(db))).status_code == 201
+
+
+def test_update_event_longer_than_30_days_422(client, db):
+    org = _user(db)
+    start = datetime.now(UTC) + timedelta(days=3)
+    event = make_event(db, user_id=org.id, starts_at=start, ends_at=start + timedelta(hours=2))
+    # so manda ends_at: o servico precisa comparar com o starts_at ja salvo, nao so o do corpo
+    r = client.patch(
+        f"/events/{event.id}",
+        json={"ends_at": _iso(start + timedelta(days=31))},
+        headers=_h(org),
+    )
+    assert r.status_code == 422
+
+
 # ---------- GET /events/{id} ----------
 def test_get_event_public(client, db):
     ev = make_event(db)

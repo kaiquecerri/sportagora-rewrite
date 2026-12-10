@@ -29,6 +29,12 @@ class Event(Base):
     __tablename__ = "events"
     __table_args__ = (
         CheckConstraint("ends_at > starts_at", name="dates"),
+        # Sem isso, a busca de eventos "em andamento ou futuros" (home, sitemap, painel) precisa
+        # varrer o histórico inteiro, evento por evento, até achar o primeiro que ainda não
+        # terminou: com o catálogo crescendo, cada consulta fica mais lenta para sempre. Com um
+        # teto de duração, essas consultas limitam a busca a MAX_EVENT_DURATION atrás de agora,
+        # o que o banco usa para pular direto para lá (veja `upcoming_floor` em services/events.py).
+        CheckConstraint("ends_at - starts_at <= interval '30 days'", name="max_duration"),
         Index("idx_events_user_id", "user_id"),
         Index("idx_events_address_id", "address_id"),
         Index("idx_events_starts", "starts_at"),

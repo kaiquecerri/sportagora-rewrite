@@ -38,7 +38,7 @@ from app.schemas.admin import (
 )
 from app.services import places as places_service
 from app.services import reports as reports_service
-from app.services.events import _escape_like
+from app.services.events import _escape_like, upcoming_floor
 from app.services.users import erase_user
 
 COUNT_CAP = 10_000
@@ -54,7 +54,11 @@ def stats(db: Session) -> AdminStats:
         organizers=count(select(func.count()).select_from(User).where(live, User.permission == PermissionType.ORGANIZADOR)),
         admins=count(select(func.count()).select_from(User).where(live, User.permission == PermissionType.ADMINISTRADOR)),
         events_active=count(select(func.count()).select_from(Event).where(Event.active.is_(True))),
-        events_upcoming=count(select(func.count()).select_from(Event).where(Event.active.is_(True), Event.ends_at > now)),
+        events_upcoming=count(
+            select(func.count()).select_from(Event).where(
+                Event.active.is_(True), Event.ends_at > now, Event.starts_at >= upcoming_floor()
+            )
+        ),
         registrations=count(select(func.count()).select_from(Registration)),
         sports=count(select(func.count()).select_from(Sport)),
         reports_open=reports_service.open_count(db),

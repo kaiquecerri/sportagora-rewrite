@@ -31,4 +31,10 @@ HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=3 \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"
 
 # Aplica as migrations pendentes e sobe a API (exec: o uvicorn vira o PID 1 e recebe os sinais).
-CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+# --limit-concurrency: acima disso, pedido novo recebe 503 na hora em vez de ficar na fila;
+# sem isso, uma onda de acessos simultâneos deixa a API lenta por minutos DEPOIS de passar,
+# ainda tentando atender pedidos acumulados (quem já desistiu também, sem saber). O número
+# acompanha o pool de conexões do banco (pool_size + max_overflow, veja db/session.py): acima
+# dele a conexão não viria mesmo, só ficaria esperando (e virando erro feio quando o tempo
+# limite do pool estoura). Alguma folga porque nem toda rota usa o banco.
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --limit-concurrency 30"]

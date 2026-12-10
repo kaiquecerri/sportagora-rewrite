@@ -48,9 +48,12 @@ def effective_plan(user: User) -> Plan:
 
 
 def active_events(db: Session, user: User) -> int:
+    from app.services.events import upcoming_floor
+
     return db.scalar(
         select(func.count()).select_from(Event).where(
-            Event.user_id == user.id, Event.active.is_(True), Event.ends_at > _now()
+            Event.user_id == user.id, Event.active.is_(True), Event.ends_at > _now(),
+            Event.starts_at >= upcoming_floor(),
         )
     ) or 0
 
