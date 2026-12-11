@@ -20,6 +20,7 @@ import type {
   EventFilters,
   EventInput,
   AuditPage,
+  PlaceReviewSummary,
   EventPhoto,
   ResultRow,
   Sponsor,
@@ -119,6 +120,12 @@ export const api = {
   listPhotos: (eventId: number) => request<EventPhoto[]>(`/events/${eventId}/photos`),
   addPhoto: (eventId: number, file: File) => request<EventPhoto>(`/events/${eventId}/photos`, { method: 'POST', file }),
   removePhoto: (id: number) => request<void>(`/photos/${id}`, { method: 'DELETE' }),
+  placeReviews: (id: number) => request<PlaceReviewSummary>(`/places/${id}/reviews`),
+  reviewPlace: (id: number, rating: number, comment: string) =>
+    request<void>(`/places/${id}/reviews`, { method: 'PUT', body: { rating, ...(comment && { comment }) } }),
+  placePhotos: (id: number) => request<EventPhoto[]>(`/places/${id}/photos`),
+  addPlacePhoto: (id: number, file: File) => request<EventPhoto>(`/places/${id}/photos`, { method: 'POST', file }),
+  removePlacePhoto: (id: number) => request<void>(`/place-photos/${id}`, { method: 'DELETE' }),
   adminAudit: (limit: number, offset: number) => request<AuditPage>('/admin/audit', { query: { limit, offset } }),
   adminReportsBatch: (ids: number[], action: 'dismiss' | 'remove_event') =>
     request<BatchResult>('/admin/reports-batch', { method: 'POST', body: { ids, action } }),

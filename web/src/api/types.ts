@@ -552,3 +552,16 @@ export interface EventPhoto {
   path: string
   created_at: string
 }
+
+export interface PlaceReviewItem {
+  rating: number
+  comment: string | null
+  author: string
+  created_at: string
+}
+
+export interface PlaceReviewSummary {
+  average: number | null
+  count: number
+  items: PlaceReviewItem[]
+}

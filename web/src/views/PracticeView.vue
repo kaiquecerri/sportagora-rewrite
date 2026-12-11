@@ -3,7 +3,8 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
-import { api, type Place, type PlaceMarker, type PlaceNear, type Sport } from '@/api'
+import { api, type EventPhoto, type Place, type PlaceMarker, type PlaceNear, type PlaceReviewSummary, type Sport } from '@/api'
+import { validateImageFile } from '@/lib/media'
 import ErrorMessage from '@/components/ErrorMessage.vue'
 import Pager from '@/components/Pager.vue'
 import { useAuthStore } from '@/stores/auth'
@@ -110,10 +111,57 @@ function onMove() {
 async function select(id: number) {
   try {
     selected.value = await api.getPlace(id)
+    void loadPlaceExtras(id)
     map?.panTo([selected.value.lat, selected.value.lng])
     draw()
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'Não foi possível abrir o local'
+  }
+}
+
+const placeReviews = ref<PlaceReviewSummary | null>(null)
+const placePhotos = ref<EventPhoto[]>([])
+const myRating = ref(5)
+const myComment = ref('')
+const placeMsg = ref('')
+
+async function loadPlaceExtras(id: number) {
+  ;[placeReviews.value, placePhotos.value] = await Promise.all([
+    api.placeReviews(id).catch(() => null),
+    api.placePhotos(id).catch(() => []),
+  ])
+}
+
+async function sendPlaceReview() {
+  if (!selected.value) return
+  if (!auth.isLoggedIn) return void router.push({ name: 'login', query: { redirect: '/pratique' } })
+  placeMsg.value = ''
+  try {
+    await api.reviewPlace(selected.value.id, myRating.value, myComment.value.trim())
+    myComment.value = ''
+    await loadPlaceExtras(selected.value.id)
+  } catch (e) {
+    placeMsg.value = e instanceof Error ? e.message : 'Não foi possível avaliar'
+  }
+}
+
+async function sendPlacePhoto(e: Event) {
+  const input = e.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file || !selected.value) return
+  if (!auth.isLoggedIn) return void router.push({ name: 'login', query: { redirect: '/pratique' } })
+  const problem = validateImageFile(file)
+  if (problem) {
+    placeMsg.value = problem
+    return
+  }
+  placeMsg.value = ''
+  try {
+    await api.addPlacePhoto(selected.value.id, file)
+    await loadPlaceExtras(selected.value.id)
+  } catch (err) {
+    placeMsg.value = err instanceof Error ? err.message : 'Não foi possível enviar a foto'
   }
 }
 
@@ -292,6 +340,38 @@ const sportName = () => sports.value.find((s) => s.id === sportId.value)?.name
           :href="`https://www.openstreetmap.org/directions?to=${selected.lat}%2C${selected.lng}`"
           target="_blank" rel="noopener noreferrer" class="btn-primary mt-3"
         >Como chegar</a>
+
+        <h3 class="mt-5 font-bold text-heading">
+          Avaliações
+          <span v-if="placeReviews?.average" class="text-sm font-normal text-ink-soft">
+            · ★ {{ placeReviews.average }} ({{ placeReviews.count }})
+          </span>
+        </h3>
+        <ul v-if="placeReviews?.items.length" class="mt-2 space-y-1 text-sm">
+          <li v-for="(r, i) in placeReviews.items.slice(0, 5)" :key="i">
+            <strong>{{ r.author }}</strong> · ★ {{ r.rating }}<span v-if="r.comment"> — {{ r.comment }}</span>
+          </li>
+        </ul>
+        <p v-else class="mt-1 text-sm text-ink-mute">Ninguém avaliou ainda.</p>
+        <form class="mt-3 flex flex-wrap items-center gap-2" @submit.prevent="sendPlaceReview">
+          <select v-model.number="myRating" class="input w-auto" aria-label="Nota">
+            <option v-for="n in [5, 4, 3, 2, 1]" :key="n" :value="n">{{ n }} ★</option>
+          </select>
+          <input v-model="myComment" class="input min-w-0 flex-1" maxlength="500" placeholder="Comentário (opcional)" aria-label="Comentário" />
+          <button type="submit" class="btn-secondary">Avaliar</button>
+        </form>
+
+        <h3 class="mt-5 font-bold text-heading">Fotos</h3>
+        <ul v-if="placePhotos.length" class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <li v-for="p in placePhotos" :key="p.id">
+            <img :src="p.path" alt="Foto do local" class="aspect-[4/3] w-full rounded-xl object-cover" loading="lazy" />
+          </li>
+        </ul>
+        <label class="mt-2 inline-block cursor-pointer text-sm font-semibold underline">
+          Enviar foto
+          <input type="file" class="sr-only" accept="image/jpeg,image/png,image/webp" @change="sendPlacePhoto" />
+        </label>
+        <ErrorMessage v-if="placeMsg" :message="placeMsg" class="mt-2" />
       </article>
     </div>
 

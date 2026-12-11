@@ -13386,5 +13386,1106 @@
    "Futebol"
   ],
   "osm": "way/202570517"
+ },
+ {
+  "name": "Desvio Dona Zizinha Atlético Clube",
+  "address": "Rua Doutor Getúlio Vargas, 1722 - Santa Catarina",
+  "city": "São Gonçalo",
+  "uf": "RJ",
+  "lat": -22.838826,
+  "lng": -43.068022,
+  "description": "Centro esportivo em São Gonçalo. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "node/5302564731"
+ },
+ {
+  "name": "CrossFit Niterói 2",
+  "address": "Travessa Jorge Soares - Centro",
+  "city": "São Gonçalo",
+  "uf": "RJ",
+  "lat": -22.823877,
+  "lng": -43.043348,
+  "description": "Centro esportivo em São Gonçalo. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Corrida"
+  ],
+  "osm": "node/14135858916"
+ },
+ {
+  "name": "Campo Novo Horizonte",
+  "address": "São Gonçalo - RJ",
+  "city": "São Gonçalo",
+  "uf": "RJ",
+  "lat": -22.810836,
+  "lng": -42.952486,
+  "description": "Estádio em São Gonçalo. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Corrida"
+  ],
+  "osm": "way/46039964"
+ },
+ {
+  "name": "Campo de futebol",
+  "address": "São Gonçalo - RJ",
+  "city": "São Gonçalo",
+  "uf": "RJ",
+  "lat": -22.812109,
+  "lng": -43.026129,
+  "description": "Estádio em São Gonçalo. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "node/14321033307"
+ },
+ {
+  "name": "Quadra Esportiva",
+  "address": "São Gonçalo - RJ",
+  "city": "São Gonçalo",
+  "uf": "RJ",
+  "lat": -22.853443,
+  "lng": -43.099821,
+  "description": "Quadra ou campo em São Gonçalo. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futsal",
+   "Handebol",
+   "Basquete",
+   "Vôlei"
+  ],
+  "osm": "way/980389986"
+ },
+ {
+  "name": "Lubilipe Society",
+  "address": "Rua Formosa",
+  "city": "São Gonçalo",
+  "uf": "RJ",
+  "lat": -22.80729,
+  "lng": -43.067123,
+  "description": "Quadra ou campo em São Gonçalo. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "relation/3490862"
+ },
+ {
+  "name": "Sintético 2",
+  "address": "São Gonçalo - RJ",
+  "city": "São Gonçalo",
+  "uf": "RJ",
+  "lat": 32.671549,
+  "lng": -16.882373,
+  "description": "Quadra ou campo em São Gonçalo. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/54733426"
+ },
+ {
+  "name": "Campo da Brahma",
+  "address": "São Gonçalo - RJ",
+  "city": "São Gonçalo",
+  "uf": "RJ",
+  "lat": -22.836813,
+  "lng": -43.091707,
+  "description": "Quadra ou campo em São Gonçalo. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/185520030"
+ },
+ {
+  "name": "Campo do Bairro Rosane",
+  "address": "São Gonçalo - RJ",
+  "city": "São Gonçalo",
+  "uf": "RJ",
+  "lat": -22.819202,
+  "lng": -43.056336,
+  "description": "Quadra ou campo em São Gonçalo. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/203045954"
+ },
+ {
+  "name": "Campo do Urubu",
+  "address": "São Gonçalo - RJ",
+  "city": "São Gonçalo",
+  "uf": "RJ",
+  "lat": -22.799448,
+  "lng": -43.054938,
+  "description": "Quadra ou campo em São Gonçalo. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/203773036"
+ },
+ {
+  "name": "Campo do Central",
+  "address": "São Gonçalo - RJ",
+  "city": "São Gonçalo",
+  "uf": "RJ",
+  "lat": -22.823572,
+  "lng": -42.995238,
+  "description": "Quadra ou campo em São Gonçalo. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/204618490"
+ },
+ {
+  "name": "Campo do Cordeiro",
+  "address": "São Gonçalo - RJ",
+  "city": "São Gonçalo",
+  "uf": "RJ",
+  "lat": -22.864362,
+  "lng": -42.942663,
+  "description": "Quadra ou campo em São Gonçalo. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/289895433"
+ },
+ {
+  "name": "Campo do Sacramento",
+  "address": "São Gonçalo - RJ",
+  "city": "São Gonçalo",
+  "uf": "RJ",
+  "lat": -22.834048,
+  "lng": -42.960588,
+  "description": "Quadra ou campo em São Gonçalo. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/310537129"
+ },
+ {
+  "name": "Campo do \"B\"",
+  "address": "São Gonçalo - RJ",
+  "city": "São Gonçalo",
+  "uf": "RJ",
+  "lat": -22.832992,
+  "lng": -43.034182,
+  "description": "Quadra ou campo em São Gonçalo. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/452309998"
+ },
+ {
+  "name": "Campo do Gordo",
+  "address": "São Gonçalo - RJ",
+  "city": "São Gonçalo",
+  "uf": "RJ",
+  "lat": -22.867748,
+  "lng": -43.068541,
+  "description": "Quadra ou campo em São Gonçalo. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/479301971"
+ },
+ {
+  "name": "Campo do Chiqueirinho;Quadra do Campo do Bom Retiro",
+  "address": "São Gonçalo - RJ",
+  "city": "São Gonçalo",
+  "uf": "RJ",
+  "lat": -22.865,
+  "lng": -43.069218,
+  "description": "Quadra ou campo em São Gonçalo. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/479306682"
+ },
+ {
+  "name": "Salão de Festas Espaço Verde",
+  "address": "São Gonçalo - RJ",
+  "city": "São Gonçalo",
+  "uf": "RJ",
+  "lat": -22.795662,
+  "lng": -42.981535,
+  "description": "Quadra ou campo em São Gonçalo. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/685029153"
+ },
+ {
+  "name": "Campo do Barracão",
+  "address": "São Gonçalo - RJ",
+  "city": "São Gonçalo",
+  "uf": "RJ",
+  "lat": -22.824183,
+  "lng": -42.963349,
+  "description": "Quadra ou campo em São Gonçalo. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/939553497"
+ },
+ {
+  "name": "Campo do Bandeirantes",
+  "address": "São Gonçalo - RJ",
+  "city": "São Gonçalo",
+  "uf": "RJ",
+  "lat": -22.825334,
+  "lng": -42.988026,
+  "description": "Quadra ou campo em São Gonçalo. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/939558592"
+ },
+ {
+  "name": "Quadra da Lagoa",
+  "address": "São Gonçalo - RJ",
+  "city": "São Gonçalo",
+  "uf": "RJ",
+  "lat": -22.798759,
+  "lng": -43.053307,
+  "description": "Quadra ou campo em São Gonçalo. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/970698093"
+ },
+ {
+  "name": "Arena Porto do Rosa",
+  "address": "São Gonçalo - RJ",
+  "city": "São Gonçalo",
+  "uf": "RJ",
+  "lat": -22.796283,
+  "lng": -43.044719,
+  "description": "Quadra ou campo em São Gonçalo. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/970698096"
+ },
+ {
+  "name": "Top Arena",
+  "address": "São Gonçalo - RJ",
+  "city": "São Gonçalo",
+  "uf": "RJ",
+  "lat": -22.815754,
+  "lng": -43.021179,
+  "description": "Quadra ou campo em São Gonçalo. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1054562058"
+ },
+ {
+  "name": "Campo do Cais do Porto",
+  "address": "São Gonçalo - RJ",
+  "city": "São Gonçalo",
+  "uf": "RJ",
+  "lat": -22.812114,
+  "lng": -43.026183,
+  "description": "Quadra ou campo em São Gonçalo. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1302795782"
+ },
+ {
+  "name": "Campo do Shangrilá",
+  "address": "São Gonçalo - RJ",
+  "city": "São Gonçalo",
+  "uf": "RJ",
+  "lat": -22.853113,
+  "lng": -43.034197,
+  "description": "Quadra ou campo em São Gonçalo. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1375449054"
+ },
+ {
+  "name": "Campo da Nova Grécia",
+  "address": "São Gonçalo - RJ",
+  "city": "São Gonçalo",
+  "uf": "RJ",
+  "lat": -22.854647,
+  "lng": -43.034115,
+  "description": "Quadra ou campo em São Gonçalo. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1375449056"
+ },
+ {
+  "name": "Campo do batatau",
+  "address": "São Gonçalo - RJ",
+  "city": "São Gonçalo",
+  "uf": "RJ",
+  "lat": -22.848533,
+  "lng": -43.02801,
+  "description": "Quadra ou campo em São Gonçalo. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1375449059"
+ },
+ {
+  "name": "Esporte Clube Recreativo Tinguá",
+  "address": "Rua Barão de Tinguá, 50 - Tinguá",
+  "city": "Duque de Caxias",
+  "uf": "RJ",
+  "lat": -22.592028,
+  "lng": -43.414184,
+  "description": "Centro esportivo em Duque de Caxias. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/662642312"
+ },
+ {
+  "name": "Centro de Treinamento Almirante Heleno de Barros Nunes",
+  "address": "Rodovia Washington Luiz, Km 3 - Parque Sarapuí",
+  "city": "Duque de Caxias",
+  "uf": "RJ",
+  "lat": -22.782619,
+  "lng": -43.283661,
+  "description": "Centro esportivo em Duque de Caxias. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1370389578"
+ },
+ {
+  "name": "Centro de Treinamento Vale das Laranjeiras",
+  "address": "Rua Pastor Manuel Avelino de Souza, 852 - Xerém",
+  "city": "Duque de Caxias",
+  "uf": "RJ",
+  "lat": -22.599959,
+  "lng": -43.29493,
+  "description": "Centro esportivo em Duque de Caxias. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "relation/6747017"
+ },
+ {
+  "name": "Estádio Municipal José Rocha Junior",
+  "address": "Duque de Caxias - RJ",
+  "city": "Duque de Caxias",
+  "uf": "RJ",
+  "lat": -22.778854,
+  "lng": -43.317964,
+  "description": "Centro esportivo em Duque de Caxias. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "node/3327795511"
+ },
+ {
+  "name": "SESI",
+  "address": "Duque de Caxias - RJ",
+  "city": "Duque de Caxias",
+  "uf": "RJ",
+  "lat": -22.782586,
+  "lng": -43.307527,
+  "description": "Centro esportivo em Duque de Caxias. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Corrida"
+  ],
+  "osm": "way/164015977"
+ },
+ {
+  "name": "Estádio Marcelo Vieira",
+  "address": "Rua Pastor Manuel Avelino de Souza, 859 - Xerém",
+  "city": "Duque de Caxias",
+  "uf": "RJ",
+  "lat": -22.59945,
+  "lng": -43.295698,
+  "description": "Estádio em Duque de Caxias. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1354243185"
+ },
+ {
+  "name": "Piscina da UNIGRANRIO",
+  "address": "Duque de Caxias - RJ",
+  "city": "Duque de Caxias",
+  "uf": "RJ",
+  "lat": -22.788663,
+  "lng": -43.305878,
+  "description": "Piscina em Duque de Caxias. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/545375791"
+ },
+ {
+  "name": "Piscina do SESI",
+  "address": "Duque de Caxias - RJ",
+  "city": "Duque de Caxias",
+  "uf": "RJ",
+  "lat": -22.782148,
+  "lng": -43.307625,
+  "description": "Piscina em Duque de Caxias. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/545376463"
+ },
+ {
+  "name": "Piscina infantil do SESI",
+  "address": "Duque de Caxias - RJ",
+  "city": "Duque de Caxias",
+  "uf": "RJ",
+  "lat": -22.782016,
+  "lng": -43.307492,
+  "description": "Piscina em Duque de Caxias. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/545376464"
+ },
+ {
+  "name": "Piscina da Genilda",
+  "address": "Duque de Caxias - RJ",
+  "city": "Duque de Caxias",
+  "uf": "RJ",
+  "lat": -22.768476,
+  "lng": -43.303154,
+  "description": "Piscina em Duque de Caxias. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/1453998162"
+ },
+ {
+  "name": "Quadra da Unigranrio",
+  "address": "Duque de Caxias - RJ",
+  "city": "Duque de Caxias",
+  "uf": "RJ",
+  "lat": -22.78856,
+  "lng": -43.306338,
+  "description": "Quadra ou campo em Duque de Caxias. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futsal",
+   "Handebol",
+   "Vôlei",
+   "Basquete"
+  ],
+  "osm": "way/1304960690"
+ },
+ {
+  "name": "Monumental de Caxias Sport Center",
+  "address": "Duque de Caxias - RJ",
+  "city": "Duque de Caxias",
+  "uf": "RJ",
+  "lat": -22.789562,
+  "lng": -43.319982,
+  "description": "Quadra ou campo em Duque de Caxias. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futsal",
+   "Vôlei",
+   "Handebol"
+  ],
+  "osm": "way/1305643066"
+ },
+ {
+  "name": "Triângulo do Skate",
+  "address": "Duque de Caxias - RJ",
+  "city": "Duque de Caxias",
+  "uf": "RJ",
+  "lat": -22.614704,
+  "lng": -43.231791,
+  "description": "Quadra ou campo em Duque de Caxias. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Skate"
+  ],
+  "osm": "node/7616732888"
+ },
+ {
+  "name": "Campo do Laguna",
+  "address": "Duque de Caxias - RJ",
+  "city": "Duque de Caxias",
+  "uf": "RJ",
+  "lat": -22.796934,
+  "lng": -43.315641,
+  "description": "Quadra ou campo em Duque de Caxias. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/69863930"
+ },
+ {
+  "name": "Campo Santa Terezinha",
+  "address": "Duque de Caxias - RJ",
+  "city": "Duque de Caxias",
+  "uf": "RJ",
+  "lat": -22.784985,
+  "lng": -43.323505,
+  "description": "Quadra ou campo em Duque de Caxias. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/164012620"
+ },
+ {
+  "name": "Campo 2",
+  "address": "Duque de Caxias - RJ",
+  "city": "Duque de Caxias",
+  "uf": "RJ",
+  "lat": -22.600735,
+  "lng": -43.295513,
+  "description": "Quadra ou campo em Duque de Caxias. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/456441281"
+ },
+ {
+  "name": "Campo 3",
+  "address": "Duque de Caxias - RJ",
+  "city": "Duque de Caxias",
+  "uf": "RJ",
+  "lat": -22.598464,
+  "lng": -43.294983,
+  "description": "Quadra ou campo em Duque de Caxias. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/456441283"
+ },
+ {
+  "name": "Campo 4",
+  "address": "Duque de Caxias - RJ",
+  "city": "Duque de Caxias",
+  "uf": "RJ",
+  "lat": -22.598971,
+  "lng": -43.294553,
+  "description": "Quadra ou campo em Duque de Caxias. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/456441284"
+ },
+ {
+  "name": "Campo 5",
+  "address": "Duque de Caxias - RJ",
+  "city": "Duque de Caxias",
+  "uf": "RJ",
+  "lat": -22.599482,
+  "lng": -43.294155,
+  "description": "Quadra ou campo em Duque de Caxias. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/456441285"
+ },
+ {
+  "name": "Campo 6",
+  "address": "Duque de Caxias - RJ",
+  "city": "Duque de Caxias",
+  "uf": "RJ",
+  "lat": -22.597835,
+  "lng": -43.294116,
+  "description": "Quadra ou campo em Duque de Caxias. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/456441286"
+ },
+ {
+  "name": "Campo do Coqueirinho",
+  "address": "Duque de Caxias - RJ",
+  "city": "Duque de Caxias",
+  "uf": "RJ",
+  "lat": -22.791904,
+  "lng": -43.318738,
+  "description": "Quadra ou campo em Duque de Caxias. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/544898415"
+ },
+ {
+  "name": "Campo de Futebol da Prainha",
+  "address": "Duque de Caxias - RJ",
+  "city": "Duque de Caxias",
+  "uf": "RJ",
+  "lat": -22.797781,
+  "lng": -43.322618,
+  "description": "Quadra ou campo em Duque de Caxias. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/615320957"
+ },
+ {
+  "name": "Campo do Corpo de Bombeiros",
+  "address": "Duque de Caxias - RJ",
+  "city": "Duque de Caxias",
+  "uf": "RJ",
+  "lat": -22.799414,
+  "lng": -43.318683,
+  "description": "Quadra ou campo em Duque de Caxias. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/615323742"
+ },
+ {
+  "name": "Campo 2 da Apoteose",
+  "address": "Duque de Caxias - RJ",
+  "city": "Duque de Caxias",
+  "uf": "RJ",
+  "lat": -22.776852,
+  "lng": -43.293022,
+  "description": "Quadra ou campo em Duque de Caxias. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/615323743"
+ },
+ {
+  "name": "Campo 1 da Apoteose",
+  "address": "Duque de Caxias - RJ",
+  "city": "Duque de Caxias",
+  "uf": "RJ",
+  "lat": -22.777092,
+  "lng": -43.293285,
+  "description": "Quadra ou campo em Duque de Caxias. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/615323744"
+ },
+ {
+  "name": "Campinho 2 da Apoteose",
+  "address": "Duque de Caxias - RJ",
+  "city": "Duque de Caxias",
+  "uf": "RJ",
+  "lat": -22.777804,
+  "lng": -43.292414,
+  "description": "Quadra ou campo em Duque de Caxias. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/615323745"
+ },
+ {
+  "name": "Campinho 1 da Apoteose",
+  "address": "Duque de Caxias - RJ",
+  "city": "Duque de Caxias",
+  "uf": "RJ",
+  "lat": -22.777922,
+  "lng": -43.292538,
+  "description": "Quadra ou campo em Duque de Caxias. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/615323746"
+ },
+ {
+  "name": "Campo do Radar",
+  "address": "Duque de Caxias - RJ",
+  "city": "Duque de Caxias",
+  "uf": "RJ",
+  "lat": -22.705605,
+  "lng": -43.313394,
+  "description": "Quadra ou campo em Duque de Caxias. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/681173475"
+ },
+ {
+  "name": "Campo do Camboabá",
+  "address": "Duque de Caxias - RJ",
+  "city": "Duque de Caxias",
+  "uf": "RJ",
+  "lat": -22.698858,
+  "lng": -43.314935,
+  "description": "Quadra ou campo em Duque de Caxias. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/681173478"
+ },
+ {
+  "name": "Campo Society Jardim das flores",
+  "address": "Duque de Caxias - RJ",
+  "city": "Duque de Caxias",
+  "uf": "RJ",
+  "lat": -22.709115,
+  "lng": -43.314141,
+  "description": "Quadra ou campo em Duque de Caxias. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/681219623"
+ },
+ {
+  "name": "Nova Iguaçu Futebol Clube",
+  "address": "Avenida Governador Roberto Silveira, 1357 - Moquetá",
+  "city": "Nova Iguaçu",
+  "uf": "RJ",
+  "lat": -22.748078,
+  "lng": -43.461188,
+  "description": "Centro esportivo em Nova Iguaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/462195222"
+ },
+ {
+  "name": "Esporte Clube Recreativo Tinguá",
+  "address": "Rua Barão de Tinguá, 50 - Tinguá",
+  "city": "Nova Iguaçu",
+  "uf": "RJ",
+  "lat": -22.592028,
+  "lng": -43.414184,
+  "description": "Centro esportivo em Nova Iguaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/662642312"
+ },
+ {
+  "name": "Iguaçu Basquete Clube",
+  "address": "Rua Doutor Arino de Oliveira, 85 - Metrópole",
+  "city": "Nova Iguaçu",
+  "uf": "RJ",
+  "lat": -22.749799,
+  "lng": -43.445803,
+  "description": "Centro esportivo em Nova Iguaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Basquete"
+  ],
+  "osm": "way/832321595"
+ },
+ {
+  "name": "Artsul Futebol Clube",
+  "address": "Nova Iguaçu - RJ",
+  "city": "Nova Iguaçu",
+  "uf": "RJ",
+  "lat": -22.738878,
+  "lng": -43.524657,
+  "description": "Centro esportivo em Nova Iguaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1353505473"
+ },
+ {
+  "name": "Piscina do CIEP",
+  "address": "Nova Iguaçu - RJ",
+  "city": "Nova Iguaçu",
+  "uf": "RJ",
+  "lat": -22.690449,
+  "lng": -43.462318,
+  "description": "Piscina em Nova Iguaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/1106114511"
+ },
+ {
+  "name": "Estádio Nivaldo Pereira",
+  "address": "Nova Iguaçu - RJ",
+  "city": "Nova Iguaçu",
+  "uf": "RJ",
+  "lat": -22.739158,
+  "lng": -43.524433,
+  "description": "Estádio em Nova Iguaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1353505471"
+ },
+ {
+  "name": "Cabuçu Futebol Clube",
+  "address": "Rua Taquaritinga - Cabuçu",
+  "city": "Nova Iguaçu",
+  "uf": "RJ",
+  "lat": -22.778578,
+  "lng": -43.545446,
+  "description": "Quadra ou campo em Nova Iguaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/115863185"
+ },
+ {
+  "name": "Campo do Almir",
+  "address": "Rua Bolívia - Cidade Jardim Parque Estor",
+  "city": "Nova Iguaçu",
+  "uf": "RJ",
+  "lat": -22.749905,
+  "lng": -43.444278,
+  "description": "Quadra ou campo em Nova Iguaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/129228747"
+ },
+ {
+  "name": "Pista de Skate da Via Light",
+  "address": "Nova Iguaçu - RJ",
+  "city": "Nova Iguaçu",
+  "uf": "RJ",
+  "lat": -22.755647,
+  "lng": -43.452704,
+  "description": "Quadra ou campo em Nova Iguaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Skate"
+  ],
+  "osm": "node/3277203304"
+ },
+ {
+  "name": "Campo do Sete de Setembro",
+  "address": "Nova Iguaçu - RJ",
+  "city": "Nova Iguaçu",
+  "uf": "RJ",
+  "lat": -22.729658,
+  "lng": -43.511361,
+  "description": "Quadra ou campo em Nova Iguaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/91622600"
+ },
+ {
+  "name": "Flamenguinho",
+  "address": "Nova Iguaçu - RJ",
+  "city": "Nova Iguaçu",
+  "uf": "RJ",
+  "lat": -22.759872,
+  "lng": -43.505645,
+  "description": "Quadra ou campo em Nova Iguaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/108233505"
+ },
+ {
+  "name": "Campo do Cinzano",
+  "address": "Nova Iguaçu - RJ",
+  "city": "Nova Iguaçu",
+  "uf": "RJ",
+  "lat": -22.819742,
+  "lng": -43.592508,
+  "description": "Quadra ou campo em Nova Iguaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/164073600"
+ },
+ {
+  "name": "Campo do Santos",
+  "address": "Nova Iguaçu - RJ",
+  "city": "Nova Iguaçu",
+  "uf": "RJ",
+  "lat": -22.858136,
+  "lng": -43.594557,
+  "description": "Quadra ou campo em Nova Iguaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/164432539"
+ },
+ {
+  "name": "Estádio Robson Ribeiro - Cacique",
+  "address": "Nova Iguaçu - RJ",
+  "city": "Nova Iguaçu",
+  "uf": "RJ",
+  "lat": -22.797663,
+  "lng": -43.583914,
+  "description": "Quadra ou campo em Nova Iguaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/164610894"
+ },
+ {
+  "name": "Social Esportivo Unidos do Cobrex",
+  "address": "Nova Iguaçu - RJ",
+  "city": "Nova Iguaçu",
+  "uf": "RJ",
+  "lat": -22.719726,
+  "lng": -43.468493,
+  "description": "Quadra ou campo em Nova Iguaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/166262411"
+ },
+ {
+  "name": "Malocão",
+  "address": "Nova Iguaçu - RJ",
+  "city": "Nova Iguaçu",
+  "uf": "RJ",
+  "lat": -22.678174,
+  "lng": -43.45416,
+  "description": "Quadra ou campo em Nova Iguaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/244707530"
+ },
+ {
+  "name": "Campo do XV de Novembro",
+  "address": "Nova Iguaçu - RJ",
+  "city": "Nova Iguaçu",
+  "uf": "RJ",
+  "lat": -22.740912,
+  "lng": -43.451448,
+  "description": "Quadra ou campo em Nova Iguaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/254304431"
+ },
+ {
+  "name": "Campo do 15 de Novembro",
+  "address": "Nova Iguaçu - RJ",
+  "city": "Nova Iguaçu",
+  "uf": "RJ",
+  "lat": -22.728605,
+  "lng": -43.446976,
+  "description": "Quadra ou campo em Nova Iguaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/331673618"
+ },
+ {
+  "name": "Campo do Santa Clara",
+  "address": "Nova Iguaçu - RJ",
+  "city": "Nova Iguaçu",
+  "uf": "RJ",
+  "lat": -22.763946,
+  "lng": -43.423206,
+  "description": "Quadra ou campo em Nova Iguaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/452938383"
+ },
+ {
+  "name": "Aliança F.C",
+  "address": "Nova Iguaçu - RJ",
+  "city": "Nova Iguaçu",
+  "uf": "RJ",
+  "lat": -22.781896,
+  "lng": -43.572735,
+  "description": "Quadra ou campo em Nova Iguaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/543944152"
+ },
+ {
+  "name": "Campinho de futebol",
+  "address": "Nova Iguaçu - RJ",
+  "city": "Nova Iguaçu",
+  "uf": "RJ",
+  "lat": -22.785759,
+  "lng": -43.568894,
+  "description": "Quadra ou campo em Nova Iguaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/608749619"
+ },
+ {
+  "name": "Campinho do Pantanal",
+  "address": "Nova Iguaçu - RJ",
+  "city": "Nova Iguaçu",
+  "uf": "RJ",
+  "lat": -22.816073,
+  "lng": -43.597973,
+  "description": "Quadra ou campo em Nova Iguaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/727002508"
+ },
+ {
+  "name": "Campo do Tiburcio",
+  "address": "Nova Iguaçu - RJ",
+  "city": "Nova Iguaçu",
+  "uf": "RJ",
+  "lat": -22.822308,
+  "lng": -43.595209,
+  "description": "Quadra ou campo em Nova Iguaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/768838046"
+ },
+ {
+  "name": "Campo do Vila",
+  "address": "Nova Iguaçu - RJ",
+  "city": "Nova Iguaçu",
+  "uf": "RJ",
+  "lat": -22.704495,
+  "lng": -43.526976,
+  "description": "Quadra ou campo em Nova Iguaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/817602551"
+ },
+ {
+  "name": "Conjunto esportivo Campo do Vila",
+  "address": "Nova Iguaçu - RJ",
+  "city": "Nova Iguaçu",
+  "uf": "RJ",
+  "lat": -22.704585,
+  "lng": -43.527017,
+  "description": "Quadra ou campo em Nova Iguaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/819528135"
+ },
+ {
+  "name": "Quadra de futsal",
+  "address": "Nova Iguaçu - RJ",
+  "city": "Nova Iguaçu",
+  "uf": "RJ",
+  "lat": -22.759048,
+  "lng": -43.48784,
+  "description": "Quadra ou campo em Nova Iguaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futsal"
+  ],
+  "osm": "way/931185303"
+ },
+ {
+  "name": "Campo do Coroa Dourado",
+  "address": "Nova Iguaçu - RJ",
+  "city": "Nova Iguaçu",
+  "uf": "RJ",
+  "lat": -22.706315,
+  "lng": -43.518333,
+  "description": "Quadra ou campo em Nova Iguaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1017165557"
+ },
+ {
+  "name": "Campo do Real",
+  "address": "Nova Iguaçu - RJ",
+  "city": "Nova Iguaçu",
+  "uf": "RJ",
+  "lat": -22.698167,
+  "lng": -43.519088,
+  "description": "Quadra ou campo em Nova Iguaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1017165558"
  }
 ]
