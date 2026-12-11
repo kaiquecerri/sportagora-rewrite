@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '@/lib/i18n'
 import { ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import AuthLayout from '@/components/AuthLayout.vue'
@@ -52,12 +53,12 @@ async function submit() {
 </script>
 
 <template>
-  <AuthLayout title="Bem-vindo de volta!" switch-text="Ainda não possuo uma conta" :switch-to="{ name: 'register' }">
+  <AuthLayout :title="t('auth.welcome_back')" :switch-text="t('auth.no_account')" :switch-to="{ name: 'register' }">
     <form class="mx-auto max-w-sm" @submit.prevent="submit">
       <p v-if="notice" role="status" class="mt-6 rounded-xl bg-brand-soft px-3 py-2 text-sm font-medium text-heading">{{ notice }}</p>
       <ErrorMessage v-if="error" :message="error" class="mt-6" />
       <div v-if="notVerified" class="mt-2 text-sm">
-        <button type="button" class="font-semibold text-heading hover:underline" @click="resend">Reenviar e-mail de confirmação</button>
+        <button type="button" class="font-semibold text-heading hover:underline" @click="resend">{{ t('auth.resend') }}</button>
         <p v-if="resendMsg" role="status" class="mt-1 text-ink-soft">{{ resendMsg }}</p>
       </div>
       <input
@@ -65,8 +66,8 @@ async function submit() {
         v-model="email"
         class="auth-input"
         type="email"
-        placeholder="Email"
-        aria-label="E-mail"
+        :placeholder="t('auth.email')"
+        :aria-label="t('auth.email')"
         autocomplete="email"
         required
       />
@@ -76,8 +77,8 @@ async function submit() {
           v-model="password"
           class="auth-input pr-20"
           :type="showPassword ? 'text' : 'password'"
-          placeholder="Senha"
-          aria-label="Senha"
+          :placeholder="t('auth.password')"
+          :aria-label="t('auth.password')"
           autocomplete="current-password"
           required
         />
@@ -87,17 +88,17 @@ async function submit() {
           :aria-pressed="showPassword"
           @click="showPassword = !showPassword"
         >
-          {{ showPassword ? 'Ocultar' : 'Mostrar' }}
+          {{ showPassword ? t('auth.hide') : t('auth.show') }}
         </button>
       </div>
       <p class="mt-3 text-right text-sm">
-        <RouterLink :to="{ name: 'forgot-password' }" class="font-semibold text-heading hover:underline">Esqueci minha senha</RouterLink>
+        <RouterLink :to="{ name: 'forgot-password' }" class="font-semibold text-heading hover:underline">{{ t('auth.forgot') }}</RouterLink>
       </p>
       <button
         class="mt-6 w-full rounded-2xl bg-brand-500 py-3.5 text-base font-semibold text-white transition hover:bg-brand-700 disabled:opacity-60"
         :disabled="loading"
       >
-        {{ loading ? 'Conectando…' : 'Conectar-se' }}
+        {{ loading ? t('auth.connecting') : t('auth.connect') }}
       </button>
     </form>
   </AuthLayout>

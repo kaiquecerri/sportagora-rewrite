@@ -280,12 +280,12 @@ const cepHint = computed(
       <template v-if="!editing">Os ingressos você adiciona logo depois de criar o evento.</template>
     </p>
 
-    <form v-if="!loadingEvent" ref="formEl" class="card mt-4 space-y-4 p-6" @submit.prevent="step < 3 ? nextStep() : submit()">
-      <ol class="flex gap-2 text-xs font-bold" aria-label="Etapas">
+    <form v-if="!loadingEvent" ref="formEl" class="card mt-4 space-y-4 p-4 sm:p-6" @submit.prevent="step < 3 ? nextStep() : submit()">
+      <ol class="flex gap-1.5 text-xs font-bold sm:gap-2" aria-label="Etapas">
         <li v-for="(t, i) in ['Sobre o evento', 'Quando', 'Onde']" :key="t" class="flex-1">
           <button
             type="button"
-            class="w-full rounded-full px-3 py-1.5 transition"
+            class="w-full rounded-full px-1.5 py-1.5 text-[11px] leading-tight transition sm:px-3 sm:text-xs"
             :class="step === i + 1 ? 'bg-brand-500 text-white' : step > i + 1 ? 'bg-brand-soft text-heading' : 'bg-sunken text-ink-mute'"
             :aria-current="step === i + 1 ? 'step' : undefined"
             @click="goStep(i + 1)"
@@ -358,11 +358,11 @@ const cepHint = computed(
       <div class="grid gap-4 sm:grid-cols-2">
         <div>
           <label class="label" for="starts">Início <span class="text-brand-500">*</span></label>
-          <input id="starts" v-model="form.startsAt" class="input" type="datetime-local" required />
+          <input id="starts" v-model="form.startsAt" class="input min-w-0 max-w-full" type="datetime-local" required />
         </div>
         <div>
           <label class="label" for="ends">Fim <span class="text-brand-500">*</span></label>
-          <input id="ends" v-model="form.endsAt" class="input" type="datetime-local" :min="form.startsAt || undefined" required />
+          <input id="ends" v-model="form.endsAt" class="input min-w-0 max-w-full" type="datetime-local" :min="form.startsAt || undefined" required />
           <p v-if="form.startsAt && form.endsAt && form.endsAt <= form.startsAt" role="alert" class="mt-1 text-xs font-semibold text-danger">O fim precisa ser depois do início.</p>
         </div>
       </div>
@@ -398,7 +398,7 @@ const cepHint = computed(
         </div>
       </fieldset>
 
-      <div class="flex flex-wrap gap-2">
+      <div class="flex flex-wrap gap-2 [&>*]:flex-1 sm:[&>*]:flex-none">
         <button v-if="step > 1" type="button" class="btn-secondary" @click="step--">← Voltar</button>
         <button v-if="step < 3" type="button" class="btn-primary" @click="nextStep">Continuar →</button>
         <button v-else class="btn-primary" :disabled="loading">

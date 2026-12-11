@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '@/lib/i18n'
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { api, type EventItem, type EventPage, type SavedSearch, type Sport } from '@/api'
@@ -207,12 +208,12 @@ function describeSavedSearch(s: SavedSearch): string {
     <!-- reserva a altura do destaque enquanto carrega: evita o conteúdo "pular" -->
     <div v-else-if="!featuredLoaded" class="h-56 animate-pulse rounded-3xl bg-sunken sm:h-80" aria-hidden="true" />
     <div v-else class="rounded-3xl bg-gradient-to-br from-brand-700 to-brand-400 p-8 text-white shadow-lg sm:p-12">
-      <p class="text-3xl font-extrabold tracking-tight sm:text-5xl" aria-hidden="true">Eventos esportivos perto de você</p>
-      <p class="mt-2 text-white/90">Encontre uma partida, corrida ou treino e garanta sua vaga.</p>
+      <p class="text-3xl font-extrabold tracking-tight sm:text-5xl" aria-hidden="true">{{ t('home.hero_title') }}</p>
+      <p class="mt-2 text-white/90">{{ t('home.hero_sub') }}</p>
     </div>
 
     <!-- Filtro rápido por esporte -->
-    <h2 class="mt-10 text-2xl font-extrabold text-heading">Escolha seu esporte</h2>
+    <h2 class="mt-10 text-2xl font-extrabold text-heading">{{ t('home.choose_sport') }}</h2>
     <div class="mt-4 flex gap-5 overflow-x-auto pb-3 [mask-image:linear-gradient(to_right,black_94%,transparent)] sm:[mask-image:none]" role="group" aria-label="Filtro rápido por esporte">
       <button
         type="button"
@@ -224,7 +225,7 @@ function describeSavedSearch(s: SavedSearch): string {
           class="grid h-20 w-20 place-items-center rounded-full border-4 bg-surface text-2xl shadow transition hover:scale-105"
           :class="filters.sportId === '' ? 'border-brand-500' : 'border-transparent'"
         >★</span>
-        Todos
+        {{ t('home.all') }}
       </button>
       <button
         v-for="sport in sports"
@@ -248,18 +249,18 @@ function describeSavedSearch(s: SavedSearch): string {
     <!-- Filtros -->
     <form class="card mt-6 grid gap-3 p-4 sm:grid-cols-[2fr_1.5fr_5rem_auto] sm:items-end" @submit.prevent>
       <div>
-        <label class="label" for="q">Buscar</label>
-        <input id="q" v-model="filters.q" class="input" type="search" placeholder="Nome do evento" />
+        <label class="label" for="q">{{ t('home.search') }}</label>
+        <input id="q" v-model="filters.q" class="input" type="search" :placeholder="t('home.event_name')" />
       </div>
       <div>
-        <label class="label" for="city">Cidade</label>
+        <label class="label" for="city">{{ t('home.city') }}</label>
         <input id="city" v-model="filters.city" class="input" placeholder="Barueri" />
       </div>
       <div>
-        <label class="label" for="uf">UF</label>
+        <label class="label" for="uf">{{ t('home.state') }}</label>
         <input id="uf" v-model="filters.uf" class="input uppercase" maxlength="2" placeholder="SP" />
       </div>
-      <button v-if="hasFilters" type="button" class="btn-secondary" @click="clearFilters">Limpar filtros</button>
+      <button v-if="hasFilters" type="button" class="btn-secondary" @click="clearFilters">{{ t('home.clear') }}</button>
       <button
         v-if="hasFilters && auth.isLoggedIn"
         type="button"
@@ -269,7 +270,7 @@ function describeSavedSearch(s: SavedSearch): string {
         @click="saveCurrentSearch"
       >
         <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
-        Avisar-me de novos eventos com esta busca
+        {{ t('home.save_search') }}
       </button>
     </form>
     <ErrorMessage v-if="savedSearchError" :message="savedSearchError" class="mt-2" />
@@ -282,8 +283,8 @@ function describeSavedSearch(s: SavedSearch): string {
     </div>
 
     <h2 class="mt-10 flex flex-wrap items-baseline gap-3 text-2xl font-extrabold text-heading">
-      Próximos eventos
-      <span v-if="page" class="text-sm font-medium text-ink-mute">{{ page.total }} {{ page.total === 1 ? 'evento' : 'eventos' }}</span>
+      {{ t('home.upcoming') }}
+      <span v-if="page" class="text-sm font-medium text-ink-mute">{{ page.total }} {{ page.total === 1 ? t('home.event_one') : t('home.event_many') }}</span>
     </h2>
     <ErrorMessage v-if="error" :message="error" class="mt-4" />
     <div v-else-if="loading && !page" class="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
@@ -295,18 +296,18 @@ function describeSavedSearch(s: SavedSearch): string {
 
     <template v-else-if="page">
       <p v-if="page.items.length === 0" class="mt-6 rounded-2xl border-2 border-dashed border-line bg-surface p-10 text-center text-ink-mute">
-        <span class="block text-lg font-bold text-ink-soft">Nenhum evento encontrado</span>
-        <span class="mt-1 block">Tente outro esporte ou cidade.</span>
-        <button v-if="hasFilters" type="button" class="btn-primary mt-4" @click="clearFilters">Limpar filtros</button>
+        <span class="block text-lg font-bold text-ink-soft">{{ t('home.none') }}</span>
+        <span class="mt-1 block">{{ t('home.try_other') }}</span>
+        <button v-if="hasFilters" type="button" class="btn-primary mt-4" @click="clearFilters">{{ t('home.clear') }}</button>
       </p>
       <div v-else class="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" :class="{ 'opacity-60': loading }">
         <EventCard v-for="event in page.items" :key="event.id" :event="event" />
       </div>
 
       <nav v-if="totalPages > 1" class="mt-8 flex items-center justify-center gap-4 text-sm">
-        <button class="btn-secondary" :disabled="currentPage === 1 || loading" @click="go(-1)">Anterior</button>
-        <span class="font-medium text-ink-soft">Página {{ currentPage }} de {{ totalPages }}</span>
-        <button class="btn-secondary" :disabled="currentPage === totalPages || loading" @click="go(1)">Próxima</button>
+        <button class="btn-secondary" :disabled="currentPage === 1 || loading" @click="go(-1)">{{ t('common.prev') }}</button>
+        <span class="font-medium text-ink-soft">{{ t('pager.status', { p: currentPage, n: totalPages, total: page.total }) }}</span>
+        <button class="btn-secondary" :disabled="currentPage === totalPages || loading" @click="go(1)">{{ t('common.next') }}</button>
       </nav>
     </template>
   </section>

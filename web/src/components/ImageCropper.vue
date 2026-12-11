@@ -17,7 +17,8 @@ const src = URL.createObjectURL(props.file)
 const loaded = ref(false)
 const failed = ref(false)
 
-const fw = ref(420)
+// cabe em telas estreitas: 420px no máximo, senão a largura da tela menos as margens do diálogo
+const fw = ref(Math.max(200, Math.min(420, window.innerWidth - 72)))
 const fh = computed(() => fw.value / props.aspect)
 const zoom = ref(1)
 const ox = ref(0)
@@ -111,7 +112,7 @@ onBeforeUnmount(() => URL.revokeObjectURL(src))
 <template>
   <Teleport to="body">
     <div class="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-label="Ajustar imagem">
-      <div class="w-full max-w-lg rounded-2xl bg-surface p-5 shadow-2xl">
+      <div class="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-2xl bg-surface p-4 shadow-2xl sm:p-5">
         <h2 class="text-lg font-bold text-heading">Ajuste o enquadramento</h2>
         <p class="mt-1 text-sm text-ink-soft">Arraste a imagem para posicionar e use o zoom para aproximar.</p>
 

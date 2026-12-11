@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '@/lib/i18n'
 import { RouterLink } from 'vue-router'
 import type { EventItem } from '@/api'
 import { formatDateTime } from '@/lib/format'
@@ -25,8 +26,8 @@ defineProps<{ event: EventItem; manage?: boolean; level?: 'h2' | 'h3' }>()
       <p class="mt-1 text-sm text-ink-mute">{{ event.address.city }} · {{ event.address.uf }}</p>
       <div v-if="event.min_price != null" class="mt-3 flex items-center justify-between gap-2 text-sm">
         <span class="font-extrabold text-ink">
-          <template v-if="Number(event.min_price) > 0"><span class="text-xs font-medium text-ink-mute">a partir de </span>{{ formatMoney(event.min_price) }}</template>
-          <template v-else>Grátis</template>
+          <template v-if="Number(event.min_price) > 0"><span class="text-xs font-medium text-ink-mute">{{ t('card.from') }}</span>{{ formatMoney(event.min_price) }}</template>
+          <template v-else>{{ t('card.free') }}</template>
         </span>
         <span
           class="rounded-full px-2 py-0.5 text-xs font-bold"
