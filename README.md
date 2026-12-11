@@ -1,236 +1,240 @@
+[🇧🇷 Português](README.pt-BR.md) · 🇺🇸 English
+
 # 🏅 Sport Agora
 
-**Plataforma para encontrar, organizar e se inscrever em eventos esportivos.**
-Futebol, vôlei, corrida, basquete e mais: busque eventos perto de você, reserve ingresso (grátis ou pago), entre na portaria com QR code e organize os seus próprios eventos.
+**A platform to find, organize and sign up for sports events.**
+Football, volleyball, running, basketball and more: search for events near you, book tickets (free or paid), get in at the gate with a QR code and organize your own events.
 
-> Projeto de portfólio, reescrita completa de um sistema antigo. Backend em FastAPI + PostgreSQL, front em Vue 3 + Tailwind, deploy com Docker + Caddy (HTTPS automático) na AWS.
+> Portfolio project: a complete rewrite of an older system. FastAPI + PostgreSQL backend, Vue 3 + Tailwind frontend, deployed with Docker + Caddy (automatic HTTPS) on AWS.
 >
-> **No ar:** https://sportagora-cerri.duckdns.org
-> Os pagamentos rodam em **modo de teste** (nenhum dinheiro real é cobrado) e os eventos de demonstração são identificados como tais.
+> **Live:** https://sportagora-cerri.duckdns.org
+> Payments run in **test mode** (no real money is charged) and demo events are clearly labeled as such.
+>
+> The app UI is available in Portuguese, English and Spanish. The screenshots below show the Portuguese UI, and the guides in `docs/` are in Portuguese.
 
-![Página inicial do Sport Agora](docs/screenshots/01-home.png)
+![Sport Agora home page](docs/screenshots/01-home.png)
 
 ---
 
-## Sumário
-1. [O que o site faz](#o-que-o-site-faz)
-   - [Telas](#telas)
-2. [Stack e arquitetura](#stack-e-arquitetura)
-3. [Rodando localmente](#rodando-localmente)
-4. [Variáveis de ambiente](#variáveis-de-ambiente)
-5. [Funcionalidades em detalhe](#funcionalidades-em-detalhe)
-6. [Pagamentos](#pagamentos)
-7. [Segurança e LGPD](#segurança-e-lgpd)
-8. [Testes e qualidade](#testes-e-qualidade)
-9. [Deploy e operação](#deploy-e-operação)
-10. [Estrutura de pastas](#estrutura-de-pastas)
-11. [O que foi verificado e o que não foi](#o-que-foi-verificado-e-o-que-não-foi)
+## Table of contents
+1. [What the site does](#what-the-site-does)
+   - [Screens](#screens)
+2. [Stack and architecture](#stack-and-architecture)
+3. [Running locally](#running-locally)
+4. [Environment variables](#environment-variables)
+5. [Features in detail](#features-in-detail)
+6. [Payments](#payments)
+7. [Security and privacy (LGPD)](#security-and-privacy-lgpd)
+8. [Tests and quality](#tests-and-quality)
+9. [Deploy and operations](#deploy-and-operations)
+10. [Folder structure](#folder-structure)
+11. [What was verified and what was not](#what-was-verified-and-what-was-not)
 12. [Roadmap](#roadmap)
-13. [Licença](#licença)
+13. [License](#license)
 
 ---
 
-## O que o site faz
+## What the site does
 
-| Para quem | O que pode fazer |
+| Who | What they can do |
 |---|---|
-| **Visitante** | Ver e filtrar eventos (esporte, cidade, UF, nome), abrir a página do evento, ver o mapa **Pratique**, ler Termos e Privacidade |
-| **Participante** | Criar conta (com aceite dos termos), confirmar e-mail, reservar ingresso (também **em grupo** ou **transferir** para outra pessoa), pagar, ver o **QR code**, pedir estorno, entrar na **lista de espera**, favoritar, seguir organizadores, salvar buscas, perguntar no evento, postar fotos, ganhar **selos** e crédito do **Indique e ganhe**, receber notificações (site, e-mail e push), denunciar, baixar ou apagar os próprios dados |
-| **Organizador** | Criar/editar/**clonar** eventos com banner, vários ingressos e **lotes de preço**, cupons, eventos recorrentes, patrocinadores e resultados; ver inscritos e **exportar CSV**; fazer **check-in** na portaria (QR, código ou **offline**); aprovar fotos da galeria; responder perguntas; estornar; acompanhar o painel e os repasses; escolher um **plano** |
-| **Admin** | Painel com métricas, usuários, eventos, esportes (e **sugestões de esporte**), **denúncias**, **locais** sugeridos, repasses por Pix, **ações em lote** e **log de auditoria** |
-| **Qualquer pessoa** | Site inteiro em **português, inglês e espanhol**, modo claro/escuro, instalável como app (PWA) |
+| **Visitor** | Browse and filter events (sport, city, state, name), open the event page, use the **Pratique** map, read the Terms and Privacy pages |
+| **Participant** | Sign up (accepting the terms), confirm e-mail, book a ticket (also **as a group** or **transfer** it to someone else), pay, see the **QR code**, request a refund, join the **waitlist**, favorite events, follow organizers, save searches, ask questions on an event, post photos, earn **badges** and **refer-a-friend** credit, receive notifications (site, e-mail and push), report content, download or delete their own data |
+| **Organizer** | Create/edit/**clone** events with a banner, several ticket types and **price tiers**, coupons, recurring events, sponsors and results; see attendees and **export CSV**; **check in** at the gate (QR, code or **offline**); approve gallery photos; answer questions; refund; follow the dashboard and payouts; choose a **plan** |
+| **Admin** | Dashboard with metrics, users, events, sports (and **sport suggestions**), **reports**, suggested **places**, Pix payouts, **bulk actions** and an **audit log** |
+| **Anyone** | The whole site in **Portuguese, English and Spanish**, light/dark mode, installable as an app (PWA) |
 
-### Telas
+### Screens
 
 | | |
 |---|---|
-| ![Página do evento](docs/screenshots/02-evento.png) **Evento:** ingressos, lista de espera, mapa e compartilhamento | ![Pratique](docs/screenshots/03-pratique.png) **Pratique:** mapa de quadras, parques e pistas (dados do OpenStreetMap) |
-| ![Painel do organizador](docs/screenshots/09-painel-organizador.png) **Painel do organizador:** inscrições, presenças, fila e receita | ![Meus ingressos](docs/screenshots/13-meus-ingressos.png) **Meus ingressos:** QR code para a portaria |
-| ![Perfil](docs/screenshots/14-meu-perfil.png) **Perfil:** selos de participação, indique e ganhe, histórico | ![Meus eventos](docs/screenshots/10-meus-eventos.png) **Meus eventos:** gestão de quem organiza |
-| ![Modo claro](docs/screenshots/05-home-claro.png) **Modo claro** (e escuro) | ![Inglês](docs/screenshots/06-home-ingles.png) **Português, English e Español** |
+| ![Event page](docs/screenshots/02-evento.png) **Event:** tickets, waitlist, map and sharing | ![Pratique](docs/screenshots/03-pratique.png) **Pratique:** map of courts, parks and tracks (OpenStreetMap data) |
+| ![Organizer dashboard](docs/screenshots/09-painel-organizador.png) **Organizer dashboard:** registrations, attendance, queue and revenue | ![My tickets](docs/screenshots/13-meus-ingressos.png) **My tickets:** QR code for the gate |
+| ![Profile](docs/screenshots/14-meu-perfil.png) **Profile:** participation badges, refer-a-friend, history | ![My events](docs/screenshots/10-meus-eventos.png) **My events:** management for organizers |
+| ![Light mode](docs/screenshots/05-home-claro.png) **Light mode** (and dark) | ![English](docs/screenshots/06-home-ingles.png) **Português, English and Español** |
 
-**No celular:**
+**On mobile:**
 
-![Home e evento no celular](docs/screenshots/07-mobile.png)
+![Home and event on mobile](docs/screenshots/07-mobile.png)
 
-## Stack e arquitetura
+## Stack and architecture
 
 ```
- navegador ──HTTPS──► Caddy ──┬─► /             front estático (Vue, SPA)
-                              ├─► /api/*        FastAPI  ──► PostgreSQL
-                              ├─► /uploads/*    volume de imagens
-                              └─► /sitemap.xml  API (dinâmico)
+ browser ──HTTPS──► Caddy ──┬─► /             static frontend (Vue, SPA)
+                            ├─► /api/*        FastAPI  ──► PostgreSQL
+                            ├─► /uploads/*    image volume
+                            └─► /sitemap.xml  API (dynamic)
 ```
 
 - **API**: FastAPI, SQLAlchemy 2, Alembic (migrations), Pydantic v2, JWT + argon2, httpx.
-- **Banco**: PostgreSQL (limites de tentativas, fila de e-mails e bloqueios de linha também usam o banco, sem Redis).
-- **Front**: Vue 3 + TypeScript, Pinia, Vue Router, Tailwind 4 (tokens semânticos, modo claro/escuro), Leaflet, `qrcode`.
-- **Infra**: Docker Compose, Caddy (HTTPS Let's Encrypt, CSP, HSTS), GitHub Actions (CI + deploy), backup diário para S3.
-- **Camadas da API**: `routes` (HTTP) → `services` (regras de negócio, sem HTTP) → `models`. Serviços fazem `flush`; as rotas fazem `commit`.
+- **Database**: PostgreSQL (rate limits, the e-mail queue and row locks also use the database, no Redis).
+- **Frontend**: Vue 3 + TypeScript, Pinia, Vue Router, Tailwind 4 (semantic tokens, light/dark mode), Leaflet, `qrcode`.
+- **Infra**: Docker Compose, Caddy (Let's Encrypt HTTPS, CSP, HSTS), GitHub Actions (CI + deploy), daily backup to S3.
+- **API layers**: `routes` (HTTP) → `services` (business rules, no HTTP) → `models`. Services `flush`; routes `commit`.
 
-## Rodando localmente
+## Running locally
 
-Requisitos: Docker, Python 3.12+, Node 20+.
+Requirements: Docker, Python 3.12+, Node 20+.
 
 ```powershell
-# 1) Banco + API + Mailpit (e-mails de teste em http://localhost:8025)
+# 1) Database + API + Mailpit (test e-mails at http://localhost:8025)
 docker compose up -d
 
-# 2) Front (http://localhost:5173, proxy /api -> API)
+# 2) Frontend (http://localhost:5173, proxies /api -> API)
 cd web
 npm install
 npm run dev
 ```
 
-Popular com dados de exemplo: `docker compose exec api python -m scripts.seed_load --n=200`.
+Seed with sample data: `docker compose exec api python -m scripts.seed_load --n=200`.
 
-Eventos de demonstração (passados e futuros, com foto de capa e aviso de "evento de teste"): `docker compose exec api python -m scripts.seed_demo` (`--reset` recria, `--clean` remove). Créditos das fotos em `api/scripts/demo_photos/CREDITS.md`.
-Os e-mails (confirmação, recuperação de senha, notificações) aparecem no Mailpit.
+Demo events (past and future, with cover photo and a "test event" notice): `docker compose exec api python -m scripts.seed_demo` (`--reset` recreates, `--clean` removes). Photo credits are in `api/scripts/demo_photos/CREDITS.md`.
+E-mails (confirmation, password recovery, notifications) show up in Mailpit.
 
-## Variáveis de ambiente
+## Environment variables
 
-Modelo completo e comentado em [`deploy/.env.example`](deploy/.env.example).
+Full commented template in [`deploy/.env.example`](deploy/.env.example).
 
-| Variável | Para quê |
+| Variable | Purpose |
 |---|---|
-| `SECRET_KEY` | assina os tokens JWT (gere com `openssl rand -hex 32`) |
-| `DOMAIN` | domínio público (Caddy emite o HTTPS) |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` | conta de admin criada na subida |
-| `SMTP_*`, `MAIL_FROM` | envio de e-mails |
-| `PAYMENT_PROVIDER` | `fake` (testes) ou `mercadopago` |
-| `MP_ACCESS_TOKEN` | credencial do Mercado Pago (`TEST-...` ou `APP_USR-...`) |
-| `PAYMENT_WEBHOOK_TOKEN` | segredo no fim da URL do webhook (cadastrada no painel do Mercado Pago) |
-| `SENTRY_DSN` | (opcional) monitoramento de erros |
-| `BACKUP_BUCKET` | bucket S3 dos backups |
+| `SECRET_KEY` | signs the JWT tokens (generate with `openssl rand -hex 32`) |
+| `DOMAIN` | public domain (Caddy issues the HTTPS certificate) |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` | admin account created on startup |
+| `SMTP_*`, `MAIL_FROM` | e-mail sending |
+| `PAYMENT_PROVIDER` | `fake` (tests) or `mercadopago` |
+| `MP_ACCESS_TOKEN` | Mercado Pago credential (`TEST-...` or `APP_USR-...`) |
+| `PAYMENT_WEBHOOK_TOKEN` | secret at the end of the webhook URL (registered in the Mercado Pago dashboard) |
+| `SENTRY_DSN` | (optional) error monitoring |
+| `BACKUP_BUCKET` | S3 bucket for backups |
 
-## Funcionalidades em detalhe
+## Features in detail
 
-### Eventos e ingressos
-- Criação/edição com banner, esporte, datas, endereço (busca por CEP via ViaCEP) e vários tipos de ingresso.
-- Reserva com **controle de estoque** (bloqueio de linha no banco: sem vender mais do que existe) e **uma inscrição por pessoa por evento**.
-- Botões **Compartilhar** e **Adicionar ao calendário** (`.ics`).
+### Events and tickets
+- Create/edit with banner, sport, dates, address (ZIP code lookup via ViaCEP) and several ticket types.
+- Booking with **stock control** (database row lock: never sells more than exists) and **one registration per person per event**.
+- **Share** and **Add to calendar** (`.ics`) buttons.
 
-### Ingresso com QR code e portaria
-- Cada inscrição paga tem um código secreto de 32 caracteres, exibido como QR code no ingresso.
-- Tela de **Portaria** (`/events/:id/check-in`): escaneia pela câmera (quando o navegador suporta `BarcodeDetector`) ou digita o código; mostra a lista de inscritos e marca presença. Ingresso usado duas vezes ou não pago é recusado.
+### QR-code ticket and gate check-in
+- Every paid registration has a secret 32-character code, shown as a QR code on the ticket.
+- **Gate** screen (`/events/:id/check-in`): scan with the camera (when the browser supports `BarcodeDetector`) or type the code; shows the attendee list and marks attendance. A ticket used twice, or unpaid, is rejected.
 
-### Favoritos, avaliações, cupons, eventos recorrentes e painel
-- **Favoritos:** ☆ na página do evento e lista em *Favoritos* (menu da conta).
-- **Avaliações:** quem fez check-in, depois que o evento termina, dá de 1 a 5 estrelas e comenta; a média aparece no evento.
-- **Cupons:** o organizador cria códigos de desconto (%) por evento, com limite de usos e validade; o participante aplica em *Meus ingressos* antes de pagar. Cupom de 100 % confirma sem passar pelo Mercado Pago.
-- **Repetir evento:** cria cópias semanais, quinzenais ou mensais (até 12) com os mesmos ingressos, respeitando o limite do plano.
-- **Painel do organizador:** inscrições, presenças, fila e receita por evento, e gráfico dos últimos 14 dias.
-- **Repasses:** o organizador cadastra a chave Pix e acompanha o saldo por evento; o admin vê o que está a pagar (já sem estornos, com comissão e prazo), paga por Pix e registra o repasse.
-- **App instalável (PWA):** no celular, "Adicionar à tela inicial" abre o site em tela cheia, com ícone e atalhos (Pratique, Meus ingressos). Não há modo offline.
-- **Testes ponta a ponta:** Playwright (`npm run e2e` em `web/`), também no CI.
+### Favorites, reviews, coupons, recurring events and dashboard
+- **Favorites:** ☆ on the event page and a list under *Favorites* (account menu).
+- **Reviews:** after the event ends, people who checked in give 1 to 5 stars and a comment; the average shows on the event.
+- **Coupons:** the organizer creates discount codes (%) per event, with usage limits and expiry; the participant applies them in *My tickets* before paying. A 100% coupon confirms without going through Mercado Pago.
+- **Repeat event:** creates weekly, biweekly or monthly copies (up to 12) with the same tickets, respecting the plan limit.
+- **Organizer dashboard:** registrations, attendance, queue and revenue per event, plus a chart of the last 14 days.
+- **Payouts:** the organizer registers a Pix key and follows the balance per event; the admin sees what is due (net of refunds, with commission and deadline), pays by Pix and records the payout.
+- **Installable app (PWA):** on mobile, "Add to home screen" opens the site full screen, with an icon and shortcuts (Pratique, My tickets). There is no offline mode.
+- **End-to-end tests:** Playwright (`npm run e2e` in `web/`), also in CI.
 
-### Compra em grupo, transferência e ingressos extras
-- **Em grupo:** uma pessoa reserva uma vaga para cada e-mail informado (cada um precisa ter conta), respeitando o estoque.
-- **Transferir ingresso:** o titular de um ingresso pago e ainda não usado passa a vaga para outra conta, pelo e-mail.
-- **Lotes de preço:** o mesmo ingresso tem lotes em sequência; esgotado um lote, o próximo (com outro preço) assume. O preço pago fica travado na inscrição.
-- **Clonar evento**, **exportar inscritos em CSV** e **ações em lote** (admin) para quem gerencia muita coisa.
+### Group purchase, transfer and extra tickets
+- **Group:** one person books a spot for each e-mail provided (each needs an account), respecting stock.
+- **Transfer ticket:** the holder of a paid, unused ticket passes the spot to another account by e-mail.
+- **Price tiers:** the same ticket has tiers in sequence; when one sells out, the next (at another price) takes over. The price paid is locked on the registration.
+- **Clone event**, **export attendees to CSV** and **bulk actions** (admin) for people who manage a lot.
 
-### Comunidade
-- **Seguir organizador** (avisa de novos eventos) e **busca salva** (avisa quando surge evento que bate com o filtro).
-- **Perguntas e respostas** na página do evento; o nome do organizador e de quem pergunta leva ao **perfil público** (`/u/:id`).
-- **Selos de participação** (Primeira prova, Atleta frequente, Veterano, Lenda) e **Indique e ganhe** (R$ 10 de crédito para quem indica e para quem entra, depois do primeiro ingresso pago).
-- **Perfil em abas** (Meu perfil / Editar perfil) com histórico de participação e fotos postadas.
-- **Patrocinadores** e **resultados** do evento (organizador publica depois que termina).
+### Community
+- **Follow organizer** (notifies about new events) and **saved search** (notifies when an event matching the filter appears).
+- **Questions and answers** on the event page; the organizer's and asker's names link to the **public profile** (`/u/:id`).
+- **Participation badges** (First race, Frequent athlete, Veteran, Legend) and **Refer a friend** (R$ 10 credit for the referrer and the new user, after the first paid ticket).
+- **Tabbed profile** (My profile / Edit profile) with participation history and posted photos.
+- Event **sponsors** and **results** (published by the organizer after the event ends).
 
-### Galeria de fotos e moderação
-Quem participou posta fotos no evento; o organizador aprova, qualquer pessoa denuncia e um **robô moderador** barra o que parece inadequado. Atenção: o robô é uma **heurística simples de tom de pele (YCbCr), não inteligência artificial**; serve como primeira barreira e não substitui a revisão do organizador/admin.
+### Photo gallery and moderation
+Participants post photos on the event; the organizer approves them, anyone can report them, and a **moderator bot** blocks what looks inappropriate. Note: the bot is a **simple skin-tone heuristic (YCbCr), not artificial intelligence**; it is a first barrier and does not replace organizer/admin review.
 
-### Lista de espera
-Quando um ingresso esgota, a pessoa entra na fila (`Entrar na lista de espera`, na página do evento) e vê a posição em *Meus ingressos*. Ao abrir uma vaga (cancelamento, estorno, reserva não paga que venceu, conta apagada ou organizador que aumentou a quantidade), o **primeiro da fila recebe a vaga automaticamente** e é avisado no site e por e-mail: grátis já fica inscrito; pago ganha uma reserva de 30 minutos para pagar (se não pagar, a vaga passa ao próximo). Ao conseguir a vaga, a pessoa sai das outras filas do mesmo evento.
+### Waitlist
+When a ticket sells out, people join the queue (`Join the waitlist`, on the event page) and see their position in *My tickets*. When a spot opens (cancellation, refund, an unpaid reservation that expired, a deleted account or an organizer who raised the quantity), the **first in line gets the spot automatically** and is notified on the site and by e-mail: free tickets are registered right away; paid ones get a 30-minute reservation to pay (if they don't, the spot goes to the next person). Once someone gets a spot, they leave the other queues for the same event.
 
-### Planos para organizadores
-Grátis (3 eventos ativos), Organizador R$ 19,90 (20) e Pro R$ 49,90 (ilimitado), 30 dias, compra avulsa pelo mesmo checkout. O limite é aplicado na criação do evento. Admins não têm limite.
+### Organizer plans
+Free (3 active events), Organizer R$ 19.90 (20) and Pro R$ 49.90 (unlimited), 30 days, one-off purchase through the same checkout. The limit is enforced when creating an event. Admins have no limit.
 
-### Notificações
-Sino no cabeçalho + página `/notificacoes`, e **e-mail** por fila (outbox) enviada em segundo plano: inscrição confirmada, pagamento aprovado, plano ativado, estorno, mudança de horário/local, evento cancelado, **lembrete 24 h antes** do evento.
+### Notifications
+Bell in the header + `/notificacoes` page, and **e-mail** through a queue (outbox) sent in the background: registration confirmed, payment approved, plan activated, refund, time/place change, event canceled, **reminder 24 h before** the event.
 
-### Denúncias e moderação
-Qualquer usuário denuncia um evento; o admin vê a fila em `/admin/reports` e arquiva ou remove o evento (organizador e inscritos são avisados).
+### Reports and moderation
+Any user can report an event; the admin sees the queue at `/admin/reports` and archives or removes the event (organizer and attendees are notified).
 
-### Pratique (mapa)
-Mapa com Leaflet + OpenStreetMap de quadras, parques e pistas (locais importados do OpenStreetMap, com o devido crédito na página), com filtro por esporte, "perto de mim" (geolocalização) e **sugestão de local** clicando no mapa. Sugestões entram como pendentes e o admin aprova em `/admin/places`. Cada local tem **avaliações e fotos** da comunidade. Quem não encontra o esporte na lista pode **sugerir um esporte novo** ("Outro"); o admin vê em `/admin/sports`.
+### Pratique (map)
+Map built with Leaflet + OpenStreetMap showing courts, parks and tracks (places imported from OpenStreetMap, credited on the page), with a sport filter, "near me" (geolocation) and **place suggestion** by clicking on the map. Suggestions enter as pending and the admin approves them at `/admin/places`. Each place has community **reviews and photos**. Anyone who can't find their sport in the list can **suggest a new sport** ("Other"); the admin sees it at `/admin/sports`.
 
-### Check-in offline e notificações push
-- A Portaria guarda os check-ins no aparelho quando a internet cai e **sincroniza** quando volta.
-- **Web push** (opcional, o usuário autoriza no navegador) para os mesmos avisos que vão ao sino e ao e-mail.
+### Offline check-in and push notifications
+- The Gate screen stores check-ins on the device when the internet drops and **syncs** when it returns.
+- **Web push** (optional, the user grants permission in the browser) for the same notices that go to the bell and e-mail.
 
-### Internacionalização (PT / EN / ES)
-O site detecta o idioma do navegador (e o seletor fica no cabeçalho). Telas, validações, mensagens do servidor, título da página e datas são traduzidos. Técnica: `tt('texto em português')` usa o próprio texto como chave, com dicionários EN/ES e **casamento por padrão** para mensagens com variáveis; um teste falha se alguma frase nova ficar sem tradução. **Não são traduzidos:** e-mails enviados pelo servidor (só português), conteúdo criado por usuários (títulos, comentários, nomes de locais).
+### Internationalization (PT / EN / ES)
+The site detects the browser language (and there is a selector in the header). Screens, validations, server messages, page title and dates are translated. Technique: `tt('Portuguese text')` uses the text itself as the key, with EN/ES dictionaries and **pattern matching** for messages with variables; a test fails if any new phrase is left untranslated. **Not translated:** e-mails sent by the server (Portuguese only) and user-generated content (titles, comments, place names).
 
-### Conta e LGPD
-Cadastro com aceite dos Termos, confirmação de e-mail, recuperação de senha, perfil com foto, **exportar meus dados (JSON)** e **apagar minha conta** (anonimização, pede a senha). Páginas `/termos` e `/privacidade`.
+### Account and LGPD (Brazilian data protection law)
+Sign-up with acceptance of the Terms, e-mail confirmation, password recovery, profile with photo, **export my data (JSON)** and **delete my account** (anonymization, asks for the password). `/termos` and `/privacidade` pages.
 
-### Painel admin
-Métricas, usuários (criar, editar, desativar, apagar), eventos, esportes e sugestões de esporte, denúncias, locais, repasses, ações em lote e **log de auditoria** (quem fez o quê, e quando).
+### Admin panel
+Metrics, users (create, edit, deactivate, delete), events, sports and sport suggestions, reports, places, payouts, bulk actions and an **audit log** (who did what, and when).
 
-### SEO e acessibilidade
-Título e descrição, Open Graph e Twitter Card (com imagem de compartilhamento), dados estruturados JSON-LD, `robots.txt`, `sitemap.xml` dinâmico (um endereço por evento), canonical, conteúdo estático com `h1`/`h2` para rastreadores, 404 com status real, tema claro/escuro (no menu da conta), navegação por teclado.
+### SEO and accessibility
+Title and description, Open Graph and Twitter Card (with share image), JSON-LD structured data, `robots.txt`, dynamic `sitemap.xml` (one URL per event), canonical, static content with `h1`/`h2` for crawlers, 404 with a real status code, light/dark theme (in the account menu), keyboard navigation.
 
-## Pagamentos
+## Payments
 
-A integração fica atrás de uma interface (`services/payment_providers.py`):
+The integration sits behind an interface (`services/payment_providers.py`):
 
-- **`fake`** (padrão em desenvolvimento): uma página de checkout de mentira (`/pay/fake/:id`). Não custa nada e funciona nos testes.
-- **`mercadopago`**: Checkout Pro via **Orders API** (`POST /v1/orders`; página hospedada, o cartão nunca passa pelo nosso servidor). Funciona com **credenciais de teste grátis** (`TEST-...`) e contas de teste do painel de desenvolvedores, e com as de produção (`APP_USR-...`) sem mudar o código.
+- **`fake`** (default in development): a fake checkout page (`/pay/fake/:id`). It costs nothing and works in tests.
+- **`mercadopago`**: Checkout Pro through the **Orders API** (`POST /v1/orders`; hosted page, the card never touches our server). Works with **free test credentials** (`TEST-...`) and test accounts from the developer dashboard, and with production ones (`APP_USR-...`) without code changes.
 
-Regras importantes:
-- A **confirmação sempre consulta o provedor** (o corpo do webhook não é confiável); referência e valor são conferidos.
-- Reserva fica "segurada" por 30 min; vencida, libera o estoque. Se o pagamento aprovar depois de vencer, é **estornado automaticamente**.
-- **Estorno**: o organizador/admin a qualquer momento; o participante até 24 h antes do evento. O provedor é chamado primeiro: se falhar, nada muda no sistema.
-- Fora do escopo (decisão do projeto): split automático do dinheiro ao organizador; o repasse é Pix manual com controle no site.
-- Em produção o provedor está em **modo de teste**: ninguém é cobrado de verdade.
+Important rules:
+- **Confirmation always queries the provider** (the webhook body is not trusted); reference and amount are checked.
+- A reservation is "held" for 30 min; once expired, it releases the stock. If the payment is approved after expiry, it is **refunded automatically**.
+- **Refund**: the organizer/admin at any time; the participant up to 24 h before the event. The provider is called first: if it fails, nothing changes in the system.
+- Out of scope (project decision): automatic split of the money to the organizer; payout is a manual Pix with tracking on the site.
+- In production the provider is in **test mode**: nobody is actually charged.
 
-Configuração passo a passo: [`docs/operacao.md`](docs/operacao.md).
+Step-by-step setup (in Portuguese): [`docs/operacao.md`](docs/operacao.md).
 
-## Segurança e LGPD
+## Security and privacy (LGPD)
 
-- **Sessão em cookies httpOnly** (o JavaScript nunca vê o token, nada no `localStorage`): access token de 15 min + **refresh token** de 30 dias com **rotação** e detecção de reuso (token já usado derruba a sessão inteira), `SameSite=Lax`, `Secure` em https e proteção **CSRF** por cabeçalho `X-CSRF-Token`. Trocar a senha derruba as outras sessões. Endpoints: `POST /auth/token`, `/auth/refresh`, `/auth/logout`. Clientes de API ainda podem usar `Authorization: Bearer`.
-- Senhas com argon2; limite de tentativas no login e cadastro (no Postgres).
-- Caddy com **CSP restritiva**, HSTS, `X-Frame-Options: DENY`, `nosniff`, Referrer-Policy, Permissions-Policy.
-- Upload de imagens validado (tipo, tamanho, reprocessamento).
-- Dados pessoais mínimos; exportação e exclusão pelo próprio titular; o Sentry (opcional) não envia e-mail/IP.
-- Webhook protegido por token; ações de dinheiro só de quem tem permissão.
+- **Session in httpOnly cookies** (JavaScript never sees the token, nothing in `localStorage`): 15-min access token + 30-day **refresh token** with **rotation** and reuse detection (a token that was already used takes down the whole session), `SameSite=Lax`, `Secure` on https and **CSRF** protection through the `X-CSRF-Token` header. Changing the password logs out the other sessions. Endpoints: `POST /auth/token`, `/auth/refresh`, `/auth/logout`. API clients can still use `Authorization: Bearer`.
+- Passwords hashed with argon2; rate limits on login and sign-up (in Postgres).
+- Caddy with a **strict CSP**, HSTS, `X-Frame-Options: DENY`, `nosniff`, Referrer-Policy, Permissions-Policy.
+- Image uploads validated (type, size, reprocessing).
+- Minimal personal data; export and deletion by the data owner; Sentry (optional) does not send e-mail/IP.
+- Webhook protected by a token; money actions only for authorized users.
 
-## Testes e qualidade
+## Tests and quality
 
 ```powershell
-cd api;  ..\.venv\Scripts\python.exe -m pytest --cov=app --cov-fail-under=95   # ~640 testes, cobertura acima de 95%
-cd web;  npm run typecheck; npm test; npm run build                              # ~60 testes (inclui o que garante que toda frase tem tradução)
+cd api;  ..\.venv\Scripts\python.exe -m pytest --cov=app --cov-fail-under=95   # ~640 tests, coverage above 95%
+cd web;  npm run typecheck; npm test; npm run build                              # ~60 tests (including the one that ensures every phrase has a translation)
 ```
-O **CI** (`.github/workflows/ci.yml`) roda: ruff, pytest com cobertura mínima de 95%, typecheck/testes/build do front e build das imagens Docker.
+**CI** (`.github/workflows/ci.yml`) runs: ruff, pytest with 95% minimum coverage, frontend typecheck/tests/build and the Docker image builds.
 
-## Deploy e operação
+## Deploy and operations
 
-- Guia de AWS (EC2 + Caddy + backups): [`docs/deploy-aws.md`](docs/deploy-aws.md).
-- Operação (backups testados, monitoramento, e-mail/domínio, pagamentos): [`docs/operacao.md`](docs/operacao.md).
-- `docker-compose.prod.yml` se recusa a subir sem as variáveis obrigatórias (inclusive de pagamento).
-- Health checks: `/health` (vivo) e `/health/ready` (confere o banco; use no monitor de disponibilidade).
-- As migrations rodam sozinhas na subida da API.
-- Para trocar o endereço público no SEO: `SITE_URL=https://seudominio.com.br npm run build` e ajuste `FRONTEND_URL` da API e o `Sitemap:` em `web/public/robots.txt`.
+- AWS guide (EC2 + Caddy + backups, in Portuguese): [`docs/deploy-aws.md`](docs/deploy-aws.md).
+- Operations (tested backups, monitoring, e-mail/domain, payments; in Portuguese): [`docs/operacao.md`](docs/operacao.md).
+- `docker-compose.prod.yml` refuses to start without the required variables (including payment ones).
+- Health checks: `/health` (alive) and `/health/ready` (checks the database; use it in the uptime monitor).
+- Migrations run on their own when the API starts.
+- To change the public address in SEO: `SITE_URL=https://yourdomain.com npm run build`, then adjust the API's `FRONTEND_URL` and the `Sitemap:` line in `web/public/robots.txt`.
 
-## Estrutura de pastas
+## Folder structure
 
 ```
 api/      FastAPI (app/api/routes, app/services, app/models, app/schemas, alembic, tests, scripts)
 web/      Vue 3 (src/views, src/components, src/stores, src/api, public)
 deploy/   Caddyfile, bootstrap, backup.sh, restore-test.sh, .env.example
-docs/     guias de deploy e operação
-.github/  workflows de CI e deploy
+docs/     deploy and operations guides
+.github/  CI and deploy workflows
 ```
 
-## O que foi verificado e o que não foi
+## What was verified and what was not
 
-**Verificado** com testes automatizados (API e front), build e execução local. **Não verificado contra serviços reais**: checkout/webhook/estorno do Mercado Pago (testado só com transporte simulado e o provedor fake), envio de e-mail real (testado com Mailpit), leitura de QR pela câmera em celular e o fluxo completo de planos em produção. Também **não foi testado contra serviço real**: domínio de e-mail com SPF/DKIM no SES. O robô de fotos é heurístico (veja acima) e os e-mails só existem em português. Teste com as credenciais `TEST-...` antes de usar valores reais.
-
-## Licença
-
-[PolyForm Noncommercial 1.0.0](LICENSE): o código pode ser lido, estudado e usado para fins **não comerciais**. Uso comercial precisa de autorização do autor. Dados do OpenStreetMap seguem a licença ODbL e as fotos de demonstração têm créditos em `api/scripts/demo_photos/CREDITS.md`.
+**Verified** with automated tests (API and frontend), build and local runs. **Not verified against real services**: Mercado Pago checkout/webhook/refund (tested only with a simulated transport and the fake provider), real e-mail delivery (tested with Mailpit), QR reading by camera on a phone and the full plans flow in production. Also **not tested against a real service**: an e-mail domain with SPF/DKIM on SES. The photo bot is heuristic (see above) and e-mails exist only in Portuguese. Test with the `TEST-...` credentials before using real values.
 
 ## Roadmap
 
-Renovação automática de planos, e-mails traduzidos (exige guardar o idioma do usuário), moderação de imagens com modelo de verdade e domínio próprio com SPF/DKIM (pendência de DNS, passo a passo em `docs/operacao.md` §6). Já entregues: lista de espera, favoritos, avaliações, cupons, eventos recorrentes, painel do organizador e repasses, compra em grupo, transferência, lotes de preço, comunidade (seguir, busca salva, perguntas, selos, indique e ganhe), galeria de fotos, avaliação de locais, check-in offline, web push, log de auditoria, i18n PT/EN/ES, páginas pré-renderizadas para robôs e testes e2e no CI.
+Automatic plan renewal, translated e-mails (requires storing the user's language), image moderation with a real model and a custom domain with SPF/DKIM (pending DNS work, step by step in `docs/operacao.md` §6). Already delivered: waitlist, favorites, reviews, coupons, recurring events, organizer dashboard and payouts, group purchase, transfer, price tiers, community (follow, saved search, questions, badges, refer-a-friend), photo gallery, place reviews, offline check-in, web push, audit log, PT/EN/ES i18n, pre-rendered pages for crawlers and e2e tests in CI.
+
+## License
+
+[PolyForm Noncommercial 1.0.0](LICENSE): the code can be read, studied and used for **non-commercial** purposes. Commercial use needs the author's permission. OpenStreetMap data follows the ODbL license and demo photos have credits in `api/scripts/demo_photos/CREDITS.md`.
