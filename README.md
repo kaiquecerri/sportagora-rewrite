@@ -26,6 +26,7 @@ Futebol, vôlei, corrida, basquete e mais: busque eventos perto de você, reserv
 10. [Estrutura de pastas](#estrutura-de-pastas)
 11. [O que foi verificado e o que não foi](#o-que-foi-verificado-e-o-que-não-foi)
 12. [Roadmap](#roadmap)
+13. [Licença](#licença)
 
 ---
 
@@ -225,6 +226,10 @@ docs/     guias de deploy e operação
 ## O que foi verificado e o que não foi
 
 **Verificado** com testes automatizados (API e front), build e execução local. **Não verificado contra serviços reais**: checkout/webhook/estorno do Mercado Pago (testado só com transporte simulado e o provedor fake), envio de e-mail real (testado com Mailpit), leitura de QR pela câmera em celular e o fluxo completo de planos em produção. Também **não foi testado contra serviço real**: domínio de e-mail com SPF/DKIM no SES. O robô de fotos é heurístico (veja acima) e os e-mails só existem em português. Teste com as credenciais `TEST-...` antes de usar valores reais.
+
+## Licença
+
+[PolyForm Noncommercial 1.0.0](LICENSE): o código pode ser lido, estudado e usado para fins **não comerciais**. Uso comercial precisa de autorização do autor. Dados do OpenStreetMap seguem a licença ODbL e as fotos de demonstração têm créditos em `api/scripts/demo_photos/CREDITS.md`.
 
 ## Roadmap
 
