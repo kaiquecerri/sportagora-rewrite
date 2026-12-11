@@ -183,3 +183,24 @@ class UserBatch(BaseModel):
 
     ids: list[int] = Field(min_length=1, max_length=100)
     status: AccountStatus
+
+
+class SportSuggestionRead(BaseModel):
+    id: int
+    name: str
+    status: str
+    user_name: str
+    created_at: datetime
+
+
+class SportSuggestionPage(BaseModel):
+    items: list[SportSuggestionRead]
+    total: int
+    limit: int
+    offset: int
+
+
+class SportSuggestionAction(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    action: Literal["approve", "reject"]

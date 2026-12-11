@@ -17,6 +17,8 @@ const editing = computed(() => props.id !== undefined)
 
 const router = useRouter()
 const sports = ref<Sport[]>([])
+const suggestedSport = ref('')
+const isOther = computed(() => sports.value.find((s) => String(s.id) === form.sportId)?.name === 'Outro')
 const original = ref<EventItem | null>(null)
 const error = ref('')
 const loading = ref(false)
@@ -148,7 +150,8 @@ async function loadEvent() {
 onMounted(async () => {
   void (editing.value ? loadEvent() : Promise.resolve()).then(() => nextTick(() => (tracking.value = true)))
   try {
-    sports.value = await api.listSports()
+    // "Outro" fica sempre por último na lista
+    sports.value = (await api.listSports()).sort((a, b) => Number(a.name === 'Outro') - Number(b.name === 'Outro') || a.name.localeCompare(b.name, 'pt-BR'))
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'Erro ao carregar os esportes'
   }
@@ -219,6 +222,7 @@ async function submit() {
       await api.deleteEvent(created.id).catch(() => undefined)
       throw e
     }
+    if (isOther.value && suggestedSport.value.trim()) await api.suggestSport(suggestedSport.value.trim()).catch(() => undefined)
     dirty.value = false
     await router.push({ name: 'event', params: { id: created.id } })
   } catch (e) {
@@ -341,6 +345,11 @@ const cepHint = computed(
           <option value="" disabled>Selecione</option>
           <option v-for="sport in sports" :key="sport.id" :value="String(sport.id)">{{ sport.name }}</option>
         </select>
+        <div v-if="isOther" class="mt-2">
+          <label class="label" for="sport-suggest">Qual esporte? (opcional)</label>
+          <input id="sport-suggest" v-model="suggestedSport" class="input" maxlength="30" placeholder="Ex.: Padel" />
+          <p class="mt-1 text-xs text-ink-mute">Seu evento fica em "Outro" e enviamos o nome para análise: se aprovado, o esporte entra na lista.</p>
+        </div>
       </div>
 
       </div>

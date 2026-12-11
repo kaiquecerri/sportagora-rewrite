@@ -567,3 +567,11 @@ export interface PlaceReviewSummary {
   count: number
   items: PlaceReviewItem[]
 }
+
+export interface SportSuggestion {
+  id: number
+  name: string
+  status: string
+  user_name: string
+  created_at: string
+}

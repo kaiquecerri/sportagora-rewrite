@@ -25,6 +25,8 @@ from app.schemas.admin import (
     AdminUserUpdate,
     BatchResult,
     ReportBatch,
+    SportSuggestionAction,
+    SportSuggestionPage,
     UserBatch,
 )
 from app.schemas.audit import AuditPage, AuditRead
@@ -43,6 +45,7 @@ from app.services import audit, images, place_extras
 from app.services import payouts as payouts_service
 from app.services import places as places_service
 from app.services import reports as reports_service
+from app.services import sport_suggestions as suggestions_service
 
 # Tudo aqui exige administrador (a dependência vale para o router inteiro).
 router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(require_admin)])
@@ -234,6 +237,28 @@ def moderate_place_photo(photo_id: int, data: PhotoModeration, admin: CurrentAdm
     audit.record(db, admin, f"place_photo.{data.action}", "place_photo", photo_id)
     db.commit()
     images.delete(path)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+# ---------- sugestões de esporte ----------
+@router.get("/sport-suggestions", response_model=SportSuggestionPage)
+def list_sport_suggestions(
+    db: DbSession,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    offset: Annotated[int, Query(ge=0)] = 0,
+):
+    items, total = suggestions_service.list_pending(db, limit, offset)
+    return SportSuggestionPage(items=items, total=total, limit=limit, offset=offset)
+
+
+@router.post("/sport-suggestions/{suggestion_id}", status_code=status.HTTP_204_NO_CONTENT)
+def decide_sport_suggestion(suggestion_id: int, data: SportSuggestionAction, admin: CurrentAdmin, db: DbSession):
+    try:
+        suggestions_service.decide(db, suggestion_id, data.action)
+    except ExtraNotFoundError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Sugestão não encontrada")
+    audit.record(db, admin, f"sport_suggestion.{data.action}", "sport_suggestion", suggestion_id)
+    db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

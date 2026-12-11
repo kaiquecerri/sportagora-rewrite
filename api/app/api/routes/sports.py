@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, Response, UploadFile, status
 
-from app.api.deps import CurrentAdmin, DbSession
+from app.api.deps import CurrentAdmin, CurrentUser, DbSession
 from app.core.exceptions import (
     ImageTooLargeError,
     InvalidImageError,
@@ -13,6 +13,7 @@ from app.schemas.admin import SportCreate, SportUpdate
 from app.services import admin as admin_service
 from app.services import events as events_service
 from app.services import images, media
+from app.services import sport_suggestions as suggestions_service
 from app.services.media import UserImageField
 
 router = APIRouter(prefix="/sports", tags=["sports"])
@@ -21,6 +22,17 @@ router = APIRouter(prefix="/sports", tags=["sports"])
 @router.get("", response_model=list[SportRead])
 def list_sports(db: DbSession):
     return events_service.list_sports(db)
+
+
+@router.post("/suggestions", status_code=status.HTTP_201_CREATED)
+def suggest_sport(data: SportCreate, user: CurrentUser, db: DbSession):
+    """Qualquer usuário logado sugere um esporte que ainda não existe."""
+    try:
+        suggestions_service.suggest(db, user, data.name)
+    except SportNameTakenError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc))
+    db.commit()
+    return {"detail": "Sugestão enviada! Avisaremos quando for analisada."}
 
 
 @router.post("", response_model=SportRead, status_code=status.HTTP_201_CREATED)

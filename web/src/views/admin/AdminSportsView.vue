@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { api, type Sport } from '@/api'
+import { api, type Sport, type SportSuggestion } from '@/api'
 import AdminNav from '@/components/AdminNav.vue'
 import ErrorMessage from '@/components/ErrorMessage.vue'
 import ImageUpload from '@/components/ImageUpload.vue'
@@ -8,6 +8,7 @@ import { confirmDialog } from '@/lib/confirm'
 import { sportIconSrc } from '@/lib/media'
 
 const sports = ref<Sport[]>([])
+const suggestions = ref<SportSuggestion[]>([])
 const loading = ref(true)
 const error = ref('')
 const newName = ref('')
@@ -18,6 +19,7 @@ const openImageId = ref<number | null>(null)
 async function load() {
   try {
     sports.value = await api.listSports()
+    suggestions.value = (await api.adminSportSuggestions(50, 0).catch(() => null))?.items ?? []
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'Erro ao carregar esportes'
   } finally {
@@ -40,6 +42,9 @@ const create = () =>
     await api.createSport(newName.value)
     newName.value = ''
   }, 'Não foi possível criar o esporte')
+
+const decide = (s: SportSuggestion, action: 'approve' | 'reject') =>
+  run(() => api.adminDecideSportSuggestion(s.id, action), 'Não foi possível concluir')
 
 function startRename(s: Sport) {
   editingId.value = s.id

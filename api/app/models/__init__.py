@@ -19,6 +19,7 @@ from app.models.report import EventReport
 from app.models.review import Review
 from app.models.saved_search import SavedSearch
 from app.models.sport import Sport
+from app.models.sport_suggestion import SportSuggestion
 from app.models.ticket import Ticket
 from app.models.ticket_batch import TicketBatch
 from app.models.user import AccountStatus, PermissionType, User
@@ -56,6 +57,7 @@ __all__ = [
     "Review",
     "SavedSearch",
     "Sport",
+    "SportSuggestion",
     "Ticket",
     "TicketBatch",
     "TokenPurpose",
