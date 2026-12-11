@@ -48,18 +48,9 @@ Futebol, vôlei, corrida, basquete e mais: busque eventos perto de você, reserv
 | ![Perfil](docs/screenshots/14-meu-perfil.png) **Perfil:** selos de participação, indique e ganhe, histórico | ![Meus eventos](docs/screenshots/10-meus-eventos.png) **Meus eventos:** gestão de quem organiza |
 | ![Modo claro](docs/screenshots/05-home-claro.png) **Modo claro** (e escuro) | ![Inglês](docs/screenshots/06-home-ingles.png) **Português, English e Español** |
 
-<<<<<<< HEAD
 **No celular:**
 
 ![Home e evento no celular](docs/screenshots/07-mobile.png)
-=======
-<p>
-  <img src="docs/screenshots/07-mobile-home.png" alt="Home no celular" width="240">
-  <img src="docs/screenshots/08-mobile-evento.png" alt="Evento no celular" width="240">
-</p>
-
-As telas logadas foram capturadas num ambiente local com dados de demonstração. Para regerar os prints: `node web/shots.mjs` (com a stack local no ar).
->>>>>>> 954ef2e0e1fb9c16053615cf12ec9d818fec10f0
 
 ## Stack e arquitetura
 
