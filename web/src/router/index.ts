@@ -39,6 +39,12 @@ export const routes = [
     props: (route: RouteLocationNormalized) => ({ id: Number(route.params.id) }),
   },
   {
+    path: '/u/:id(\\d+)',
+    name: 'public-profile',
+    component: () => import('@/views/PublicProfileView.vue'),
+    props: (route: RouteLocationNormalized) => ({ id: Number(route.params.id) }),
+  },
+  {
     path: '/me/events',
     name: 'my-events',
     component: () => import('@/views/MyEventsView.vue'),

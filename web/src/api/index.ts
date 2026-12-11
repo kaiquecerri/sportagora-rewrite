@@ -20,6 +20,7 @@ import type {
   EventFilters,
   EventInput,
   AuditPage,
+  PublicProfile,
   SportSuggestion,
   PlaceReviewSummary,
   EventPhoto,
@@ -143,6 +144,7 @@ export const api = {
     request<AdminPage<SportSuggestion>>('/admin/sport-suggestions', { query: { limit, offset } }),
   adminDecideSportSuggestion: (id: number, action: 'approve' | 'reject') =>
     request<void>(`/admin/sport-suggestions/${id}`, { method: 'POST', body: { action } }),
+  publicProfile: (id: number) => request<PublicProfile>(`/users/${id}/public`),
   adminAudit: (limit: number, offset: number) => request<AuditPage>('/admin/audit', { query: { limit, offset } }),
   adminReportsBatch: (ids: number[], action: 'dismiss' | 'remove_event') =>
     request<BatchResult>('/admin/reports-batch', { method: 'POST', body: { ids, action } }),

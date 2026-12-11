@@ -1,16 +1,24 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
-import { api, type Badge, type ReferralInfo } from '@/api'
+import ProfileShowcase from '@/components/ProfileShowcase.vue'
+import { api, type ReferralInfo } from '@/api'
 import ErrorMessage from '@/components/ErrorMessage.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
 import ImageUpload from '@/components/ImageUpload.vue'
 import { avatarSrc } from '@/lib/media'
 import { confirmDialog } from '@/lib/confirm'
-import { RouterLink, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
 const router = useRouter()
+const route = useRoute()
+const tab = ref<'perfil' | 'editar'>(route.query.tab === 'editar' ? 'editar' : 'perfil')
+
+function setTab(next: 'perfil' | 'editar') {
+  tab.value = next
+  void router.replace({ query: next === 'editar' ? { tab: 'editar' } : {} })
+}
 
 // ---------- LGPD: baixar dados e excluir conta ----------
 const lgpdBusy = ref(false)
@@ -29,11 +37,8 @@ onMounted(async () => {
   } catch {
     // o cartão de indicação é opcional: o resto do perfil funciona sem ele
   }
-  badges.value = await api.myBadges().catch(() => [])
 })
 
-// ---------- selos de participação ----------
-const badges = ref<Badge[]>([])
 
 async function copyReferralLink() {
   await navigator.clipboard.writeText(referralLink.value)
@@ -201,6 +206,42 @@ async function remove(field: 'icon' | 'banner') {
       </div>
     </div>
 
+    <div class="mt-6 flex gap-2 border-b border-line" role="tablist" aria-label="Perfil">
+      <button
+        v-for="item in [['perfil', 'Meu perfil'], ['editar', 'Editar perfil']]"
+        :key="item[0]"
+        type="button"
+        role="tab"
+        :aria-selected="tab === item[0]"
+        class="-mb-px border-b-2 px-4 py-2 text-sm font-semibold transition"
+        :class="tab === item[0] ? 'border-brand-500 text-heading' : 'border-transparent text-ink-mute hover:text-heading'"
+        @click="setTab(item[0] as 'perfil' | 'editar')"
+      >{{ item[1] }}</button>
+    </div>
+
+    <div v-if="tab === 'perfil'">
+      <p class="mt-4 text-sm text-ink-soft">
+        É assim que as outras pessoas veem você:
+        <RouterLink :to="{ name: 'public-profile', params: { id: auth.user.id } }" class="font-semibold text-heading underline">abrir meu perfil público</RouterLink>
+      </p>
+      <ProfileShowcase :user-id="auth.user.id">
+        <section class="card mt-6 space-y-3 p-6">
+          <h2 class="text-lg font-bold">🎁 Indique e ganhe</h2>
+          <p class="text-sm text-ink-soft">
+            Compartilhe seu link. Quando um amigo se cadastra e paga o primeiro ingresso, vocês dois ganham
+            <strong>R$ 10</strong> de crédito para usar em qualquer ingresso pago.
+          </p>
+          <p v-if="referral" class="text-sm font-medium text-heading">Crédito disponível: R$ {{ referral.credits_available }}</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <input class="input flex-1 sm:max-w-sm" readonly :value="referralLink" @click="($event.target as HTMLInputElement).select()" />
+            <button type="button" class="btn-secondary" @click="copyReferralLink">{{ referralCopied ? 'Copiado!' : 'Copiar link' }}</button>
+          </div>
+        </section>
+    
+      </ProfileShowcase>
+    </div>
+
+    <template v-else>
     <div v-if="!auth.canOrganize" class="card mt-6 border-l-8 border-accent-400 p-6">
       <h2 class="text-lg font-bold text-heading">Quer criar seus próprios eventos?</h2>
       <p class="mt-1 text-sm text-ink-soft">
@@ -305,36 +346,6 @@ async function remove(field: 'icon' | 'banner') {
       <button class="btn-primary" :disabled="pwBusy">{{ pwBusy ? 'Salvando…' : 'Alterar senha' }}</button>
     </form>
 
-    <section v-if="badges.length" class="card mt-6 space-y-3 p-6">
-      <h2 class="text-lg font-bold">Selos de participação</h2>
-      <p class="text-sm text-ink-soft">Desbloqueados conforme você comparece aos eventos (check-in na entrada).</p>
-      <div class="flex flex-wrap gap-3">
-        <div
-          v-for="b in badges"
-          :key="b.threshold"
-          class="flex w-28 flex-col items-center gap-1 rounded-xl border p-3 text-center"
-          :class="b.unlocked ? 'border-accent-400 bg-accent-50' : 'border-line opacity-40'"
-        >
-          <span class="text-3xl" aria-hidden="true">{{ b.icon }}</span>
-          <span class="text-xs font-semibold text-heading">{{ b.name }}</span>
-          <span class="text-xs text-ink-mute">{{ b.threshold }} evento{{ b.threshold > 1 ? 's' : '' }}</span>
-        </div>
-      </div>
-    </section>
-
-    <section class="card mt-6 space-y-3 p-6">
-      <h2 class="text-lg font-bold">🎁 Indique e ganhe</h2>
-      <p class="text-sm text-ink-soft">
-        Compartilhe seu link. Quando um amigo se cadastra e paga o primeiro ingresso, vocês dois ganham
-        <strong>R$ 10</strong> de crédito para usar em qualquer ingresso pago.
-      </p>
-      <p v-if="referral" class="text-sm font-medium text-heading">Crédito disponível: R$ {{ referral.credits_available }}</p>
-      <div class="flex flex-wrap items-center gap-2">
-        <input class="input flex-1 sm:max-w-sm" readonly :value="referralLink" @click="($event.target as HTMLInputElement).select()" />
-        <button type="button" class="btn-secondary" @click="copyReferralLink">{{ referralCopied ? 'Copiado!' : 'Copiar link' }}</button>
-      </div>
-    </section>
-
     <section id="privacidade" class="card mt-6 scroll-mt-20 space-y-4 p-6">
       <h2 class="text-lg font-bold">Seus dados e privacidade</h2>
       <p class="text-sm text-ink-soft">
@@ -349,5 +360,6 @@ async function remove(field: 'icon' | 'banner') {
         <div><button class="btn-danger" :disabled="lgpdBusy">Excluir minha conta</button></div>
       </form>
     </section>
+    </template>
   </section>
 </template>

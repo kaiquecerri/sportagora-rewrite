@@ -575,3 +575,15 @@ export interface SportSuggestion {
   user_name: string
   created_at: string
 }
+
+export interface PublicProfile {
+  id: number
+  name: string
+  icon: string | null
+  banner: string | null
+  member_since: string
+  events_attended: number
+  badges: Badge[]
+  history: { event_id: number; title: string; sport: string; starts_at: string }[]
+  photos: { path: string; kind: 'event' | 'place'; target_id: number; target_name: string }[]
+}
