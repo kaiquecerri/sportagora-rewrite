@@ -227,7 +227,7 @@ docs/     guias de deploy e operação
 
 ## O que foi verificado e o que não foi
 
-**Verificado** com testes automatizados (API e front), build e execução local. **Não verificado contra serviços reais**: checkout/webhook/estorno do Mercado Pago (testado só com transporte simulado e o provedor fake), envio de e-mail real (testado com Mailpit), leitura de QR pela câmera em celular e o fluxo completo de planos em produção. Também **não foi testado contra serviço real**: domínio de e-mail com SPF/DKIM no SES. O robô de fotos é heurístico (veja acima) e os e-mails só existem em português. Teste com as credenciais `TEST-...` antes de usar valores reais.
+**Verificado** com testes automatizados (API e front), build e execução local. **Não verificado contra serviços reais**: checkout/webhook/estorno do Mercado Pago (testado só com transporte simulado e o provedor fake), envio de e-mail real (testado com Mailpit) e o fluxo completo de planos em produção. Também **não foi testado contra serviço real**: domínio de e-mail com SPF/DKIM no SES. O robô de fotos é heurístico (veja acima) e os e-mails só existem em português. Teste com as credenciais `TEST-...` antes de usar valores reais.
 
 ## Licença
 

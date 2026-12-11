@@ -229,7 +229,7 @@ docs/     deploy and operations guides
 
 ## What was verified and what was not
 
-**Verified** with automated tests (API and frontend), build and local runs. **Not verified against real services**: Mercado Pago checkout/webhook/refund (tested only with a simulated transport and the fake provider), real e-mail delivery (tested with Mailpit), QR reading by camera on a phone and the full plans flow in production. Also **not tested against a real service**: an e-mail domain with SPF/DKIM on SES. The photo bot is heuristic (see above) and e-mails exist only in Portuguese. Test with the `TEST-...` credentials before using real values.
+**Verified** with automated tests (API and frontend), build and local runs. **Not verified against real services**: Mercado Pago checkout/webhook/refund (tested only with a simulated transport and the fake provider), real e-mail delivery (tested with Mailpit) and the full plans flow in production. Also **not tested against a real service**: an e-mail domain with SPF/DKIM on SES. The photo bot is heuristic (see above) and e-mails exist only in Portuguese. Test with the `TEST-...` credentials before using real values.
 
 ## Roadmap
 
