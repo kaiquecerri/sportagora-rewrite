@@ -52,8 +52,6 @@ Futebol, vôlei, corrida, basquete e mais: busque eventos perto de você, reserv
 
 ![Home e evento no celular](docs/screenshots/07-mobile.png)
 
-As telas logadas foram capturadas num ambiente local com dados de demonstração. Para regerar os prints: `node web/shots.mjs` (com a stack local no ar).
-
 ## Stack e arquitetura
 
 ```
