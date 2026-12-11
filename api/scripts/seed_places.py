@@ -189,6 +189,26 @@ PRIORITY = {"sports_centre": 5, "stadium": 4, "swimming_pool": 4, "skate_park": 
 PRIVATE_WORDS = ("condomínio", "condominio", "residencial", "edifício", "edificio", "particular")
 
 
+# Caixa aproximada de cada estado (lat mín, lat máx, lng mín, lng máx). O Overpass não restringe a
+# cidade ao estado, então "Salto", "Belém" etc. traziam homônimos de Portugal e de outros estados.
+UF_BBOX = {
+    "SP": (-25.4, -19.7, -53.2, -44.1), "RJ": (-23.4, -20.7, -44.9, -40.9), "ES": (-21.4, -17.8, -41.9, -39.6),
+    "MG": (-22.95, -14.2, -51.1, -39.8), "PR": (-26.8, -22.5, -54.7, -48.0), "SC": (-29.4, -25.9, -53.9, -48.3),
+    "RS": (-33.8, -27.0, -57.7, -49.6), "DF": (-16.1, -15.45, -48.3, -47.3), "GO": (-19.6, -12.3, -53.3, -45.9),
+    "MT": (-18.1, -7.3, -61.7, -50.1), "MS": (-24.1, -17.1, -58.2, -50.9), "BA": (-18.4, -8.5, -46.7, -37.3),
+    "PE": (-9.6, -7.2, -41.4, -34.7), "CE": (-7.9, -2.7, -41.5, -37.2), "RN": (-6.9, -4.8, -38.7, -34.9),
+    "PB": (-8.4, -6.0, -38.9, -34.7), "AL": (-10.6, -8.7, -38.3, -35.1), "SE": (-11.6, -9.4, -38.3, -36.3),
+    "MA": (-10.4, -1.0, -48.8, -41.7), "PI": (-10.99, -2.7, -45.99, -40.3), "PA": (-9.9, 2.7, -58.9, -46.0),
+    "AM": (-9.9, 2.3, -73.9, -56.0), "RO": (-13.8, -7.9, -66.9, -59.7), "AC": (-11.2, -7.0, -74.0, -66.5),
+    "AP": (-1.3, 4.5, -54.9, -49.8), "RR": (-1.6, 5.3, -64.9, -58.8), "TO": (-13.5, -5.1, -50.8, -45.6),
+}
+
+
+def in_state(lat: float, lng: float, uf: str) -> bool:
+    la0, la1, ln0, ln1 = UF_BBOX[uf]
+    return la0 <= lat <= la1 and ln0 <= lng <= ln1
+
+
 def overpass(query: str) -> dict:
     """Consulta a API Overpass com repetição e espera crescente (o servidor público fica lotado)."""
     body = urllib.parse.urlencode({"data": query}).encode()
@@ -213,7 +233,7 @@ def osm_record(el: dict, city: str, uf: str) -> dict | None:
     if tags.get("access") in {"private", "no", "customers"}:
         return None
     center = el.get("center") or {"lat": el.get("lat"), "lon": el.get("lon")}
-    if center.get("lat") is None:
+    if center.get("lat") is None or not in_state(center["lat"], center["lon"], uf):
         return None
     leisure = tags.get("leisure", "")
     sports = [OSM_SPORTS[x.strip()] for x in tags.get("sport", "").split(";") if x.strip() in OSM_SPORTS]
@@ -251,9 +271,13 @@ def run_osm(only_uf: str | None) -> None:
             continue
         if (city, uf) in done:
             continue  # já baixada numa execução anterior
+        # o DF não tem município "Brasília" no mapa: usa o próprio Distrito Federal
+        area = (
+            'area["ISO3166-2"="BR-DF"]->.a;' if uf == "DF"
+            else f'area["ISO3166-2"="BR-{uf}"]["admin_level"="4"]->.st;\narea["name"="{city}"]["admin_level"="8"](area.st)->.a;'
+        )
         query = f"""[out:json][timeout:150];
-area["ISO3166-2"="BR-{uf}"]["admin_level"="4"]->.st;
-area["name"="{city}"]["admin_level"="8"](area.st)->.a;
+{area}
 (nwr["leisure"~"^(sports_centre|stadium|swimming_pool|pitch|track|skate_park)$"]["name"](area.a););
 out center tags 3000;"""
         try:
