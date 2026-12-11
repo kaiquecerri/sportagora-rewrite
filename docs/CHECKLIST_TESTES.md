@@ -68,14 +68,25 @@ Sempre que o backend mudar: `docker compose up -d --build api`.
 - [ ] Notificações (sino), Planos, Pratique (mapa), painel do organizador, Admin (usuários, eventos, repasses, denúncias, locais, esportes).
 - [ ] Páginas Termos, Privacidade e 404.
 
+## 12b. Itens grandes (novos)
+- [ ] **Exportar CSV**: Portaria do evento > "Exportar CSV" baixa a lista (abre no Excel com acentos corretos).
+- [ ] **Auditoria**: Admin > Auditoria lista quem fez o quê (criar/editar/excluir usuário, denúncia, local, repasse).
+- [ ] **Ações em lote**: Admin > Denúncias: marcar várias abertas, "Descartar selecionadas" / "Remover eventos" (pede confirmação). Admin > Usuários em lote só pela API (POST /admin/users-batch).
+- [ ] **Patrocinadores**: dono do evento vê o formulário (nome, link http/https, logo); logo aparece clicável na página; "javascript:" é recusado; máx. 8; só o dono remove.
+- [ ] **Resultado**: dono cola a classificação (um por linha, "Nome | tempo"); aparece como lista numerada; salvar de novo substitui.
+- [ ] **Galeria de fotos**: só depois do início do evento e só para quem fez check-in (ou o dono); máx. 20 por pessoa; autor e dono podem remover.
+- [ ] **Pratique**: local selecionado > nota 1-5 + comentário (uma por pessoa, reenviar atualiza); envio de fotos (máx. 5 por pessoa); admin pode remover foto pela API.
+- [ ] **Check-in offline**: Portaria com a rede desligada (DevTools > Offline): validar um código guarda na fila ("aguardando conexão"); ao voltar a rede a fila é enviada sozinha ou por "Enviar agora"; códigos inválidos aparecem como recusados.
+- [ ] **Web push**: precisa de VAPID_PUBLIC_KEY/VAPID_PRIVATE_KEY no .env (gere com `python api/scripts/gen_vapid.py`) e HTTPS (ou localhost). Notificações > "Ativar neste aparelho"; gere uma notificação (ex.: pergunta respondida) e confira o aviso no sistema. Sem as chaves o botão nem aparece.
+- [ ] **Idioma**: seletor PT/EN/ES no cabeçalho troca menu, busca, rodapé e modo escuro; a escolha é lembrada. (As telas internas ainda estão só em português.)
+
 ## 13. Responsividade (celular 375px, tablet 768px, desktop)
 - [ ] Sem rolagem horizontal em: Home, Evento, Login, Cadastro, Pratique, Planos, Perfil, Meus ingressos, Admin.
 - [ ] Formulários de grupo, lotes, transferir e perguntas usáveis no celular (botões clicáveis, texto não corta).
 - [ ] Modo claro e escuro legíveis.
 
 ## Resultado dos testes automáticos (11/12/2026)
-- Backend: ruff limpo, 609 testes passando, cobertura >= 95%.
-- Frontend: vue-tsc limpo, 47 testes (vitest), build de produção OK.
-- Navegador (páginas públicas, 375/768/desktop): sem overflow horizontal, sem erros de console.
-- API ponta a ponta com admin: perguntar/responder, busca salva, seguir, indicação e selos OK.
-- Não verificado em navegador logado (precisa das suas credenciais): perfil, meus ingressos, admin.
+- Backend: ruff limpo, 633 testes passando, cobertura >= 95%.
+- Frontend: vue-tsc limpo, 55 testes (vitest), build de produção OK.
+- Navegador (páginas públicas, 375/768/desktop): sem overflow horizontal, sem erros de console; troca de idioma verificada.
+- Não verificado em navegador logado (precisa das suas credenciais): perfil, meus ingressos, admin, envio de fotos, push real.

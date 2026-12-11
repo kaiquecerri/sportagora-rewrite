@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
 import logo from '@/assets/logo.png'
+import { t } from '@/lib/i18n'
 import { useAuthStore } from '@/stores/auth'
 
 // Rodapé no estilo do original, só com o que existe neste site.
@@ -26,34 +27,34 @@ function toTop() {
           <span class="text-2xl font-extrabold tracking-tight text-accent-400">Sport Agora</span>
         </RouterLink>
         <p class="mt-4 max-w-xs text-sm leading-relaxed text-white/80">
-          Encontre e organize eventos esportivos perto de você: partidas, corridas e treinos, com ingresso na hora.
+          {{ t('footer.tagline') }}
         </p>
       </section>
 
       <nav aria-label="Rodapé: participe">
-        <h2 :class="heading">Participe</h2>
+        <h2 :class="heading">{{ t('footer.join') }}</h2>
         <ul class="space-y-2">
           <template v-if="auth.isLoggedIn">
-            <li><RouterLink :to="{ name: 'profile' }" :class="link">Meu perfil</RouterLink></li>
-            <li v-if="auth.canOrganize"><RouterLink :to="{ name: 'my-events' }" :class="link">Meus eventos</RouterLink></li>
-            <li><RouterLink :to="{ name: 'my-registrations' }" :class="link">Meus ingressos</RouterLink></li>
-            <li v-if="!auth.canOrganize"><RouterLink :to="{ name: 'profile' }" :class="link">Seja organizador</RouterLink></li>
+            <li><RouterLink :to="{ name: 'profile' }" :class="link">{{ t('nav.profile') }}</RouterLink></li>
+            <li v-if="auth.canOrganize"><RouterLink :to="{ name: 'my-events' }" :class="link">{{ t('nav.my_events') }}</RouterLink></li>
+            <li><RouterLink :to="{ name: 'my-registrations' }" :class="link">{{ t('nav.tickets') }}</RouterLink></li>
+            <li v-if="!auth.canOrganize"><RouterLink :to="{ name: 'profile' }" :class="link">{{ t('nav.become_organizer') }}</RouterLink></li>
           </template>
           <template v-else>
-            <li><RouterLink :to="{ name: 'login' }" :class="link">Login</RouterLink></li>
-            <li><RouterLink :to="{ name: 'register' }" :class="link">Cadastre-se</RouterLink></li>
+            <li><RouterLink :to="{ name: 'login' }" :class="link">{{ t('nav.login') }}</RouterLink></li>
+            <li><RouterLink :to="{ name: 'register' }" :class="link">{{ t('nav.signup') }}</RouterLink></li>
           </template>
         </ul>
       </nav>
 
       <nav aria-label="Rodapé: explore">
-        <h2 :class="heading">Explore</h2>
+        <h2 :class="heading">{{ t('footer.explore') }}</h2>
         <ul class="space-y-3">
-          <li><RouterLink :to="{ name: 'home' }" :class="link">Eventos</RouterLink></li>
-          <li><RouterLink :to="{ name: 'practice' }" :class="link">Pratique</RouterLink></li>
-          <li><RouterLink :to="{ name: 'plans' }" :class="link">Planos</RouterLink></li>
-          <li v-if="auth.canOrganize"><RouterLink :to="{ name: 'event-new' }" :class="link">Criar evento</RouterLink></li>
-          <li v-if="auth.isAdmin"><RouterLink :to="{ name: 'admin' }" :class="link">Painel admin</RouterLink></li>
+          <li><RouterLink :to="{ name: 'home' }" :class="link">{{ t('nav.events') }}</RouterLink></li>
+          <li><RouterLink :to="{ name: 'practice' }" :class="link">{{ t('nav.practice') }}</RouterLink></li>
+          <li><RouterLink :to="{ name: 'plans' }" :class="link">{{ t('nav.plans') }}</RouterLink></li>
+          <li v-if="auth.canOrganize"><RouterLink :to="{ name: 'event-new' }" :class="link">{{ t('nav.create_event') }}</RouterLink></li>
+          <li v-if="auth.isAdmin"><RouterLink :to="{ name: 'admin' }" :class="link">{{ t('nav.admin') }}</RouterLink></li>
         </ul>
       </nav>
     </div>
@@ -62,8 +63,8 @@ function toTop() {
       <div class="mx-auto flex max-w-[1340px] flex-wrap items-center justify-between gap-3 px-4 py-4 text-sm text-white/80">
         <p>
           © {{ year }} SportAgora. Nenhum direito reservado. ·
-          <RouterLink :to="{ name: 'terms' }" class="underline hover:text-accent-400">Termos</RouterLink> ·
-          <RouterLink :to="{ name: 'privacy' }" class="underline hover:text-accent-400">Privacidade</RouterLink>
+          <RouterLink :to="{ name: 'terms' }" class="underline hover:text-accent-400">{{ t('footer.terms') }}</RouterLink> ·
+          <RouterLink :to="{ name: 'privacy' }" class="underline hover:text-accent-400">{{ t('footer.privacy') }}</RouterLink>
         </p>
         <button
           type="button"

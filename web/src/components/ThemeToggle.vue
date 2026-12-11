@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { initialTheme, saveTheme, type Theme } from '@/lib/theme'
+import { t } from '@/lib/i18n'
 
 defineProps<{ row?: boolean }>()
 const theme = ref<Theme>(initialTheme())
@@ -19,7 +20,7 @@ function toggle() {
     class="flex w-full items-center justify-between px-4 py-2.5 text-left font-medium transition hover:bg-sunken"
     @click.stop="toggle"
   >
-    <span>Modo escuro</span>
+    <span>{{ t('nav.dark_mode') }}</span>
     <span
       class="relative inline-flex h-5 w-9 items-center rounded-full transition"
       :class="theme === 'dark' ? 'bg-accent-400' : 'bg-line'"

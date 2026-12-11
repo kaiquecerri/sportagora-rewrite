@@ -15275,5 +15275,984 @@
    "Futebol"
   ],
   "osm": "way/1322470521"
+ },
+ {
+  "name": "Poço",
+  "address": "Angra dos Reis - RJ",
+  "city": "Angra dos Reis",
+  "uf": "RJ",
+  "lat": -22.872335,
+  "lng": -44.296118,
+  "description": "Centro esportivo em Angra dos Reis. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "node/6946463759"
+ },
+ {
+  "name": "Estádio Municipal Jair Carneiro Toscano de Brito",
+  "address": "Angra dos Reis - RJ",
+  "city": "Angra dos Reis",
+  "uf": "RJ",
+  "lat": -22.999153,
+  "lng": -44.305747,
+  "description": "Estádio em Angra dos Reis. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "node/12074660392"
+ },
+ {
+  "name": "Campo de Futebol",
+  "address": "Angra dos Reis - RJ",
+  "city": "Angra dos Reis",
+  "uf": "RJ",
+  "lat": -22.991735,
+  "lng": -44.306647,
+  "description": "Quadra ou campo em Angra dos Reis. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Vôlei"
+  ],
+  "osm": "way/1160781152"
+ },
+ {
+  "name": "Skate Park Angra dos Reis",
+  "address": "Angra dos Reis - RJ",
+  "city": "Angra dos Reis",
+  "uf": "RJ",
+  "lat": -23.001257,
+  "lng": -44.302805,
+  "description": "Quadra ou campo em Angra dos Reis. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Skate"
+  ],
+  "osm": "way/283100916"
+ },
+ {
+  "name": "Campo da Gringa",
+  "address": "Angra dos Reis - RJ",
+  "city": "Angra dos Reis",
+  "uf": "RJ",
+  "lat": -23.005685,
+  "lng": -44.536634,
+  "description": "Quadra ou campo em Angra dos Reis. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/366306064"
+ },
+ {
+  "name": "CEPE Campestre",
+  "address": "Rua Arquimedes Marques - Glória",
+  "city": "Macaé",
+  "uf": "RJ",
+  "lat": -22.39736,
+  "lng": -41.804548,
+  "description": "Centro esportivo em Macaé. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Tênis",
+   "Natação",
+   "Vôlei"
+  ],
+  "osm": "way/543806597"
+ },
+ {
+  "name": "Estádio Cláudio Moacyr",
+  "address": "Macaé - RJ",
+  "city": "Macaé",
+  "uf": "RJ",
+  "lat": -22.357247,
+  "lng": -41.771777,
+  "description": "Estádio em Macaé. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "node/2293160763"
+ },
+ {
+  "name": "Estádio Cláudio Moacyr de Azevedo",
+  "address": "Macaé - RJ",
+  "city": "Macaé",
+  "uf": "RJ",
+  "lat": -22.356678,
+  "lng": -41.771716,
+  "description": "Estádio em Macaé. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/150917150"
+ },
+ {
+  "name": "Estádio Expedicionário",
+  "address": "Macaé - RJ",
+  "city": "Macaé",
+  "uf": "RJ",
+  "lat": -22.38214,
+  "lng": -41.779426,
+  "description": "Estádio em Macaé. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/478327076"
+ },
+ {
+  "name": "Piscinas Total Ville 1",
+  "address": "Macaé - RJ",
+  "city": "Macaé",
+  "uf": "RJ",
+  "lat": -22.349687,
+  "lng": -41.800687,
+  "description": "Piscina em Macaé. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/681364165"
+ },
+ {
+  "name": "quadra total ville 3",
+  "address": "Macaé - RJ",
+  "city": "Macaé",
+  "uf": "RJ",
+  "lat": -22.348466,
+  "lng": -41.802111,
+  "description": "Quadra ou campo em Macaé. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/473341330"
+ },
+ {
+  "name": "Quadra Esportiva de Nova Macaé",
+  "address": "Macaé - RJ",
+  "city": "Macaé",
+  "uf": "RJ",
+  "lat": -22.376258,
+  "lng": -41.796668,
+  "description": "Quadra ou campo em Macaé. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/482076081"
+ },
+ {
+  "name": "ATM",
+  "address": "Macaé - RJ",
+  "city": "Macaé",
+  "uf": "RJ",
+  "lat": -22.398765,
+  "lng": -41.817495,
+  "description": "Quadra ou campo em Macaé. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Tênis"
+  ],
+  "osm": "way/543806642"
+ },
+ {
+  "name": "Campo do Vascão",
+  "address": "Macaé - RJ",
+  "city": "Macaé",
+  "uf": "RJ",
+  "lat": -22.309125,
+  "lng": -41.72417,
+  "description": "Quadra ou campo em Macaé. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/560223613"
+ },
+ {
+  "name": "Quadra Total Ville 1",
+  "address": "Macaé - RJ",
+  "city": "Macaé",
+  "uf": "RJ",
+  "lat": -22.349717,
+  "lng": -41.800905,
+  "description": "Quadra ou campo em Macaé. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/681364166"
+ },
+ {
+  "name": "Pecado Beach Tennis",
+  "address": "Macaé - RJ",
+  "city": "Macaé",
+  "uf": "RJ",
+  "lat": -22.411885,
+  "lng": -41.809693,
+  "description": "Quadra ou campo em Macaé. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Tênis"
+  ],
+  "osm": "way/722577495"
+ },
+ {
+  "name": "Pecado Beach tennis",
+  "address": "Macaé - RJ",
+  "city": "Macaé",
+  "uf": "RJ",
+  "lat": -22.411971,
+  "lng": -41.809861,
+  "description": "Quadra ou campo em Macaé. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Tênis"
+  ],
+  "osm": "way/722577496"
+ },
+ {
+  "name": "Toller tennis",
+  "address": "Macaé - RJ",
+  "city": "Macaé",
+  "uf": "RJ",
+  "lat": -22.39389,
+  "lng": -41.790411,
+  "description": "Quadra ou campo em Macaé. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Tênis"
+  ],
+  "osm": "way/722583529"
+ },
+ {
+  "name": "Quadra de Volei de areia",
+  "address": "Macaé - RJ",
+  "city": "Macaé",
+  "uf": "RJ",
+  "lat": -22.404625,
+  "lng": -41.845416,
+  "description": "Quadra ou campo em Macaé. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Vôlei"
+  ],
+  "osm": "way/1031860812"
+ },
+ {
+  "name": "Praia Ténis Clube",
+  "address": "Avenida Desembargador Santos Neves, 217 - Santa Lúcia",
+  "city": "Vitória",
+  "uf": "ES",
+  "lat": -20.308612,
+  "lng": -40.295934,
+  "description": "Centro esportivo em Vitória. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Tênis"
+  ],
+  "osm": "way/51521701"
+ },
+ {
+  "name": "Parque Aquático",
+  "address": "Vitória - ES",
+  "city": "Vitória",
+  "uf": "ES",
+  "lat": -20.283684,
+  "lng": -40.303887,
+  "description": "Centro esportivo em Vitória. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/223737665"
+ },
+ {
+  "name": "Piscina",
+  "address": "Vitória - ES",
+  "city": "Vitória",
+  "uf": "ES",
+  "lat": -20.271074,
+  "lng": -40.304571,
+  "description": "Piscina em Vitória. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/51505824"
+ },
+ {
+  "name": "Ed. Don Marcelo",
+  "address": "Vitória - ES",
+  "city": "Vitória",
+  "uf": "ES",
+  "lat": -20.302974,
+  "lng": -40.296602,
+  "description": "Piscina em Vitória. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/52051038"
+ },
+ {
+  "name": "Piscina olímpica",
+  "address": "Vitória - ES",
+  "city": "Vitória",
+  "uf": "ES",
+  "lat": -20.283712,
+  "lng": -40.303701,
+  "description": "Piscina em Vitória. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/52052114"
+ },
+ {
+  "name": "Estádio Salvador Venâncio da Costa",
+  "address": "Vitória - ES",
+  "city": "Vitória",
+  "uf": "ES",
+  "lat": -20.31627,
+  "lng": -40.308283,
+  "description": "Estádio em Vitória. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/247085335"
+ },
+ {
+  "name": "Quadra de São Benedito",
+  "address": "Rua Tenente Setúbal, 395 - São Benedito",
+  "city": "Vitória",
+  "uf": "ES",
+  "lat": -20.303022,
+  "lng": -40.3069,
+  "description": "Quadra ou campo em Vitória. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futsal"
+  ],
+  "osm": "node/4762895955"
+ },
+ {
+  "name": "Pista de Salto com Vara",
+  "address": "Vitória - ES",
+  "city": "Vitória",
+  "uf": "ES",
+  "lat": -20.282304,
+  "lng": -40.305162,
+  "description": "Pista em Vitória. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Corrida"
+  ],
+  "osm": "way/48497534"
+ },
+ {
+  "name": "Pista de Salto em Distância",
+  "address": "Vitória - ES",
+  "city": "Vitória",
+  "uf": "ES",
+  "lat": -20.282471,
+  "lng": -40.304204,
+  "description": "Pista em Vitória. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Corrida"
+  ],
+  "osm": "way/48497538"
+ },
+ {
+  "name": "Pista de skate",
+  "address": "Vitória - ES",
+  "city": "Vitória",
+  "uf": "ES",
+  "lat": -20.320069,
+  "lng": -40.356177,
+  "description": "Pista em Vitória. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Skate"
+  ],
+  "osm": "way/446606639"
+ },
+ {
+  "name": "Pista de Atletismo",
+  "address": "Vitória - ES",
+  "city": "Vitória",
+  "uf": "ES",
+  "lat": -20.282395,
+  "lng": -40.304698,
+  "description": "Pista em Vitória. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Corrida"
+  ],
+  "osm": "relation/9408172"
+ },
+ {
+  "name": "Estádio Salvador Costa (Vitória Futel Clube)",
+  "address": "Vitória - ES",
+  "city": "Vitória",
+  "uf": "ES",
+  "lat": -20.316295,
+  "lng": -40.30828,
+  "description": "Quadra ou campo em Vitória. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/48734074"
+ },
+ {
+  "name": "Santa Cruz Futebol Clube",
+  "address": "Vitória - ES",
+  "city": "Vitória",
+  "uf": "ES",
+  "lat": -20.305405,
+  "lng": -40.298924,
+  "description": "Quadra ou campo em Vitória. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/48734079"
+ },
+ {
+  "name": "Society Fazedinha",
+  "address": "Vitória - ES",
+  "city": "Vitória",
+  "uf": "ES",
+  "lat": -20.29007,
+  "lng": -40.340177,
+  "description": "Quadra ou campo em Vitória. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/48734099"
+ },
+ {
+  "name": "Campo do CEFD",
+  "address": "Vitória - ES",
+  "city": "Vitória",
+  "uf": "ES",
+  "lat": -20.282392,
+  "lng": -40.304686,
+  "description": "Quadra ou campo em Vitória. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/48734121"
+ },
+ {
+  "name": "Campo de Futebol do Parque",
+  "address": "Vitória - ES",
+  "city": "Vitória",
+  "uf": "ES",
+  "lat": -20.277262,
+  "lng": -40.330161,
+  "description": "Quadra ou campo em Vitória. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/48734131"
+ },
+ {
+  "name": "Estádio Manoel dos Passos Lirio",
+  "address": "Vitória - ES",
+  "city": "Vitória",
+  "uf": "ES",
+  "lat": -20.280434,
+  "lng": -40.334937,
+  "description": "Quadra ou campo em Vitória. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/48734145"
+ },
+ {
+  "name": "Estádio Comunitário Elias Marques Félix",
+  "address": "Vitória - ES",
+  "city": "Vitória",
+  "uf": "ES",
+  "lat": -20.254863,
+  "lng": -40.291328,
+  "description": "Quadra ou campo em Vitória. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/48734173"
+ },
+ {
+  "name": "Praça Doutor Demócrito Freitas",
+  "address": "Vitória - ES",
+  "city": "Vitória",
+  "uf": "ES",
+  "lat": -20.310952,
+  "lng": -40.298329,
+  "description": "Quadra ou campo em Vitória. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/51856854"
+ },
+ {
+  "name": "Quadra de Tênis",
+  "address": "Vitória - ES",
+  "city": "Vitória",
+  "uf": "ES",
+  "lat": -20.299934,
+  "lng": -40.291255,
+  "description": "Quadra ou campo em Vitória. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Tênis"
+  ],
+  "osm": "way/51856979"
+ },
+ {
+  "name": "Campo Society Itararé",
+  "address": "Vitória - ES",
+  "city": "Vitória",
+  "uf": "ES",
+  "lat": -20.295741,
+  "lng": -40.308363,
+  "description": "Quadra ou campo em Vitória. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/762537896"
+ },
+ {
+  "name": "Mergulho Sport Center",
+  "address": "Vila Velha - ES",
+  "city": "Vila Velha",
+  "uf": "ES",
+  "lat": -20.377869,
+  "lng": -40.312266,
+  "description": "Centro esportivo em Vila Velha. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "node/5629743158"
+ },
+ {
+  "name": "Estádio Gil Bernardes",
+  "address": "Vila Velha - ES",
+  "city": "Vila Velha",
+  "uf": "ES",
+  "lat": -20.346351,
+  "lng": -40.292607,
+  "description": "Centro esportivo em Vila Velha. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/96815352"
+ },
+ {
+  "name": "Glória Futebol Clube",
+  "address": "Vila Velha - ES",
+  "city": "Vila Velha",
+  "uf": "ES",
+  "lat": -20.389175,
+  "lng": -40.332121,
+  "description": "Centro esportivo em Vila Velha. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/393424774"
+ },
+ {
+  "name": "Society Riviera",
+  "address": "Vila Velha - ES",
+  "city": "Vila Velha",
+  "uf": "ES",
+  "lat": -20.430784,
+  "lng": -40.342651,
+  "description": "Centro esportivo em Vila Velha. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/454860633"
+ },
+ {
+  "name": "Society Covre",
+  "address": "Vila Velha - ES",
+  "city": "Vila Velha",
+  "uf": "ES",
+  "lat": -20.343943,
+  "lng": -40.351747,
+  "description": "Centro esportivo em Vila Velha. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/543212156"
+ },
+ {
+  "name": "Vini Tenis",
+  "address": "Vila Velha - ES",
+  "city": "Vila Velha",
+  "uf": "ES",
+  "lat": -20.360888,
+  "lng": -40.29657,
+  "description": "Centro esportivo em Vila Velha. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Tênis"
+  ],
+  "osm": "way/699297256"
+ },
+ {
+  "name": "Centro de Convivência e Recreação Valentim da Costa Novaes",
+  "address": "Vila Velha - ES",
+  "city": "Vila Velha",
+  "uf": "ES",
+  "lat": -20.353721,
+  "lng": -40.301675,
+  "description": "Centro esportivo em Vila Velha. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1035843130"
+ },
+ {
+  "name": "Espaço Esportivo Afra Abreu Silveira",
+  "address": "Vila Velha - ES",
+  "city": "Vila Velha",
+  "uf": "ES",
+  "lat": -20.345116,
+  "lng": -40.327196,
+  "description": "Centro esportivo em Vila Velha. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1049284616"
+ },
+ {
+  "name": "SESI Race Track",
+  "address": "Vila Velha - ES",
+  "city": "Vila Velha",
+  "uf": "ES",
+  "lat": -20.354542,
+  "lng": -40.351799,
+  "description": "Pista em Vila Velha. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Corrida"
+  ],
+  "osm": "way/779457617"
+ },
+ {
+  "name": "Pump Track da Praia da Baleia",
+  "address": "Vila Velha - ES",
+  "city": "Vila Velha",
+  "uf": "ES",
+  "lat": -20.51502,
+  "lng": -40.360091,
+  "description": "Pista em Vila Velha. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Ciclismo"
+  ],
+  "osm": "way/1455598518"
+ },
+ {
+  "name": "Pista de Atletismo",
+  "address": "Vila Velha - ES",
+  "city": "Vila Velha",
+  "uf": "ES",
+  "lat": -20.325722,
+  "lng": -40.286504,
+  "description": "Pista em Vila Velha. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Corrida"
+  ],
+  "osm": "relation/6421233"
+ },
+ {
+  "name": "Estádio Municipal Gilson Teixeiro Moreira",
+  "address": "Vila Velha - ES",
+  "city": "Vila Velha",
+  "uf": "ES",
+  "lat": -20.32788,
+  "lng": -40.339083,
+  "description": "Quadra ou campo em Vila Velha. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/127350238"
+ },
+ {
+  "name": "138 Unidos da Vale",
+  "address": "Vila Velha - ES",
+  "city": "Vila Velha",
+  "uf": "ES",
+  "lat": -20.353235,
+  "lng": -40.313005,
+  "description": "Quadra ou campo em Vila Velha. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/127429332"
+ },
+ {
+  "name": "CETAF",
+  "address": "Vila Velha - ES",
+  "city": "Vila Velha",
+  "uf": "ES",
+  "lat": -20.346135,
+  "lng": -40.297218,
+  "description": "Quadra ou campo em Vila Velha. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Basquete"
+  ],
+  "osm": "way/130764464"
+ },
+ {
+  "name": "Campo de Futebol Antonio Zagoto",
+  "address": "Vila Velha - ES",
+  "city": "Vila Velha",
+  "uf": "ES",
+  "lat": -20.348412,
+  "lng": -40.345983,
+  "description": "Quadra ou campo em Vila Velha. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/131222681"
+ },
+ {
+  "name": "Estádio Euzébio Martins",
+  "address": "Vila Velha - ES",
+  "city": "Vila Velha",
+  "uf": "ES",
+  "lat": -20.516154,
+  "lng": -40.361713,
+  "description": "Quadra ou campo em Vila Velha. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/168935410"
+ },
+ {
+  "name": "Campo do Barrense",
+  "address": "Vila Velha - ES",
+  "city": "Vila Velha",
+  "uf": "ES",
+  "lat": -20.425391,
+  "lng": -40.327514,
+  "description": "Quadra ou campo em Vila Velha. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/200976092"
+ },
+ {
+  "name": "Praça Esportiva Enrique Capelaro",
+  "address": "Vila Velha - ES",
+  "city": "Vila Velha",
+  "uf": "ES",
+  "lat": -20.348647,
+  "lng": -40.330754,
+  "description": "Quadra ou campo em Vila Velha. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/209291306"
+ },
+ {
+  "name": "Lema Tênis",
+  "address": "Vila Velha - ES",
+  "city": "Vila Velha",
+  "uf": "ES",
+  "lat": -20.334825,
+  "lng": -40.285392,
+  "description": "Quadra ou campo em Vila Velha. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Tênis"
+  ],
+  "osm": "way/220041920"
+ },
+ {
+  "name": "Praça Esportiva Valdemir Ferreira - Torão",
+  "address": "Vila Velha - ES",
+  "city": "Vila Velha",
+  "uf": "ES",
+  "lat": -20.340558,
+  "lng": -40.336434,
+  "description": "Quadra ou campo em Vila Velha. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/228500255"
+ },
+ {
+  "name": "Normilhão",
+  "address": "Vila Velha - ES",
+  "city": "Vila Velha",
+  "uf": "ES",
+  "lat": -20.446126,
+  "lng": -40.35384,
+  "description": "Quadra ou campo em Vila Velha. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/228819802"
+ },
+ {
+  "name": "Josivaldo Tênis",
+  "address": "Vila Velha - ES",
+  "city": "Vila Velha",
+  "uf": "ES",
+  "lat": -20.334016,
+  "lng": -40.285344,
+  "description": "Quadra ou campo em Vila Velha. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Tênis"
+  ],
+  "osm": "way/241504723"
+ },
+ {
+  "name": "Área de Skate",
+  "address": "Vila Velha - ES",
+  "city": "Vila Velha",
+  "uf": "ES",
+  "lat": -20.358531,
+  "lng": -40.304788,
+  "description": "Quadra ou campo em Vila Velha. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Skate"
+  ],
+  "osm": "way/336125395"
+ },
+ {
+  "name": "Campo Bom de Bola",
+  "address": "Vila Velha - ES",
+  "city": "Vila Velha",
+  "uf": "ES",
+  "lat": -20.436787,
+  "lng": -40.340297,
+  "description": "Quadra ou campo em Vila Velha. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/344414852"
+ },
+ {
+  "name": "Campo Toca do Carmino",
+  "address": "Vila Velha - ES",
+  "city": "Vila Velha",
+  "uf": "ES",
+  "lat": -20.432735,
+  "lng": -40.341081,
+  "description": "Quadra ou campo em Vila Velha. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/344414859"
+ },
+ {
+  "name": "Campo de Futebol Luiz Carlos Costa Alcantara",
+  "address": "Vila Velha - ES",
+  "city": "Vila Velha",
+  "uf": "ES",
+  "lat": -20.360464,
+  "lng": -40.315327,
+  "description": "Quadra ou campo em Vila Velha. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/472376687"
+ },
+ {
+  "name": "Campo de Futebol Society Antonio Rodrigues de França",
+  "address": "Vila Velha - ES",
+  "city": "Vila Velha",
+  "uf": "ES",
+  "lat": -20.39052,
+  "lng": -40.334843,
+  "description": "Quadra ou campo em Vila Velha. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/506143340"
+ },
+ {
+  "name": "2ª Etapa - Quadra de Areia",
+  "address": "Vila Velha - ES",
+  "city": "Vila Velha",
+  "uf": "ES",
+  "lat": -20.368492,
+  "lng": -40.305234,
+  "description": "Quadra ou campo em Vila Velha. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Vôlei"
+  ],
+  "osm": "way/514836131"
+ },
+ {
+  "name": "2ª Etapa - Quadra Poliesportiva",
+  "address": "Vila Velha - ES",
+  "city": "Vila Velha",
+  "uf": "ES",
+  "lat": -20.368197,
+  "lng": -40.30574,
+  "description": "Quadra ou campo em Vila Velha. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/514877204"
+ },
+ {
+  "name": "Campo de Futebol Weliton Ribeiro dos Santos",
+  "address": "Vila Velha - ES",
+  "city": "Vila Velha",
+  "uf": "ES",
+  "lat": -20.365861,
+  "lng": -40.324937,
+  "description": "Quadra ou campo em Vila Velha. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/546904581"
+ },
+ {
+  "name": "Pista de Skate Iracema de Souza",
+  "address": "Vila Velha - ES",
+  "city": "Vila Velha",
+  "uf": "ES",
+  "lat": -20.444257,
+  "lng": -40.350783,
+  "description": "Quadra ou campo em Vila Velha. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Skate"
+  ],
+  "osm": "way/565574988"
+ },
+ {
+  "name": "Campo de Futebol Rio Marinho",
+  "address": "Vila Velha - ES",
+  "city": "Vila Velha",
+  "uf": "ES",
+  "lat": -20.362417,
+  "lng": -40.361879,
+  "description": "Quadra ou campo em Vila Velha. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/689206854"
+ },
+ {
+  "name": "Campo de Futebol Onadir Alves",
+  "address": "Vila Velha - ES",
+  "city": "Vila Velha",
+  "uf": "ES",
+  "lat": -20.337728,
+  "lng": -40.319061,
+  "description": "Quadra ou campo em Vila Velha. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1035843596"
+ },
+ {
+  "name": "Campo de Futebol Mauro Sérgio Teixeira Garcia",
+  "address": "Vila Velha - ES",
+  "city": "Vila Velha",
+  "uf": "ES",
+  "lat": -20.467815,
+  "lng": -40.368639,
+  "description": "Quadra ou campo em Vila Velha. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1232807817"
+ },
+ {
+  "name": "Campo de Futebol Pedro Henrique Crizanto da Victoria",
+  "address": "Vila Velha - ES",
+  "city": "Vila Velha",
+  "uf": "ES",
+  "lat": -20.336818,
+  "lng": -40.350712,
+  "description": "Quadra ou campo em Vila Velha. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1327146982"
  }
 ]

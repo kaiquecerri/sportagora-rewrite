@@ -2,10 +2,12 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import logo from '@/assets/logo.png'
+import LocaleSwitch from '@/components/LocaleSwitch.vue'
 import MenuIcon from '@/components/MenuIcon.vue'
 import NotificationBell from '@/components/NotificationBell.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
+import { t } from '@/lib/i18n'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
@@ -66,17 +68,18 @@ const mobileLink = 'flex items-center gap-3 rounded-xl px-3 py-3 transition hove
         <input
           v-model="search"
           type="search"
-          placeholder="Buscar eventos…"
-          aria-label="Buscar eventos"
+          :placeholder="t('nav.search_placeholder')"
+          :aria-label="t('nav.search_label')"
           class="w-full rounded-full border-2 border-brand-400 bg-brand-500 px-4 py-2 text-sm text-white placeholder-white/70 focus:border-accent-400 focus:outline-none"
         />
       </form>
 
       <div class="ml-auto hidden items-center gap-2 text-sm font-semibold lg:flex">
-        <RouterLink :to="{ name: 'practice' }" :class="navLink">Pratique</RouterLink>
-        <RouterLink :to="{ name: 'plans' }" :class="navLink">Planos</RouterLink>
+        <RouterLink :to="{ name: 'practice' }" :class="navLink">{{ t('nav.practice') }}</RouterLink>
+        <RouterLink :to="{ name: 'plans' }" :class="navLink">{{ t('nav.plans') }}</RouterLink>
         <template v-if="auth.isLoggedIn">
-          <RouterLink v-if="auth.canOrganize" :to="{ name: 'event-new' }" :class="pill">Criar evento</RouterLink>
+          <RouterLink v-if="auth.canOrganize" :to="{ name: 'event-new' }" :class="pill">{{ t('nav.create_event') }}</RouterLink>
+          <LocaleSwitch />
           <NotificationBell />
           <!-- menu da conta -->
           <div class="relative">
@@ -104,14 +107,14 @@ const mobileLink = 'flex items-center gap-3 rounded-xl px-3 py-3 transition hove
                   <p class="truncate font-bold text-heading">{{ auth.user?.name }}</p>
                   <p class="truncate text-xs text-ink-mute">{{ auth.user?.email }}</p>
                 </div>
-                <RouterLink role="menuitem" :to="{ name: 'profile' }" :class="menuItem">Meu perfil</RouterLink>
-                <RouterLink role="menuitem" :to="{ name: 'my-registrations' }" :class="menuItem">Meus ingressos</RouterLink>
-                <RouterLink role="menuitem" :to="{ name: 'favorites' }" :class="menuItem">Favoritos</RouterLink>
+                <RouterLink role="menuitem" :to="{ name: 'profile' }" :class="menuItem">{{ t('nav.profile') }}</RouterLink>
+                <RouterLink role="menuitem" :to="{ name: 'my-registrations' }" :class="menuItem">{{ t('nav.tickets') }}</RouterLink>
+                <RouterLink role="menuitem" :to="{ name: 'favorites' }" :class="menuItem">{{ t('nav.favorites') }}</RouterLink>
                 <div class="my-1 border-t border-line" role="separator" />
-                <RouterLink v-if="auth.canOrganize" role="menuitem" :to="{ name: 'my-events' }" :class="menuItem">Meus eventos</RouterLink>
-                <RouterLink v-if="auth.canOrganize" role="menuitem" :to="{ name: 'dashboard' }" :class="menuItem">Painel do organizador</RouterLink>
-                <RouterLink v-else role="menuitem" :to="{ name: 'profile' }" :class="menuItem">Seja organizador</RouterLink>
-                <RouterLink v-if="auth.isAdmin" role="menuitem" :to="{ name: 'admin' }" :class="menuItem">Painel admin</RouterLink>
+                <RouterLink v-if="auth.canOrganize" role="menuitem" :to="{ name: 'my-events' }" :class="menuItem">{{ t('nav.my_events') }}</RouterLink>
+                <RouterLink v-if="auth.canOrganize" role="menuitem" :to="{ name: 'dashboard' }" :class="menuItem">{{ t('nav.organizer_panel') }}</RouterLink>
+                <RouterLink v-else role="menuitem" :to="{ name: 'profile' }" :class="menuItem">{{ t('nav.become_organizer') }}</RouterLink>
+                <RouterLink v-if="auth.isAdmin" role="menuitem" :to="{ name: 'admin' }" :class="menuItem">{{ t('nav.admin') }}</RouterLink>
                 <div class="my-1 border-t border-line" role="separator" />
                 <ThemeToggle row />
                 <button role="menuitem" type="button" class="w-full border-t border-line px-4 py-2.5 text-left font-semibold text-danger hover:bg-sunken" @click="logout">
@@ -122,15 +125,17 @@ const mobileLink = 'flex items-center gap-3 rounded-xl px-3 py-3 transition hove
           </div>
         </template>
         <template v-else>
+          <LocaleSwitch />
           <ThemeToggle />
-          <RouterLink :to="{ name: 'login' }" :class="navLink">Entrar</RouterLink>
-          <RouterLink :to="{ name: 'register' }" :class="pill">Criar conta</RouterLink>
+          <RouterLink :to="{ name: 'login' }" :class="navLink">{{ t('nav.login') }}</RouterLink>
+          <RouterLink :to="{ name: 'register' }" :class="pill">{{ t('nav.register') }}</RouterLink>
         </template>
       </div>
 
       <!-- celular: tema + botão hambúrguer (as 3 barras viram um X) -->
       <div class="ml-auto flex items-center gap-2 lg:hidden">
         <NotificationBell v-if="auth.isLoggedIn" />
+        <LocaleSwitch />
         <ThemeToggle />
         <button
           type="button"
@@ -164,8 +169,8 @@ const mobileLink = 'flex items-center gap-3 rounded-xl px-3 py-3 transition hove
           <input
             v-model="search"
             type="search"
-            placeholder="Buscar eventos…"
-            aria-label="Buscar eventos"
+            :placeholder="t('nav.search_placeholder')"
+            :aria-label="t('nav.search_label')"
             class="w-full rounded-full border-2 border-brand-400 bg-brand-500 py-2.5 pl-11 pr-4 text-sm text-white placeholder-white/70 focus:border-accent-400 focus:outline-none"
           />
         </form>
@@ -181,39 +186,39 @@ const mobileLink = 'flex items-center gap-3 rounded-xl px-3 py-3 transition hove
           <ul class="mt-3 space-y-1 text-base font-semibold">
             <li v-if="auth.canOrganize">
               <RouterLink :to="{ name: 'event-new' }" class="flex items-center gap-3 rounded-xl bg-accent-400 px-3 py-3 text-slate-900 shadow">
-                <MenuIcon name="plus" /> Criar evento
+                <MenuIcon name="plus" /> {{ t('nav.create_event') }}
               </RouterLink>
             </li>
             <li v-else>
-              <RouterLink :to="{ name: 'profile' }" :class="mobileLink"><MenuIcon name="flag" /> Seja organizador</RouterLink>
+              <RouterLink :to="{ name: 'profile' }" :class="mobileLink"><MenuIcon name="flag" /> {{ t('nav.become_organizer') }}</RouterLink>
             </li>
             <li v-if="auth.isAdmin">
-              <RouterLink :to="{ name: 'admin' }" :class="mobileLink"><MenuIcon name="shield" /> Painel admin</RouterLink>
+              <RouterLink :to="{ name: 'admin' }" :class="mobileLink"><MenuIcon name="shield" /> {{ t('nav.admin') }}</RouterLink>
             </li>
             <li v-if="auth.canOrganize">
-              <RouterLink :to="{ name: 'my-events' }" :class="mobileLink"><MenuIcon name="calendar" /> Meus eventos</RouterLink>
+              <RouterLink :to="{ name: 'my-events' }" :class="mobileLink"><MenuIcon name="calendar" /> {{ t('nav.my_events') }}</RouterLink>
             </li>
             <li v-if="auth.canOrganize">
-              <RouterLink :to="{ name: 'dashboard' }" :class="mobileLink"><MenuIcon name="chart" /> Painel do organizador</RouterLink>
+              <RouterLink :to="{ name: 'dashboard' }" :class="mobileLink"><MenuIcon name="chart" /> {{ t('nav.organizer_panel') }}</RouterLink>
             </li>
-            <li><RouterLink :to="{ name: 'my-registrations' }" :class="mobileLink"><MenuIcon name="ticket" /> Meus ingressos</RouterLink></li>
-            <li><RouterLink :to="{ name: 'favorites' }" :class="mobileLink"><MenuIcon name="heart" /> Favoritos</RouterLink></li>
-            <li><RouterLink :to="{ name: 'practice' }" :class="mobileLink"><MenuIcon name="pin" /> Pratique</RouterLink></li>
-            <li><RouterLink :to="{ name: 'plans' }" :class="mobileLink"><MenuIcon name="diamond" /> Planos</RouterLink></li>
-            <li><RouterLink :to="{ name: 'profile' }" :class="mobileLink"><MenuIcon name="user" /> Meu perfil</RouterLink></li>
+            <li><RouterLink :to="{ name: 'my-registrations' }" :class="mobileLink"><MenuIcon name="ticket" /> {{ t('nav.tickets') }}</RouterLink></li>
+            <li><RouterLink :to="{ name: 'favorites' }" :class="mobileLink"><MenuIcon name="heart" /> {{ t('nav.favorites') }}</RouterLink></li>
+            <li><RouterLink :to="{ name: 'practice' }" :class="mobileLink"><MenuIcon name="pin" /> {{ t('nav.practice') }}</RouterLink></li>
+            <li><RouterLink :to="{ name: 'plans' }" :class="mobileLink"><MenuIcon name="diamond" /> {{ t('nav.plans') }}</RouterLink></li>
+            <li><RouterLink :to="{ name: 'profile' }" :class="mobileLink"><MenuIcon name="user" /> {{ t('nav.profile') }}</RouterLink></li>
           </ul>
           <button type="button" class="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-white/30 py-3 font-semibold transition hover:bg-white/10" @click="logout">
-            <MenuIcon name="logout" /> Sair
+            <MenuIcon name="logout" /> {{ t('nav.logout') }}
           </button>
         </template>
         <div v-else class="mt-4 space-y-2 text-base font-semibold">
-          <RouterLink :to="{ name: 'practice' }" :class="mobileLink"><MenuIcon name="pin" /> Pratique</RouterLink>
-          <RouterLink :to="{ name: 'plans' }" :class="mobileLink"><MenuIcon name="diamond" /> Planos</RouterLink>
+          <RouterLink :to="{ name: 'practice' }" :class="mobileLink"><MenuIcon name="pin" /> {{ t('nav.practice') }}</RouterLink>
+          <RouterLink :to="{ name: 'plans' }" :class="mobileLink"><MenuIcon name="diamond" /> {{ t('nav.plans') }}</RouterLink>
           <RouterLink :to="{ name: 'register' }" class="flex items-center justify-center gap-2 rounded-xl bg-accent-400 py-3 text-slate-900 shadow">
-            <MenuIcon name="plus" /> Criar conta
+            <MenuIcon name="plus" /> {{ t('nav.register') }}
           </RouterLink>
           <RouterLink :to="{ name: 'login' }" class="flex items-center justify-center gap-2 rounded-xl border border-white/30 py-3 transition hover:bg-white/10">
-            <MenuIcon name="login" /> Entrar
+            <MenuIcon name="login" /> {{ t('nav.login') }}
           </RouterLink>
         </div>
       </div>
