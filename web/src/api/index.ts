@@ -176,15 +176,15 @@ export const api = {
   myFollowing: () => request<Organizer[]>('/users/me/following'),
   listSavedSearches: () => request<SavedSearch[]>('/users/me/saved-searches'),
   createSavedSearch: (data: { sport_id?: number; uf?: string; city?: string; q?: string }) =>
-    request<SavedSearch>('/users/me/saved-searches', { method: 'POST', body: JSON.stringify(data) }),
+    request<SavedSearch>('/users/me/saved-searches', { method: 'POST', body: data }),
   deleteSavedSearch: (id: number) => request<void>(`/users/me/saved-searches/${id}`, { method: 'DELETE' }),
   getMyReferral: () => request<ReferralInfo>('/users/me/referral'),
   myBadges: () => request<Badge[]>('/users/me/badges'),
   listQuestions: (eventId: number) => request<EventQuestion[]>(`/events/${eventId}/questions`),
   askQuestion: (eventId: number, question: string) =>
-    request<EventQuestion>(`/events/${eventId}/questions`, { method: 'POST', body: JSON.stringify({ question }) }),
+    request<EventQuestion>(`/events/${eventId}/questions`, { method: 'POST', body: { question } }),
   answerQuestion: (id: number, answer: string) =>
-    request<EventQuestion>(`/questions/${id}/answer`, { method: 'PUT', body: JSON.stringify({ answer }) }),
+    request<EventQuestion>(`/questions/${id}/answer`, { method: 'PUT', body: { answer } }),
   myWaitlist: () => request<WaitlistEntry[]>('/users/me/waitlist'),
   joinWaitlist: (ticketId: number) => request<WaitlistEntry>(`/tickets/${ticketId}/waitlist`, { method: 'POST' }),
   leaveWaitlist: (ticketId: number) => request<void>(`/tickets/${ticketId}/waitlist`, { method: 'DELETE' }),
