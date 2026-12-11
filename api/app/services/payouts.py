@@ -3,7 +3,7 @@ from datetime import UTC, datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, load_only
 
 from app.core.config import settings
 from app.core.exceptions import EventNotFoundError, PayoutNotAllowedError
@@ -36,6 +36,7 @@ def _balances(db: Session, organizer_id: int | None = None, event_id: int | None
     )
     q = (
         select(Event, User, func.coalesce(gross.c.gross, 0), func.coalesce(paid.c.paid, 0))
+        .options(load_only(Event.id, Event.title, Event.ends_at, Event.user_id), load_only(User.id, User.name, User.pix_key))
         .join(User, User.id == Event.user_id)
         .join(gross, gross.c.event_id == Event.id, isouter=True)
         .join(paid, paid.c.event_id == Event.id, isouter=True)
@@ -96,19 +97,21 @@ def set_pix_key(db: Session, user: User, pix_key: str | None) -> None:
 
 
 # ---------- administrador ----------
-def admin_balances(db: Session, status: str | None = None) -> list[AdminBalance]:
+def admin_balances(db: Session, status: str | None = None, limit: int = 20, offset: int = 0) -> tuple[list[AdminBalance], int]:
     rows = [
         AdminBalance(**b.model_dump(), organizer_id=o.id, organizer_name=o.name, pix_key=o.pix_key)
         for _, o, b in _balances(db)
     ]
-    return [r for r in rows if status is None or r.status == status][:300]
+    rows = [r for r in rows if status is None or r.status == status]
+    return rows[offset : offset + limit], len(rows)
 
 
-def history(db: Session, limit: int = 100) -> list[PayoutRead]:
+def history(db: Session, limit: int = 20, offset: int = 0) -> tuple[list[PayoutRead], int]:
+    total = db.scalar(select(func.count()).select_from(Payout)) or 0
     rows = db.execute(
-        select(Payout, Event.title).join(Event, Event.id == Payout.event_id).order_by(Payout.id.desc()).limit(limit)
+        select(Payout, Event.title).join(Event, Event.id == Payout.event_id).order_by(Payout.id.desc()).limit(limit).offset(offset)
     ).all()
-    return [_read(p, title) for p, title in rows]
+    return [_read(p, title) for p, title in rows], total
 
 
 def register_payout(db: Session, admin: User, data: PayoutCreate) -> PayoutRead:

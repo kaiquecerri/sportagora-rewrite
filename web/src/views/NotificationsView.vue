@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import Pager from '@/components/Pager.vue'
+import { usePaged } from '@/lib/paged'
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { api, type AppNotification } from '@/api'
@@ -10,6 +12,7 @@ import { useNotificationsStore } from '@/stores/notifications'
 const router = useRouter()
 const store = useNotificationsStore()
 const items = ref<AppNotification[]>([])
+const { visible: itemsPage, offset: pageOffset, total: pageTotal, go: goPage } = usePaged(items, 20)
 const loading = ref(true)
 const error = ref('')
 
@@ -50,7 +53,7 @@ const dayTitle = (iso: string) => {
 }
 const groups = computed(() => {
   const out: { day: string; items: (AppNotification & { count: number })[] }[] = []
-  for (const n of items.value) {
+  for (const n of itemsPage.value) {
     const day = dayTitle(n.created_at)
     let g = out[out.length - 1]
     if (!g || g.day !== day) out.push((g = { day, items: [] }))
@@ -141,5 +144,6 @@ onMounted(() => {
       </ul>
      </section>
     </div>
+    <Pager :total="pageTotal" :limit="20" :offset="pageOffset" @go="goPage" />
   </section>
 </template>

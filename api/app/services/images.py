@@ -17,6 +17,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 
 from app.core.config import settings
 from app.core.exceptions import ImageTooLargeError, InvalidImageError
+from app.services import moderation
 
 PUBLIC_PREFIX = "/uploads"
 ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP"}
@@ -92,6 +93,8 @@ def process(data: bytes, kind: Kind) -> bytes:
 def save(data: bytes, kind: Kind) -> str:
     """Processa e grava. Devolve o caminho público (ex.: /uploads/avatars/ab12.webp)."""
     content = process(data, kind)
+    if kind is not Kind.GALLERY and moderation.scan(content).reject:
+        raise InvalidImageError("Imagem não permitida")
     folder = upload_root() / kind.folder
     folder.mkdir(parents=True, exist_ok=True)
     name = f"{uuid.uuid4().hex}.webp"

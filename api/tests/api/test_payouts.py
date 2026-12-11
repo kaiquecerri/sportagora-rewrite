@@ -35,7 +35,7 @@ def _scene(db, ended_days_ago=10, sales=(Decimal(100), Decimal(50))):
 
 
 def _row(client, admin, event_id):
-    return next(r for r in client.get("/admin/payouts", headers=_h(admin)).json() if r["event_id"] == event_id)
+    return next(r for r in client.get("/admin/payouts?limit=100", headers=_h(admin)).json()["items"] if r["event_id"] == event_id)
 
 
 def test_balance_fee_and_register_payout(client, db):
@@ -56,8 +56,8 @@ def test_balance_fee_and_register_payout(client, db):
     assert over.status_code == 409 and "saldo" in over.json()["detail"]
     assert client.post("/admin/payouts", json={"event_id": event.id, "amount": "35.00"}, headers=_h(admin)).status_code == 201
     assert _row(client, admin, event.id)["status"] == "quitado"
-    assert [h["amount"] for h in client.get("/admin/payouts/history", headers=_h(admin)).json()] == ["35.00", "100.00"]
-    assert client.get("/admin/payouts?status=a_pagar", headers=_h(admin)).json() == []
+    assert [h["amount"] for h in client.get("/admin/payouts/history", headers=_h(admin)).json()["items"]] == ["35.00", "100.00"]
+    assert client.get("/admin/payouts?status=a_pagar", headers=_h(admin)).json()["items"] == []
     from app.models import Notification
 
     assert db.query(Notification).filter(Notification.user_id == org.id, Notification.title == "Repasse enviado").count() == 2

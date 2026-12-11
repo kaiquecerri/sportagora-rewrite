@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import Pager from '@/components/Pager.vue'
+import { usePaged } from '@/lib/paged'
 import { confirmDialog } from '@/lib/confirm'
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
@@ -8,6 +10,7 @@ import QrCode from '@/components/QrCode.vue'
 import { formatDateTime, formatMoney } from '@/lib/format'
 
 const registrations = ref<Registration[]>([])
+const { visible: registrationsPage, offset: pageOffset, total: pageTotal, go: goPage } = usePaged(registrations, 10)
 const waitlist = ref<WaitlistEntry[]>([])
 const loading = ref(true)
 const error = ref('')
@@ -244,7 +247,7 @@ onMounted(load)
     </p>
 
     <ul v-else class="mt-6 space-y-3">
-      <li v-for="r in registrations" :key="r.id" class="card flex flex-wrap items-center justify-between gap-3 p-4">
+      <li v-for="r in registrationsPage" :key="r.id" class="card flex flex-wrap items-center justify-between gap-3 p-4">
         <div>
           <RouterLink :to="{ name: 'event', params: { id: r.event_id } }" class="font-semibold hover:underline">
             {{ r.event_title }}
@@ -309,6 +312,7 @@ onMounted(load)
         </div>
       </li>
     </ul>
+    <Pager :total="pageTotal" :limit="10" :offset="pageOffset" @go="goPage" />
 
     <!-- QR em tela cheia: fundo branco para a câmera da portaria ler de longe -->
     <div

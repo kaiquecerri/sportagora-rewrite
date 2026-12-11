@@ -3,10 +3,16 @@ import { onMounted, reactive, ref } from 'vue'
 import { api, type AdminBalance, type PayoutRead } from '@/api'
 import AdminNav from '@/components/AdminNav.vue'
 import ErrorMessage from '@/components/ErrorMessage.vue'
+import Pager from '@/components/Pager.vue'
 import { confirmDialog } from '@/lib/confirm'
 import { formatDateTime, formatMoney } from '@/lib/format'
 
+const LIMIT = 10
 const rows = ref<AdminBalance[]>([])
+const total = ref(0)
+const offset = ref(0)
+const histTotal = ref(0)
+const histOffset = ref(0)
 const history = ref<PayoutRead[]>([])
 const status = ref('a_pagar')
 const loading = ref(true)
@@ -27,7 +33,14 @@ async function load() {
   loading.value = true
   error.value = ''
   try {
-    ;[rows.value, history.value] = await Promise.all([api.adminPayouts(status.value || undefined), api.adminPayoutHistory()])
+    const [bal, hist] = await Promise.all([
+      api.adminPayouts(status.value || undefined, LIMIT, offset.value),
+      api.adminPayoutHistory(LIMIT, histOffset.value),
+    ])
+    rows.value = bal.items
+    total.value = bal.total
+    history.value = hist.items
+    histTotal.value = hist.total
     for (const r of rows.value) form[r.event_id] ??= { amount: Number(r.balance) > 0 ? r.balance : '', note: '' }
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'Erro ao carregar os repasses'
@@ -63,6 +76,21 @@ async function register(r: AdminBalance) {
   }
 }
 
+function changeStatus() {
+  offset.value = 0
+  void load()
+}
+
+function go(next: number) {
+  offset.value = next
+  void load()
+}
+
+function goHistory(next: number) {
+  histOffset.value = next
+  void load()
+}
+
 onMounted(load)
 </script>
 
@@ -71,7 +99,7 @@ onMounted(load)
     <AdminNav />
     <div class="flex flex-wrap items-center justify-between gap-3">
       <h1 class="text-2xl font-extrabold text-heading">Repasses</h1>
-      <select v-model="status" class="input !w-auto" aria-label="Filtrar por situação" @change="load">
+      <select v-model="status" class="input !w-auto" aria-label="Filtrar por situação" @change="changeStatus">
         <option value="a_pagar">A pagar</option>
         <option value="aguardando">Aguardando liberação</option>
         <option value="acerto">Acerto pendente</option>
@@ -123,6 +151,7 @@ onMounted(load)
         </p>
       </li>
     </ul>
+    <Pager :total="total" :limit="LIMIT" :offset="offset" @go="go" />
 
     <h2 class="mt-10 text-lg font-bold text-heading">Últimos repasses registrados</h2>
     <p v-if="history.length === 0" class="mt-2 text-ink-mute">Nenhum ainda.</p>
@@ -131,5 +160,6 @@ onMounted(load)
         {{ formatDateTime(h.created_at) }} · <strong>{{ formatMoney(h.amount) }}</strong> · {{ h.event_title }}<span v-if="h.note" class="text-ink-mute"> · {{ h.note }}</span>
       </li>
     </ul>
+    <Pager :total="histTotal" :limit="LIMIT" :offset="histOffset" @go="goHistory" />
   </section>
 </template>

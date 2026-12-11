@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -40,6 +41,14 @@ class PhotoRead(BaseModel):
     user_id: int
     path: str
     created_at: datetime
+    status: str = "aprovada"
+    flagged: bool = False
+
+
+class PhotoModeration(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    action: Literal["approve", "reject"]
 
 
 def clean_url(value: str | None) -> str | None:
@@ -53,3 +62,10 @@ def clean_url(value: str | None) -> str | None:
 
 
 
+
+
+class PhotoPage(BaseModel):
+    items: list[PhotoRead]
+    total: int
+    limit: int
+    offset: int

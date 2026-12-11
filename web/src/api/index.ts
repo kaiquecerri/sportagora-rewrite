@@ -130,6 +130,13 @@ export const api = {
   pushSubscribe: (sub: { endpoint: string; keys: { p256dh: string; auth: string } }) =>
     request<void>('/push/subscribe', { method: 'POST', body: sub }),
   pushUnsubscribe: (endpoint: string) => request<void>('/push/unsubscribe', { method: 'POST', body: { endpoint } }),
+  pendingPhotos: (eventId: number) => request<EventPhoto[]>(`/events/${eventId}/photos/pending`),
+  moderatePhoto: (id: number, action: 'approve' | 'reject') => request<void>(`/photos/${id}/moderate`, { method: 'POST', body: { action } }),
+  reportPhoto: (id: number) => request<void>(`/photos/${id}/report`, { method: 'POST' }),
+  reportPlacePhoto: (id: number) => request<void>(`/place-photos/${id}/report`, { method: 'POST' }),
+  adminPlacePhotos: (limit: number, offset: number) => request<AdminPage<EventPhoto>>('/admin/place-photos', { query: { limit, offset } }),
+  adminModeratePlacePhoto: (id: number, action: 'approve' | 'reject') =>
+    request<void>(`/admin/place-photos/${id}`, { method: 'POST', body: { action } }),
   adminAudit: (limit: number, offset: number) => request<AuditPage>('/admin/audit', { query: { limit, offset } }),
   adminReportsBatch: (ids: number[], action: 'dismiss' | 'remove_event') =>
     request<BatchResult>('/admin/reports-batch', { method: 'POST', body: { ids, action } }),
@@ -190,8 +197,10 @@ export const api = {
   deleteReview: (id: number) => request<void>(`/events/${id}/reviews/me`, { method: 'DELETE' }),
   myPayouts: () => request<MyPayouts>('/users/me/payouts'),
   setPix: (pix_key: string | null) => request<void>('/users/me/pix', { method: 'PUT', body: { pix_key } }),
-  adminPayouts: (status?: string) => request<AdminBalance[]>(`/admin/payouts${status ? `?status=${status}` : ''}`),
-  adminPayoutHistory: () => request<PayoutRead[]>('/admin/payouts/history'),
+  adminPayouts: (status: string | undefined, limit: number, offset: number) =>
+    request<AdminPage<AdminBalance>>('/admin/payouts', { query: { status, limit, offset } }),
+  adminPayoutHistory: (limit: number, offset: number) =>
+    request<AdminPage<PayoutRead>>('/admin/payouts/history', { query: { limit, offset } }),
   registerPayout: (data: { event_id: number; amount: string | number; note?: string | null }) =>
     request<PayoutRead>('/admin/payouts', { method: 'POST', body: data }),
   myDashboard: () => request<Dashboard>('/users/me/dashboard'),

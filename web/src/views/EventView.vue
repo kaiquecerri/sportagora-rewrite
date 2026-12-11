@@ -309,6 +309,8 @@ async function toggleFollow() {
 const sponsors = ref<Sponsor[]>([])
 const results = ref<ResultRow[]>([])
 const photos = ref<EventPhoto[]>([])
+const pendingPhotos = ref<EventPhoto[]>([])
+const photoNotice = ref('')
 const extrasError = ref('')
 const sponsorForm = reactive({ name: '', url: '' })
 const sponsorFile = ref<File | null>(null)
@@ -323,6 +325,7 @@ async function loadExtras() {
     api.listResults(id).catch(() => []),
     api.listPhotos(id).catch(() => []),
   ])
+  pendingPhotos.value = isOwner.value ? await api.pendingPhotos(id).catch(() => []) : []
   resultsText.value = results.value.map((r) => (r.detail ? `${r.name} | ${r.detail}` : r.name)).join('\n')
 }
 
@@ -381,7 +384,28 @@ async function uploadPhoto(e: Event) {
     await router.push({ name: 'login', query: { redirect: route.fullPath } })
     return
   }
-  await runExtra(() => api.addPhoto(event.value!.id, file), 'Não foi possível enviar a foto')
+  photoNotice.value = ''
+  await runExtra(async () => {
+    const created = await api.addPhoto(event.value!.id, file)
+    if (created.status === 'pendente') photoNotice.value = 'Foto enviada! Ela aparece na galeria depois que o organizador aprovar.'
+  }, 'Não foi possível enviar a foto')
+}
+
+async function moderate(p: EventPhoto, action: 'approve' | 'reject') {
+  await runExtra(() => api.moderatePhoto(p.id, action), 'Não foi possível concluir')
+}
+
+async function reportPhoto(p: EventPhoto) {
+  if (!auth.isLoggedIn) {
+    await router.push({ name: 'login', query: { redirect: route.fullPath } })
+    return
+  }
+  const ok = await confirmDialog({ title: 'Denunciar foto', message: 'Denunciar esta foto como imprópria? Várias denúncias a tiram do ar.', confirmText: 'Denunciar', danger: true })
+  if (!ok) return
+  await runExtra(async () => {
+    await api.reportPhoto(p.id)
+    photoNotice.value = 'Denúncia enviada. Obrigado!'
+  }, 'Não foi possível denunciar')
 }
 
 async function removePhoto(p: EventPhoto) {
@@ -916,7 +940,10 @@ onMounted(load)
       <form v-if="isOwner" class="card mt-3 grid gap-2 p-4 sm:grid-cols-2" @submit.prevent="addSponsor">
         <input v-model="sponsorForm.name" class="input" maxlength="80" placeholder="Nome do patrocinador" aria-label="Nome do patrocinador" />
         <input v-model="sponsorForm.url" class="input" maxlength="300" placeholder="Link (https://...) opcional" aria-label="Link do patrocinador" />
-        <input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Logo do patrocinador" @change="sponsorFile = pickFile($event)" />
+        <label class="flex flex-col gap-1 text-sm sm:col-span-2">
+          <span class="font-semibold text-heading">Logo do patrocinador <span class="font-normal text-ink-mute">(imagem JPG, PNG ou WebP, até 5 MB; aparece na página do evento)</span></span>
+          <input type="file" accept="image/jpeg,image/png,image/webp" class="input !p-2" @change="sponsorFile = pickFile($event)" />
+        </label>
         <button type="submit" class="btn-secondary" :disabled="extrasBusy">Adicionar patrocinador</button>
       </form>
     </section>
@@ -938,14 +965,28 @@ onMounted(load)
 
     <section v-if="photos.length || (event && hasStarted(event.starts_at))" class="mt-10" aria-labelledby="gallery-title">
       <h2 id="gallery-title" class="text-xl font-bold text-heading">Fotos do evento</h2>
-      <p v-if="event && hasStarted(event.starts_at)" class="mt-1 text-sm text-ink-soft">
-        Quem fez check-in pode enviar fotos.
-        <label class="ml-1 cursor-pointer font-semibold underline">
+      <div v-if="event && hasStarted(event.starts_at)" class="mt-2 flex flex-wrap items-center gap-3 text-sm text-ink-soft">
+        <span>Quem fez check-in pode enviar fotos (o organizador aprova antes de aparecerem).</span>
+        <label class="btn-secondary cursor-pointer !px-4 !py-2">
           Enviar foto
           <input type="file" class="sr-only" accept="image/jpeg,image/png,image/webp" @change="uploadPhoto" />
         </label>
-      </p>
+      </div>
       <ErrorMessage v-if="extrasError" :message="extrasError" class="mt-2" />
+      <p v-if="photoNotice" role="status" class="mt-2 rounded-xl bg-brand-soft px-3 py-2 text-sm text-heading">{{ photoNotice }}</p>
+      <div v-if="isOwner && pendingPhotos.length" class="card mt-3 p-3">
+        <h3 class="font-bold text-heading">Aguardando sua aprovação ({{ pendingPhotos.length }})</h3>
+        <ul class="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          <li v-for="p in pendingPhotos" :key="p.id" class="space-y-1">
+            <img :src="p.path" alt="Foto pendente" class="aspect-[4/3] w-full rounded-xl object-cover" loading="lazy" />
+            <p v-if="p.flagged" class="text-xs font-semibold text-danger">O robô marcou esta foto para revisão</p>
+            <div class="flex gap-1">
+              <button type="button" class="btn-primary !px-3 !py-1 text-xs" :disabled="extrasBusy" @click="moderate(p, 'approve')">Aprovar</button>
+              <button type="button" class="btn-secondary !px-3 !py-1 text-xs" :disabled="extrasBusy" @click="moderate(p, 'reject')">Recusar</button>
+            </div>
+          </li>
+        </ul>
+      </div>
       <ul class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         <li v-for="p in photos" :key="p.id" class="relative">
           <img :src="p.path" alt="Foto do evento" class="aspect-[4/3] w-full rounded-xl object-cover" loading="lazy" />
@@ -956,6 +997,14 @@ onMounted(load)
             aria-label="Remover foto"
             @click="removePhoto(p)"
           >✕</button>
+          <button
+            v-else
+            type="button"
+            class="absolute right-1 top-1 rounded-full bg-black/60 px-2 py-0.5 text-xs text-white"
+            aria-label="Denunciar foto"
+            title="Denunciar foto"
+            @click="reportPhoto(p)"
+          >⚑</button>
         </li>
       </ul>
     </section>

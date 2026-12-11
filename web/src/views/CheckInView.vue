@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import Pager from '@/components/Pager.vue'
+import { usePaged } from '@/lib/paged'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { api, type Attendee } from '@/api'
@@ -25,6 +27,7 @@ async function syncQueue() {
 }
 
 const attendees = ref<Attendee[]>([])
+const { visible: attendeesPage, offset: pageOffset, total: pageTotal, go: goPage } = usePaged(attendees, 20)
 const code = ref('')
 const busy = ref(false)
 const error = ref('')
@@ -179,7 +182,7 @@ onBeforeUnmount(() => {
     <ErrorMessage v-if="loadError" :message="loadError" class="mt-2" />
     <p v-else-if="attendees.length === 0" class="mt-3 text-ink-mute">Ninguém se inscreveu ainda.</p>
     <ul v-else class="mt-3 divide-y divide-line rounded-2xl border border-line bg-surface">
-      <li v-for="a in attendees" :key="a.registration_id" class="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+      <li v-for="a in attendeesPage" :key="a.registration_id" class="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
         <div>
           <p class="font-semibold">{{ a.name }}</p>
           <p class="text-sm text-ink-mute">{{ a.ticket_name }}</p>
@@ -192,5 +195,6 @@ onBeforeUnmount(() => {
         <span v-else class="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">Pagamento pendente</span>
       </li>
     </ul>
+    <Pager :total="pageTotal" :limit="20" :offset="pageOffset" @go="goPage" />
   </section>
 </template>

@@ -7,6 +7,7 @@ from app.core.exceptions import (
     AdminSelfActionError,
     EmailAlreadyRegisteredError,
     EventNotFoundError,
+    ExtraNotFoundError,
     PayoutNotAllowedError,
     PlaceNotFoundError,
     ReportNotFoundError,
@@ -27,11 +28,18 @@ from app.schemas.admin import (
     UserBatch,
 )
 from app.schemas.audit import AuditPage, AuditRead
-from app.schemas.payout import AdminBalance, PayoutCreate, PayoutRead, PayoutStatus
+from app.schemas.event_extras import PhotoModeration, PhotoPage
+from app.schemas.payout import (
+    AdminBalancePage,
+    PayoutCreate,
+    PayoutPage,
+    PayoutRead,
+    PayoutStatus,
+)
 from app.schemas.place import PlaceAction, PlaceFilters, PlaceRead
 from app.schemas.report import ReportAction, ReportFilters, ReportPage
 from app.services import admin as admin_service
-from app.services import audit, images
+from app.services import audit, images, place_extras
 from app.services import payouts as payouts_service
 from app.services import places as places_service
 from app.services import reports as reports_service
@@ -206,16 +214,50 @@ def admin_act_on_place(place_id: int, data: PlaceAction, admin: CurrentAdmin, db
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
+@router.get("/place-photos", response_model=PhotoPage)
+def pending_place_photos(
+    db: DbSession,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    offset: Annotated[int, Query(ge=0)] = 0,
+):
+    """Fotos de locais retidas pelo robô, esperando um administrador."""
+    items, total = place_extras.pending_for_admin(db, limit, offset)
+    return PhotoPage(items=items, total=total, limit=limit, offset=offset)
+
+
+@router.post("/place-photos/{photo_id}", status_code=status.HTTP_204_NO_CONTENT)
+def moderate_place_photo(photo_id: int, data: PhotoModeration, admin: CurrentAdmin, db: DbSession):
+    try:
+        path = place_extras.moderate(db, photo_id, data.action)
+    except ExtraNotFoundError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Foto não encontrada")
+    audit.record(db, admin, f"place_photo.{data.action}", "place_photo", photo_id)
+    db.commit()
+    images.delete(path)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
 # ---------- repasses aos organizadores ----------
-@router.get("/payouts", response_model=list[AdminBalance])
-def payout_balances(db: DbSession, status: PayoutStatus | None = None):
+@router.get("/payouts", response_model=AdminBalancePage)
+def payout_balances(
+    db: DbSession,
+    status: PayoutStatus | None = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    offset: Annotated[int, Query(ge=0)] = 0,
+):
     """Saldo por evento (a pagar, aguardando liberação, quitado ou com acerto pendente)."""
-    return payouts_service.admin_balances(db, status)
+    items, total = payouts_service.admin_balances(db, status, limit, offset)
+    return AdminBalancePage(items=items, total=total, limit=limit, offset=offset)
 
 
-@router.get("/payouts/history", response_model=list[PayoutRead])
-def payout_history(db: DbSession):
-    return payouts_service.history(db)
+@router.get("/payouts/history", response_model=PayoutPage)
+def payout_history(
+    db: DbSession,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    offset: Annotated[int, Query(ge=0)] = 0,
+):
+    items, total = payouts_service.history(db, limit, offset)
+    return PayoutPage(items=items, total=total, limit=limit, offset=offset)
 
 
 @router.post("/payouts", response_model=PayoutRead, status_code=status.HTTP_201_CREATED)

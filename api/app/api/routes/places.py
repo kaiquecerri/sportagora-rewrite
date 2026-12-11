@@ -22,6 +22,7 @@ from app.schemas.place import (
 )
 from app.schemas.review import ReviewIn, ReviewSummary
 from app.services import images, place_extras
+from app.services import photos as photos_service
 from app.services import places as places_service
 
 router = APIRouter(prefix="/places", tags=["places"])
@@ -104,12 +105,24 @@ def add_place_photo(place_id: int, file: UploadFile, user: CurrentUser, db: DbSe
         raise HTTPException(413, detail=str(exc))
     except InvalidImageError as exc:
         raise HTTPException(415, detail=str(exc))
-    result = PhotoRead(id=photo.id, user_id=photo.user_id, path=photo.path, created_at=photo.created_at)
+    result = photos_service.to_read(photo)
     db.commit()
     return result
 
 
 photos_router = APIRouter(tags=["places"])
+
+
+@photos_router.post("/place-photos/{photo_id}/report", status_code=status.HTTP_204_NO_CONTENT)
+def report_place_photo(photo_id: int, user: CurrentUser, db: DbSession):
+    try:
+        place_extras.report_photo(db, user, photo_id)
+    except ExtraNotFoundError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Foto não encontrada")
+    except PhotoNotAllowedError as exc:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail=str(exc))
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @photos_router.delete("/place-photos/{photo_id}", status_code=status.HTTP_204_NO_CONTENT)

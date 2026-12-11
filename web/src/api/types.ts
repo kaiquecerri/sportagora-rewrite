@@ -551,6 +551,8 @@ export interface EventPhoto {
   user_id: number
   path: string
   created_at: string
+  status?: string
+  flagged?: boolean
 }
 
 export interface PlaceReviewItem {

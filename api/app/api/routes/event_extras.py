@@ -11,9 +11,16 @@ from app.core.exceptions import (
     NotEventOwnerError,
     PhotoNotAllowedError,
 )
-from app.schemas.event_extras import PhotoRead, ResultRead, ResultsIn, SponsorRead
+from app.schemas.event_extras import (
+    PhotoModeration,
+    PhotoRead,
+    ResultRead,
+    ResultsIn,
+    SponsorRead,
+)
 from app.services import event_extras as extras
 from app.services import images
+from app.services import photos as photos_service
 
 router = APIRouter(tags=["event-extras"])
 
@@ -117,9 +124,45 @@ def add_photo(event_id: int, file: UploadFile, user: CurrentUser, db: DbSession)
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail=str(exc))
     except InvalidImageError as exc:
         raise _image_errors(exc)
-    result = PhotoRead(id=photo.id, user_id=photo.user_id, path=photo.path, created_at=photo.created_at)
+    result = photos_service.to_read(photo)
     db.commit()
     return result
+
+
+@router.get("/events/{event_id}/photos/pending", response_model=list[PhotoRead])
+def pending_photos(event_id: int, user: CurrentOrganizer, db: DbSession):
+    """Fotos esperando a aprovação do organizador."""
+    try:
+        return extras.pending_photos(db, user, event_id)
+    except EventNotFoundError:
+        raise NOT_FOUND
+    except NotEventOwnerError:
+        raise FORBIDDEN
+
+
+@router.post("/photos/{photo_id}/moderate", status_code=status.HTTP_204_NO_CONTENT)
+def moderate_photo(photo_id: int, data: PhotoModeration, user: CurrentOrganizer, db: DbSession):
+    try:
+        _, path = extras.moderate_photo(db, user, photo_id, data.action)
+    except (ExtraNotFoundError, EventNotFoundError):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Foto não encontrada")
+    except NotEventOwnerError:
+        raise FORBIDDEN
+    db.commit()
+    images.delete(path)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/photos/{photo_id}/report", status_code=status.HTTP_204_NO_CONTENT)
+def report_photo(photo_id: int, user: CurrentUser, db: DbSession):
+    try:
+        extras.report_photo(db, user, photo_id)
+    except ExtraNotFoundError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Foto não encontrada")
+    except PhotoNotAllowedError as exc:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail=str(exc))
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.delete("/photos/{photo_id}", status_code=status.HTTP_204_NO_CONTENT)

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import Pager from '@/components/Pager.vue'
+import { usePaged } from '@/lib/paged'
 import { onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { api, type EventItem } from '@/api'
@@ -6,6 +8,7 @@ import ErrorMessage from '@/components/ErrorMessage.vue'
 import EventCard from '@/components/EventCard.vue'
 
 const events = ref<EventItem[]>([])
+const { visible: eventsPage, offset: pageOffset, total: pageTotal, go: goPage } = usePaged(events, 9)
 const loading = ref(true)
 const error = ref('')
 
@@ -47,7 +50,7 @@ async function remove(event: EventItem) {
       <RouterLink :to="{ name: 'home' }" class="btn-primary mt-4">Explorar eventos</RouterLink>
     </p>
     <div v-else class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      <div v-for="event in events" :key="event.id" class="relative">
+      <div v-for="event in eventsPage" :key="event.id" class="relative">
         <EventCard :event="event" level="h2" :class="{ 'opacity-60': isOver(event) }" />
         <span v-if="isOver(event)" class="absolute right-3 top-3 rounded-full bg-black/70 px-3 py-1 text-xs font-bold text-white">
           Encerrado
@@ -55,5 +58,6 @@ async function remove(event: EventItem) {
         <button type="button" class="btn-secondary mt-2 w-full" @click="remove(event)">Remover dos favoritos</button>
       </div>
     </div>
+    <Pager :total="pageTotal" :limit="9" :offset="pageOffset" @go="goPage" />
   </section>
 </template>

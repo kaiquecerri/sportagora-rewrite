@@ -263,13 +263,14 @@ function describeSavedSearch(s: SavedSearch): string {
       <button
         v-if="hasFilters && auth.isLoggedIn"
         type="button"
-        class="btn-secondary"
+        class="inline-flex items-center gap-1.5 justify-self-start text-sm font-medium text-ink-soft underline-offset-4 transition hover:text-heading hover:underline disabled:opacity-50 sm:col-span-full"
         :disabled="savingSearch"
+        title="Receba um aviso quando surgir um evento com estes filtros"
         @click="saveCurrentSearch"
       >
-        🔔 Salvar busca e me avisar
+        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
+        Avisar-me de novos eventos com esta busca
       </button>
-      <span v-else class="hidden sm:block" />
     </form>
     <ErrorMessage v-if="savedSearchError" :message="savedSearchError" class="mt-2" />
 

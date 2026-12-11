@@ -71,3 +71,17 @@ class MyPayouts(BaseModel):
     pix_key: str | None
     events: list[EventBalance]
     payouts: list[PayoutRead]
+
+
+class AdminBalancePage(BaseModel):
+    items: list[AdminBalance]
+    total: int
+    limit: int
+    offset: int
+
+
+class PayoutPage(BaseModel):
+    items: list[PayoutRead]
+    total: int
+    limit: int
+    offset: int

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import Pager from '@/components/Pager.vue'
+import { usePaged } from '@/lib/paged'
 import { onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { api, type EventItem } from '@/api'
@@ -6,6 +8,7 @@ import ErrorMessage from '@/components/ErrorMessage.vue'
 import EventCard from '@/components/EventCard.vue'
 
 const events = ref<EventItem[]>([])
+const { visible: eventsPage, offset: pageOffset, total: pageTotal, go: goPage } = usePaged(events, 9)
 const loading = ref(true)
 const error = ref('')
 
@@ -40,7 +43,7 @@ const isOver = (event: EventItem) => new Date(event.ends_at).getTime() <= Date.n
       <RouterLink :to="{ name: 'event-new' }" class="btn-primary mt-4">Criar o primeiro evento</RouterLink>
     </p>
     <div v-else class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      <div v-for="event in events" :key="event.id" class="relative">
+      <div v-for="event in eventsPage" :key="event.id" class="relative">
         <EventCard :event="event" manage level="h2" :class="{ 'opacity-60': isOver(event) }" />
         <span
           v-if="isOver(event)"
@@ -60,5 +63,6 @@ const isOver = (event: EventItem) => new Date(event.ends_at).getTime() <= Date.n
         </RouterLink>
       </div>
     </div>
+    <Pager :total="pageTotal" :limit="9" :offset="pageOffset" @go="goPage" />
   </section>
 </template>

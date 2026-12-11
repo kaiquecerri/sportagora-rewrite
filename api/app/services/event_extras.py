@@ -1,7 +1,7 @@
 """Patrocinadores, resultados e galeria de fotos do evento."""
 from datetime import UTC, datetime
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import (
@@ -19,7 +19,7 @@ from app.models import (
     User,
 )
 from app.schemas.event_extras import PhotoRead, ResultsIn, clean_url
-from app.services import images
+from app.services import images, moderation, notifications, photos
 from app.services.events import check_can_manage
 from app.services.images import Kind
 
@@ -90,9 +90,29 @@ def set_results(db: Session, user: User, event_id: int, data: ResultsIn) -> list
 
 # ---------- galeria ----------
 def list_photos(db: Session, event_id: int) -> list[PhotoRead]:
+    """Só as aprovadas pelo organizador aparecem para todo mundo."""
     _event(db, event_id)
-    rows = db.scalars(select(EventPhoto).where(EventPhoto.event_id == event_id).order_by(EventPhoto.id.desc()))
-    return [PhotoRead(id=p.id, user_id=p.user_id, path=p.path, created_at=p.created_at) for p in rows]
+    rows = db.scalars(
+        select(EventPhoto).where(EventPhoto.event_id == event_id, EventPhoto.status == "aprovada").order_by(EventPhoto.id.desc())
+    )
+    return [photos.to_read(p) for p in rows]
+
+
+def pending_photos(db: Session, user: User, event_id: int) -> list[PhotoRead]:
+    """Fila de aprovação: só o organizador (ou admin) vê."""
+    check_can_manage(user, _event(db, event_id))
+    rows = db.scalars(
+        select(EventPhoto).where(EventPhoto.event_id == event_id, EventPhoto.status == "pendente").order_by(EventPhoto.id)
+    )
+    return [photos.to_read(p) for p in rows]
+
+
+def my_pending(db: Session, user: User, event_id: int) -> int:
+    return db.scalar(
+        select(func.count()).select_from(EventPhoto).where(
+            EventPhoto.event_id == event_id, EventPhoto.user_id == user.id, EventPhoto.status == "pendente"
+        )
+    ) or 0
 
 
 def _checked_in(db: Session, user_id: int, event_id: int) -> bool:
@@ -108,6 +128,7 @@ def _checked_in(db: Session, user_id: int, event_id: int) -> bool:
 
 
 def add_photo(db: Session, user: User, event_id: int, data: bytes) -> EventPhoto:
+    """Foto do organizador entra direto; a dos participantes espera a aprovação dele."""
     event = _event(db, event_id)
     is_manager = event.user_id == user.id
     if not is_manager:
@@ -115,17 +136,47 @@ def add_photo(db: Session, user: User, event_id: int, data: bytes) -> EventPhoto
             raise PhotoNotAllowedError("As fotos abrem quando o evento começa")
         if not _checked_in(db, user.id, event_id):
             raise PhotoNotAllowedError("Só quem fez check-in no evento pode enviar fotos")
-        mine = db.scalars(select(EventPhoto.id).where(EventPhoto.event_id == event_id, EventPhoto.user_id == user.id))
-        if len(list(mine)) >= MAX_PHOTOS_PER_USER:
+        mine = db.scalar(select(func.count()).select_from(EventPhoto).where(EventPhoto.event_id == event_id, EventPhoto.user_id == user.id)) or 0
+        if mine >= MAX_PHOTOS_PER_USER:
             raise PhotoNotAllowedError(f"Limite de {MAX_PHOTOS_PER_USER} fotos por pessoa")
-    photo = EventPhoto(event_id=event_id, user_id=user.id, path=images.save(data, Kind.GALLERY))
+    flagged = moderation.scan(data).needs_review
+    photo = EventPhoto(
+        event_id=event_id, user_id=user.id, path=images.save(data, Kind.GALLERY),
+        status="aprovada" if is_manager and not flagged else "pendente", flagged=flagged,
+    )
     db.add(photo)
     try:
         db.flush()
     except Exception:
         images.delete(photo.path)
         raise
+    if photo.status == "pendente" and not is_manager:
+        notifications.notify(
+            db, event.user_id, "Foto aguardando aprovação",
+            f'Há uma foto nova para aprovar em "{event.title}".', f"/events/{event_id}", email=False,
+        )
     return photo
+
+
+def moderate_photo(db: Session, user: User, photo_id: int, action: str) -> tuple[EventPhoto, str | None]:
+    """Aprova ou recusa. Recusar apaga o arquivo (devolvido para ser removido após o commit)."""
+    photo = photos.get_event_photo(db, photo_id)
+    check_can_manage(user, _event(db, photo.event_id))
+    if action == "approve":
+        photo.status = "aprovada"
+        db.flush()
+        return photo, None
+    path = photo.path
+    db.delete(photo)
+    db.flush()
+    return photo, path
+
+
+def report_photo(db: Session, user: User, photo_id: int) -> None:
+    photo = photos.get_event_photo(db, photo_id)
+    if photo.status != "aprovada":
+        raise ExtraNotFoundError("Foto não encontrada")
+    photos.report(db, user, "event", photo)
 
 
 def remove_photo(db: Session, user: User, photo_id: int) -> str:

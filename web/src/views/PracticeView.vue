@@ -4,6 +4,7 @@ import 'leaflet/dist/leaflet.css'
 import { onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { api, type EventPhoto, type Place, type PlaceMarker, type PlaceNear, type PlaceReviewSummary, type Sport } from '@/api'
+import { confirmDialog } from '@/lib/confirm'
 import { validateImageFile } from '@/lib/media'
 import ErrorMessage from '@/components/ErrorMessage.vue'
 import Pager from '@/components/Pager.vue'
@@ -145,6 +146,19 @@ async function sendPlaceReview() {
   }
 }
 
+async function reportPlacePhoto(p: EventPhoto) {
+  if (!auth.isLoggedIn) return void router.push({ name: 'login', query: { redirect: '/pratique' } })
+  const ok = await confirmDialog({ title: 'Denunciar foto', message: 'Denunciar esta foto como imprópria? Várias denúncias a tiram do ar.', confirmText: 'Denunciar', danger: true })
+  if (!ok || !selected.value) return
+  try {
+    await api.reportPlacePhoto(p.id)
+    placeMsg.value = 'Denúncia enviada. Obrigado!'
+    await loadPlaceExtras(selected.value.id)
+  } catch (err) {
+    placeMsg.value = err instanceof Error ? err.message : 'Não foi possível denunciar'
+  }
+}
+
 async function sendPlacePhoto(e: Event) {
   const input = e.target as HTMLInputElement
   const file = input.files?.[0]
@@ -158,7 +172,8 @@ async function sendPlacePhoto(e: Event) {
   }
   placeMsg.value = ''
   try {
-    await api.addPlacePhoto(selected.value.id, file)
+    const created = await api.addPlacePhoto(selected.value.id, file)
+    if (created.status === 'pendente') placeMsg.value = 'Foto enviada! Ela aparece depois de uma revisão rápida.'
     await loadPlaceExtras(selected.value.id)
   } catch (err) {
     placeMsg.value = err instanceof Error ? err.message : 'Não foi possível enviar a foto'
@@ -363,11 +378,19 @@ const sportName = () => sports.value.find((s) => s.id === sportId.value)?.name
 
         <h3 class="mt-5 font-bold text-heading">Fotos</h3>
         <ul v-if="placePhotos.length" class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
-          <li v-for="p in placePhotos" :key="p.id">
+          <li v-for="p in placePhotos" :key="p.id" class="relative">
             <img :src="p.path" alt="Foto do local" class="aspect-[4/3] w-full rounded-xl object-cover" loading="lazy" />
+            <button
+              v-if="auth.user?.id !== p.user_id"
+              type="button"
+              class="absolute right-1 top-1 rounded-full bg-black/60 px-2 py-0.5 text-xs text-white"
+              aria-label="Denunciar foto"
+              title="Denunciar foto"
+              @click="reportPlacePhoto(p)"
+            >⚑</button>
           </li>
         </ul>
-        <label class="mt-2 inline-block cursor-pointer text-sm font-semibold underline">
+        <label class="btn-secondary mt-3 inline-flex cursor-pointer !px-4 !py-2 text-sm">
           Enviar foto
           <input type="file" class="sr-only" accept="image/jpeg,image/png,image/webp" @change="sendPlacePhoto" />
         </label>

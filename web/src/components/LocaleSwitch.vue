@@ -10,9 +10,9 @@ function change(e: Event) {
   <select
     :value="locale"
     :aria-label="t('nav.language')"
-    class="rounded-full border border-white/40 bg-transparent px-2 py-1 text-sm font-semibold text-inherit focus:outline-none"
+    class="rounded-full cursor-pointer border border-white/40 bg-brand-700 px-2 py-1 text-sm font-semibold text-white focus:border-accent-400 focus:outline-none"
     @change="change"
   >
-    <option v-for="l in LOCALES" :key="l.code" :value="l.code" class="text-slate-900">{{ l.code.toUpperCase() }} · {{ l.label }}</option>
+    <option v-for="l in LOCALES" :key="l.code" :value="l.code" class="bg-brand-700 text-white">{{ l.code.toUpperCase() }} · {{ l.label }}</option>
   </select>
 </template>

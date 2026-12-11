@@ -63,3 +63,25 @@ def test_photo_limit_and_invalid(client, db, uploads):
     for _ in range(5):
         assert client.post(f"/places/{place.id}/photos", files=_img(), headers=_h(a)).status_code == 201
     assert client.post(f"/places/{place.id}/photos", files=_img(), headers=_h(a)).status_code == 403
+
+
+def test_flagged_place_photo_waits_for_admin_and_reports_hide(client, db, uploads):
+    place, a = _place(db), _u(db)
+    admin = _u(db, permission=PermissionType.ADMINISTRADOR)
+    skin = make_image("PNG", (300, 200), color=(224, 172, 150))
+    r = client.post(f"/places/{place.id}/photos", files={"file": ("a.png", skin, "image/png")}, headers=_h(a))
+    assert r.status_code == 201 and r.json()["status"] == "pendente"
+    pid = r.json()["id"]
+    assert client.get(f"/places/{place.id}/photos").json() == []
+    q = client.get("/admin/place-photos", headers=_h(admin)).json()
+    assert q["total"] == 1 and q["items"][0]["id"] == pid
+    assert client.get("/admin/place-photos", headers=_h(a)).status_code == 403
+    assert client.post(f"/admin/place-photos/{pid}", json={"action": "approve"}, headers=_h(admin)).status_code == 204
+    assert len(client.get(f"/places/{place.id}/photos").json()) == 1
+    assert client.post(f"/place-photos/{pid}/report", headers=_h(a)).status_code == 403  # a própria
+    for _ in range(3):
+        assert client.post(f"/place-photos/{pid}/report", headers=_h(_u(db))).status_code == 204
+    assert client.get(f"/places/{place.id}/photos").json() == []
+    assert client.post(f"/place-photos/{pid}/report", headers=_h(_u(db))).status_code == 404  # já oculta
+    assert client.post(f"/admin/place-photos/{pid}", json={"action": "reject"}, headers=_h(admin)).status_code == 204
+    assert client.post(f"/admin/place-photos/{pid}", json={"action": "reject"}, headers=_h(admin)).status_code == 404
