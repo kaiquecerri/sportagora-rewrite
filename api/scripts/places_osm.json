@@ -9864,5 +9864,1232 @@
    "Futebol"
   ],
   "osm": "way/682684210"
+ },
+ {
+  "name": "Sesc",
+  "address": "Avenida Francisco das Chagas Oliveira, 1333 - Chácara Municipal",
+  "city": "São José do Rio Preto",
+  "uf": "SP",
+  "lat": -20.833715,
+  "lng": -49.393729,
+  "description": "Centro esportivo em São José do Rio Preto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Basquete",
+   "Tênis",
+   "Natação"
+  ],
+  "osm": "way/767689192"
+ },
+ {
+  "name": "Centro Esportivo Maria Lúcia",
+  "address": "Rua Dezenove de Março - Jardim Maria Lúcia",
+  "city": "São José do Rio Preto",
+  "uf": "SP",
+  "lat": -20.767912,
+  "lng": -49.406613,
+  "description": "Centro esportivo em São José do Rio Preto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Corrida",
+   "Vôlei"
+  ],
+  "osm": "way/681873809"
+ },
+ {
+  "name": "Centro Esportivo do Pinheirinho",
+  "address": "São José do Rio Preto - SP",
+  "city": "São José do Rio Preto",
+  "uf": "SP",
+  "lat": -20.780152,
+  "lng": -49.408867,
+  "description": "Centro esportivo em São José do Rio Preto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Futsal",
+   "Natação",
+   "Skate"
+  ],
+  "osm": "node/12692538987"
+ },
+ {
+  "name": "Centro Esportivo Integrado Dominguinhos Zanqueta",
+  "address": "Rua Maria Ceron Volpe - Vila Toninho",
+  "city": "São José do Rio Preto",
+  "uf": "SP",
+  "lat": -20.854381,
+  "lng": -49.336411,
+  "description": "Centro esportivo em São José do Rio Preto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1363754367"
+ },
+ {
+  "name": "Luizão Sport Center",
+  "address": "Rua Professor Justino Jerry Faria, 270 - Maracanã",
+  "city": "São José do Rio Preto",
+  "uf": "SP",
+  "lat": -20.827751,
+  "lng": -49.413,
+  "description": "Centro esportivo em São José do Rio Preto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1560898211"
+ },
+ {
+  "name": "CT Lokomotive",
+  "address": "São José do Rio Preto - SP",
+  "city": "São José do Rio Preto",
+  "uf": "SP",
+  "lat": -20.84979,
+  "lng": -49.355411,
+  "description": "Centro esportivo em São José do Rio Preto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Vôlei"
+  ],
+  "osm": "way/1473256544"
+ },
+ {
+  "name": "Estádio Anísio Haddad",
+  "address": "Avenida Anísio Haddad, 6188 - Jardim Aclimação",
+  "city": "São José do Rio Preto",
+  "uf": "SP",
+  "lat": -20.834633,
+  "lng": -49.401225,
+  "description": "Estádio em São José do Rio Preto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "relation/9141783"
+ },
+ {
+  "name": "Estádio Benedito Teixeira",
+  "address": "Avenida Doutor Antônio Tavares Pereira Lima, 904 - Jardim Amedicano",
+  "city": "São José do Rio Preto",
+  "uf": "SP",
+  "lat": -20.797313,
+  "lng": -49.3588,
+  "description": "Estádio em São José do Rio Preto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "relation/8884865"
+ },
+ {
+  "name": "Estádio João Mendes Athayde",
+  "address": "São José do Rio Preto - SP",
+  "city": "São José do Rio Preto",
+  "uf": "SP",
+  "lat": -20.814373,
+  "lng": -49.419544,
+  "description": "Estádio em São José do Rio Preto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "node/13596614930"
+ },
+ {
+  "name": "Campo de Futebol do Lurdão",
+  "address": "São José do Rio Preto - SP",
+  "city": "São José do Rio Preto",
+  "uf": "SP",
+  "lat": -20.778242,
+  "lng": -49.362798,
+  "description": "Quadra ou campo em São José do Rio Preto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/229239463"
+ },
+ {
+  "name": "Quadra de Vôlei de Praia",
+  "address": "São José do Rio Preto - SP",
+  "city": "São José do Rio Preto",
+  "uf": "SP",
+  "lat": -20.784343,
+  "lng": -49.359206,
+  "description": "Quadra ou campo em São José do Rio Preto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Vôlei"
+  ],
+  "osm": "way/249054967"
+ },
+ {
+  "name": "Campo do Jardim Arroyo",
+  "address": "São José do Rio Preto - SP",
+  "city": "São José do Rio Preto",
+  "uf": "SP",
+  "lat": -20.762622,
+  "lng": -49.406363,
+  "description": "Quadra ou campo em São José do Rio Preto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/681873807"
+ },
+ {
+  "name": "Campinho Antunieta",
+  "address": "São José do Rio Preto - SP",
+  "city": "São José do Rio Preto",
+  "uf": "SP",
+  "lat": -20.795482,
+  "lng": -49.429313,
+  "description": "Quadra ou campo em São José do Rio Preto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/921096704"
+ },
+ {
+  "name": "Campo de Futebol",
+  "address": "São José do Rio Preto - SP",
+  "city": "São José do Rio Preto",
+  "uf": "SP",
+  "lat": -20.86516,
+  "lng": -49.353394,
+  "description": "Quadra ou campo em São José do Rio Preto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1419635489"
+ },
+ {
+  "name": "Quadra de Futsal",
+  "address": "São José do Rio Preto - SP",
+  "city": "São José do Rio Preto",
+  "uf": "SP",
+  "lat": -20.865344,
+  "lng": -49.353082,
+  "description": "Quadra ou campo em São José do Rio Preto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futsal"
+  ],
+  "osm": "way/1419635490"
+ },
+ {
+  "name": "Pista de Skate",
+  "address": "São José do Rio Preto - SP",
+  "city": "São José do Rio Preto",
+  "uf": "SP",
+  "lat": -20.864642,
+  "lng": -49.352807,
+  "description": "Quadra ou campo em São José do Rio Preto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Skate"
+  ],
+  "osm": "way/1419635511"
+ },
+ {
+  "name": "Leo Tennis",
+  "address": "Atibaia - SP",
+  "city": "Atibaia",
+  "uf": "SP",
+  "lat": -23.142972,
+  "lng": -46.554162,
+  "description": "Centro esportivo em Atibaia. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Tênis"
+  ],
+  "osm": "way/467161268"
+ },
+ {
+  "name": "Natação Cabral",
+  "address": "Atibaia - SP",
+  "city": "Atibaia",
+  "uf": "SP",
+  "lat": -23.124922,
+  "lng": -46.554671,
+  "description": "Centro esportivo em Atibaia. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/584044653"
+ },
+ {
+  "name": "Boto Cor de Rosa",
+  "address": "Atibaia - SP",
+  "city": "Atibaia",
+  "uf": "SP",
+  "lat": -23.110941,
+  "lng": -46.531473,
+  "description": "Centro esportivo em Atibaia. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/907569214"
+ },
+ {
+  "name": "Centro de Performance e Desenvolvimento do Red Bull Bragantino",
+  "address": "Atibaia - SP",
+  "city": "Atibaia",
+  "uf": "SP",
+  "lat": -23.100947,
+  "lng": -46.523612,
+  "description": "Centro esportivo em Atibaia. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1280642850"
+ },
+ {
+  "name": "Estádio Salvador Russani",
+  "address": "Atibaia - SP",
+  "city": "Atibaia",
+  "uf": "SP",
+  "lat": -23.119305,
+  "lng": -46.562216,
+  "description": "Estádio em Atibaia. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/155062680"
+ },
+ {
+  "name": "Bourbon Hotel Main Pool",
+  "address": "Atibaia - SP",
+  "city": "Atibaia",
+  "uf": "SP",
+  "lat": -23.107084,
+  "lng": -46.571747,
+  "description": "Piscina em Atibaia. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/231241906"
+ },
+ {
+  "name": "HWT Sports",
+  "address": "Rodovia Benevenuto Moretto, km 11 - Mãe dos Homens",
+  "city": "Bragança Paulista",
+  "uf": "SP",
+  "lat": -22.865712,
+  "lng": -46.625518,
+  "description": "Centro esportivo em Bragança Paulista. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Tênis"
+  ],
+  "osm": "node/4971321723"
+ },
+ {
+  "name": "Estádio Nabi Abi Chedid",
+  "address": "Rua Emílio Colella, 157 - Jardim Nova Bragança",
+  "city": "Bragança Paulista",
+  "uf": "SP",
+  "lat": -22.965389,
+  "lng": -46.53703,
+  "description": "Estádio em Bragança Paulista. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/164823423"
+ },
+ {
+  "name": "Estádio Cicero De Souza Marques",
+  "address": "Bragança Paulista - SP",
+  "city": "Bragança Paulista",
+  "uf": "SP",
+  "lat": -22.950938,
+  "lng": -46.530523,
+  "description": "Estádio em Bragança Paulista. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/552582642"
+ },
+ {
+  "name": "Pista de Pump Track",
+  "address": "Bragança Paulista - SP",
+  "city": "Bragança Paulista",
+  "uf": "SP",
+  "lat": -22.975814,
+  "lng": -46.532723,
+  "description": "Pista em Bragança Paulista. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Ciclismo"
+  ],
+  "osm": "way/1416332416"
+ },
+ {
+  "name": "Estádio Municipal Doutor Novelli Júnior",
+  "address": "Itu - SP",
+  "city": "Itu",
+  "uf": "SP",
+  "lat": -23.28101,
+  "lng": -47.287973,
+  "description": "Estádio em Itu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/808596911"
+ },
+ {
+  "name": "Pedalinho",
+  "address": "Itu - SP",
+  "city": "Itu",
+  "uf": "SP",
+  "lat": -23.340065,
+  "lng": -47.345437,
+  "description": "Piscina em Itu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/936172083"
+ },
+ {
+  "name": "Quadra poliesportiva Titi",
+  "address": "Itu - SP",
+  "city": "Itu",
+  "uf": "SP",
+  "lat": -23.386179,
+  "lng": -47.341818,
+  "description": "Quadra ou campo em Itu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Vôlei",
+   "Futsal",
+   "Basquete"
+  ],
+  "osm": "way/763488073"
+ },
+ {
+  "name": "Pista de Atletismo Cidade Nova",
+  "address": "Itu - SP",
+  "city": "Itu",
+  "uf": "SP",
+  "lat": -23.385537,
+  "lng": -47.340783,
+  "description": "Pista em Itu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Corrida"
+  ],
+  "osm": "relation/10593177"
+ },
+ {
+  "name": "Estádio de Futebol Wilson Bellon",
+  "address": "Itu - SP",
+  "city": "Itu",
+  "uf": "SP",
+  "lat": -23.256607,
+  "lng": -47.313725,
+  "description": "Quadra ou campo em Itu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/360814535"
+ },
+ {
+  "name": "Centro Esportivo e de Lazer Ulisses Bordini",
+  "address": "Itu - SP",
+  "city": "Itu",
+  "uf": "SP",
+  "lat": -23.266944,
+  "lng": -47.276843,
+  "description": "Quadra ou campo em Itu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/360814536"
+ },
+ {
+  "name": "Pista de Skate",
+  "address": "Itu - SP",
+  "city": "Itu",
+  "uf": "SP",
+  "lat": -23.263183,
+  "lng": -47.310521,
+  "description": "Quadra ou campo em Itu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Skate"
+  ],
+  "osm": "way/549174585"
+ },
+ {
+  "name": "Campo de Futebol Franco Montoro",
+  "address": "Itu - SP",
+  "city": "Itu",
+  "uf": "SP",
+  "lat": -23.252733,
+  "lng": -47.313376,
+  "description": "Quadra ou campo em Itu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/549238674"
+ },
+ {
+  "name": "Campo de Futebol Tite - Cidade Nova",
+  "address": "Itu - SP",
+  "city": "Itu",
+  "uf": "SP",
+  "lat": -23.38554,
+  "lng": -47.340777,
+  "description": "Quadra ou campo em Itu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/763488074"
+ },
+ {
+  "name": "Quadra de Areia - Parque Ecológico Chico Mendes",
+  "address": "Itu - SP",
+  "city": "Itu",
+  "uf": "SP",
+  "lat": -23.382049,
+  "lng": -47.331594,
+  "description": "Quadra ou campo em Itu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/763488079"
+ },
+ {
+  "name": "Quadra de Futebol de Areia",
+  "address": "Itu - SP",
+  "city": "Itu",
+  "uf": "SP",
+  "lat": -23.397883,
+  "lng": -47.335888,
+  "description": "Quadra ou campo em Itu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/763488083"
+ },
+ {
+  "name": "Campo Society Antônio Batista Carvalho",
+  "address": "Itu - SP",
+  "city": "Itu",
+  "uf": "SP",
+  "lat": -23.388257,
+  "lng": -47.350448,
+  "description": "Quadra ou campo em Itu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1183958072"
+ },
+ {
+  "name": "Quadra de Futebol Society Mário Pereira",
+  "address": "Itu - SP",
+  "city": "Itu",
+  "uf": "SP",
+  "lat": -23.284879,
+  "lng": -47.27401,
+  "description": "Quadra ou campo em Itu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1546844820"
+ },
+ {
+  "name": "Centro Esportivo Galileu Bicudo",
+  "address": "Itu - SP",
+  "city": "Itu",
+  "uf": "SP",
+  "lat": -23.285559,
+  "lng": -47.271841,
+  "description": "Quadra ou campo em Itu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1546844821"
+ },
+ {
+  "name": "Estádio Municipal Amadeu Mosca",
+  "address": "Rua João XXIII - Vila Flora",
+  "city": "Salto",
+  "uf": "SP",
+  "lat": -23.192952,
+  "lng": -47.292601,
+  "description": "Estádio em Salto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Corrida"
+  ],
+  "osm": "way/553328106"
+ },
+ {
+  "name": "Club Atlético Chaná Baby Futbol",
+  "address": "Salto - SP",
+  "city": "Salto",
+  "uf": "SP",
+  "lat": -31.377493,
+  "lng": -57.952468,
+  "description": "Centro esportivo em Salto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/952561485"
+ },
+ {
+  "name": "Pileta chica",
+  "address": "Salto - SP",
+  "city": "Salto",
+  "uf": "SP",
+  "lat": -34.284101,
+  "lng": -60.256978,
+  "description": "Centro esportivo em Salto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/967388133"
+ },
+ {
+  "name": "Pileta grande",
+  "address": "Salto - SP",
+  "city": "Salto",
+  "uf": "SP",
+  "lat": -34.28351,
+  "lng": -60.256606,
+  "description": "Centro esportivo em Salto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/967388134"
+ },
+ {
+  "name": "Ernesto Dikinson",
+  "address": "Salto - SP",
+  "city": "Salto",
+  "uf": "SP",
+  "lat": -31.386631,
+  "lng": -57.936015,
+  "description": "Estádio em Salto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/229318068"
+ },
+ {
+  "name": "Campo do XV",
+  "address": "Salto - SP",
+  "city": "Salto",
+  "uf": "SP",
+  "lat": -23.195355,
+  "lng": -47.295198,
+  "description": "Estádio em Salto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/553327963"
+ },
+ {
+  "name": "Tratamento de água",
+  "address": "Salto - SP",
+  "city": "Salto",
+  "uf": "SP",
+  "lat": -23.196707,
+  "lng": -47.289526,
+  "description": "Piscina em Salto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/1227560564"
+ },
+ {
+  "name": "Campo de Futebol Santa Rosa",
+  "address": "Rua de Lazer - Terras de Santa Rosa",
+  "city": "Salto",
+  "uf": "SP",
+  "lat": -23.179466,
+  "lng": -47.343614,
+  "description": "Quadra ou campo em Salto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Corrida"
+  ],
+  "osm": "way/583761851"
+ },
+ {
+  "name": "Campo de Futebol do Vaine",
+  "address": "Rua Rio Javari - Terras de Santa Rosa",
+  "city": "Salto",
+  "uf": "SP",
+  "lat": -23.17965,
+  "lng": -47.348383,
+  "description": "Quadra ou campo em Salto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Corrida"
+  ],
+  "osm": "way/583762360"
+ },
+ {
+  "name": "Campo de deportes Colegio San José",
+  "address": "Salto - SP",
+  "city": "Salto",
+  "uf": "SP",
+  "lat": -34.291104,
+  "lng": -60.246157,
+  "description": "Quadra ou campo em Salto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Corrida",
+   "Handebol"
+  ],
+  "osm": "way/968821608"
+ },
+ {
+  "name": "Campati",
+  "address": "Ricardo Balbín, 43",
+  "city": "Salto",
+  "uf": "SP",
+  "lat": -34.290143,
+  "lng": -60.238373,
+  "description": "Quadra ou campo em Salto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futsal"
+  ],
+  "osm": "way/1334302715"
+ },
+ {
+  "name": "Cancha Nacional FC",
+  "address": "Salto - SP",
+  "city": "Salto",
+  "uf": "SP",
+  "lat": -31.372207,
+  "lng": -57.963147,
+  "description": "Quadra ou campo em Salto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/102822957"
+ },
+ {
+  "name": "UNIVERSITARIO F.C",
+  "address": "Salto - SP",
+  "city": "Salto",
+  "uf": "SP",
+  "lat": -31.381645,
+  "lng": -57.956531,
+  "description": "Quadra ou campo em Salto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/103025561"
+ },
+ {
+  "name": "Estadio Rufino Araújo",
+  "address": "Salto - SP",
+  "city": "Salto",
+  "uf": "SP",
+  "lat": -31.400874,
+  "lng": -57.959021,
+  "description": "Quadra ou campo em Salto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/103181235"
+ },
+ {
+  "name": "Campo Padre Manuel José Jorge",
+  "address": "Salto - SP",
+  "city": "Salto",
+  "uf": "SP",
+  "lat": 41.633801,
+  "lng": -7.949475,
+  "description": "Quadra ou campo em Salto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/156200850"
+ },
+ {
+  "name": "Cancha Salto Nuevo",
+  "address": "Salto - SP",
+  "city": "Salto",
+  "uf": "SP",
+  "lat": -31.40657,
+  "lng": -57.973991,
+  "description": "Quadra ou campo em Salto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/417632788"
+ },
+ {
+  "name": "La Fosa",
+  "address": "Salto - SP",
+  "city": "Salto",
+  "uf": "SP",
+  "lat": -31.384565,
+  "lng": -57.973785,
+  "description": "Quadra ou campo em Salto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Skate"
+  ],
+  "osm": "way/428549866"
+ },
+ {
+  "name": "Cancha de Almagro Futbol Club",
+  "address": "Salto - SP",
+  "city": "Salto",
+  "uf": "SP",
+  "lat": -31.397039,
+  "lng": -57.960893,
+  "description": "Quadra ou campo em Salto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/456806390"
+ },
+ {
+  "name": "Cancha de Baby Futbol de Almagro",
+  "address": "Salto - SP",
+  "city": "Salto",
+  "uf": "SP",
+  "lat": -31.397309,
+  "lng": -57.959949,
+  "description": "Quadra ou campo em Salto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/456807831"
+ },
+ {
+  "name": "Cancha Macció",
+  "address": "Salto - SP",
+  "city": "Salto",
+  "uf": "SP",
+  "lat": -31.383585,
+  "lng": -57.974728,
+  "description": "Quadra ou campo em Salto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/469530487"
+ },
+ {
+  "name": "Esteban Chiari",
+  "address": "Salto - SP",
+  "city": "Salto",
+  "uf": "SP",
+  "lat": -34.280404,
+  "lng": -60.248512,
+  "description": "Quadra ou campo em Salto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/486810768"
+ },
+ {
+  "name": "Carlos Testa",
+  "address": "Salto - SP",
+  "city": "Salto",
+  "uf": "SP",
+  "lat": -34.288009,
+  "lng": -60.24387,
+  "description": "Quadra ou campo em Salto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/486810800"
+ },
+ {
+  "name": "Rafael Giampietri",
+  "address": "Salto - SP",
+  "city": "Salto",
+  "uf": "SP",
+  "lat": -34.288536,
+  "lng": -60.248583,
+  "description": "Quadra ou campo em Salto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/486810807"
+ },
+ {
+  "name": "Associação Atlética Saltense",
+  "address": "Salto - SP",
+  "city": "Salto",
+  "uf": "SP",
+  "lat": -23.202853,
+  "lng": -47.293953,
+  "description": "Quadra ou campo em Salto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/553316188"
+ },
+ {
+  "name": "Campo Santa Ifigênia",
+  "address": "Salto - SP",
+  "city": "Salto",
+  "uf": "SP",
+  "lat": -23.227764,
+  "lng": -47.267044,
+  "description": "Quadra ou campo em Salto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/568351109"
+ },
+ {
+  "name": "Show de bola",
+  "address": "Salto - SP",
+  "city": "Salto",
+  "uf": "SP",
+  "lat": -23.194231,
+  "lng": -47.294426,
+  "description": "Quadra ou campo em Salto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/601185031"
+ },
+ {
+  "name": "Guillermo Cepeda",
+  "address": "Salto - SP",
+  "city": "Salto",
+  "uf": "SP",
+  "lat": -34.296775,
+  "lng": -60.256383,
+  "description": "Quadra ou campo em Salto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/664530572"
+ },
+ {
+  "name": "Robert Norman Wright",
+  "address": "Salto - SP",
+  "city": "Salto",
+  "uf": "SP",
+  "lat": -34.281326,
+  "lng": -60.235184,
+  "description": "Quadra ou campo em Salto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/797146225"
+ },
+ {
+  "name": "Cancha Auxiliar",
+  "address": "Salto - SP",
+  "city": "Salto",
+  "uf": "SP",
+  "lat": -34.280848,
+  "lng": -60.240263,
+  "description": "Quadra ou campo em Salto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/799490539"
+ },
+ {
+  "name": "Vispo Mari",
+  "address": "Salto - SP",
+  "city": "Salto",
+  "uf": "SP",
+  "lat": -31.386288,
+  "lng": -57.907146,
+  "description": "Quadra ou campo em Salto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/949216159"
+ },
+ {
+  "name": "Cancha 4",
+  "address": "Salto - SP",
+  "city": "Salto",
+  "uf": "SP",
+  "lat": -34.290979,
+  "lng": -60.246218,
+  "description": "Quadra ou campo em Salto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/968821604"
+ },
+ {
+  "name": "Cancha 3",
+  "address": "Salto - SP",
+  "city": "Salto",
+  "uf": "SP",
+  "lat": -34.29092,
+  "lng": -60.245824,
+  "description": "Quadra ou campo em Salto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/968821605"
+ },
+ {
+  "name": "Cancha 2",
+  "address": "Salto - SP",
+  "city": "Salto",
+  "uf": "SP",
+  "lat": -34.291133,
+  "lng": -60.24597,
+  "description": "Quadra ou campo em Salto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/968821606"
+ },
+ {
+  "name": "Cancha 1",
+  "address": "Salto - SP",
+  "city": "Salto",
+  "uf": "SP",
+  "lat": -34.291172,
+  "lng": -60.245762,
+  "description": "Quadra ou campo em Salto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/968821607"
+ },
+ {
+  "name": "Cancha Padel",
+  "address": "Salto - SP",
+  "city": "Salto",
+  "uf": "SP",
+  "lat": -34.295805,
+  "lng": -60.256576,
+  "description": "Quadra ou campo em Salto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Tênis"
+  ],
+  "osm": "way/974967876"
+ },
+ {
+  "name": "Quadra de volei de praia",
+  "address": "Salto - SP",
+  "city": "Salto",
+  "uf": "SP",
+  "lat": -23.211378,
+  "lng": -47.276576,
+  "description": "Quadra ou campo em Salto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Vôlei"
+  ],
+  "osm": "way/1276121441"
+ },
+ {
+  "name": "De volea",
+  "address": "Salto - SP",
+  "city": "Salto",
+  "uf": "SP",
+  "lat": -34.297773,
+  "lng": -60.237639,
+  "description": "Quadra ou campo em Salto. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futsal"
+  ],
+  "osm": "way/1335994720"
+ },
+ {
+  "name": "Centro Esportivo Alcides Macena Maria - Pelezão",
+  "address": "Rua Irati, 7 - Jardim Ypê II",
+  "city": "Mogi Guaçu",
+  "uf": "SP",
+  "lat": -22.336185,
+  "lng": -46.950403,
+  "description": "Centro esportivo em Mogi Guaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Vôlei"
+  ],
+  "osm": "way/667015559"
+ },
+ {
+  "name": "Winner Cucchi Tênis",
+  "address": "Avenida Emilia Marchi Martini, 701 - Jardim Murilo",
+  "city": "Mogi Guaçu",
+  "uf": "SP",
+  "lat": -22.358797,
+  "lng": -46.938063,
+  "description": "Centro esportivo em Mogi Guaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Tênis"
+  ],
+  "osm": "way/436322057"
+ },
+ {
+  "name": "Estádio Municipal Alexandre Augusto Camacho",
+  "address": "Rua Hugo Pancieira, 330 - Pedregulhal",
+  "city": "Mogi Guaçu",
+  "uf": "SP",
+  "lat": -22.368625,
+  "lng": -46.948108,
+  "description": "Estádio em Mogi Guaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/211529860"
+ },
+ {
+  "name": "Centro Esportivo Carlos Nelson Bueno",
+  "address": "Mogi Guaçu - SP",
+  "city": "Mogi Guaçu",
+  "uf": "SP",
+  "lat": -22.353065,
+  "lng": -46.957665,
+  "description": "Centro esportivo em Mogi Guaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/212437506"
+ },
+ {
+  "name": "Campano",
+  "address": "Mogi Guaçu - SP",
+  "city": "Mogi Guaçu",
+  "uf": "SP",
+  "lat": -22.367832,
+  "lng": -46.935452,
+  "description": "Piscina em Mogi Guaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/450912953"
+ },
+ {
+  "name": "Piscina Pelezão",
+  "address": "Mogi Guaçu - SP",
+  "city": "Mogi Guaçu",
+  "uf": "SP",
+  "lat": -22.335611,
+  "lng": -46.950208,
+  "description": "Piscina em Mogi Guaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/666660633"
+ },
+ {
+  "name": "Piscina infantil Pelezão",
+  "address": "Mogi Guaçu - SP",
+  "city": "Mogi Guaçu",
+  "uf": "SP",
+  "lat": -22.335348,
+  "lng": -46.950023,
+  "description": "Piscina em Mogi Guaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/666660716"
+ },
+ {
+  "name": "Centro Esportivo José Suzigan",
+  "address": "Mogi Guaçu - SP",
+  "city": "Mogi Guaçu",
+  "uf": "SP",
+  "lat": -22.372382,
+  "lng": -46.934664,
+  "description": "Quadra ou campo em Mogi Guaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/211374961"
+ },
+ {
+  "name": "Campo de Futebol Pelezão",
+  "address": "Mogi Guaçu - SP",
+  "city": "Mogi Guaçu",
+  "uf": "SP",
+  "lat": -22.336164,
+  "lng": -46.950588,
+  "description": "Quadra ou campo em Mogi Guaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/211549128"
+ },
+ {
+  "name": "Centro Esportivo Vereador Sebastião José de Mello",
+  "address": "Mogi Guaçu - SP",
+  "city": "Mogi Guaçu",
+  "uf": "SP",
+  "lat": -22.350826,
+  "lng": -46.937261,
+  "description": "Quadra ou campo em Mogi Guaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/211554635"
+ },
+ {
+  "name": "Cond. Flamboyant Court",
+  "address": "Mogi Guaçu - SP",
+  "city": "Mogi Guaçu",
+  "uf": "SP",
+  "lat": -22.362863,
+  "lng": -46.931227,
+  "description": "Quadra ou campo em Mogi Guaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Tênis"
+  ],
+  "osm": "way/450912274"
+ },
+ {
+  "name": "Volei de Areia",
+  "address": "Mogi Guaçu - SP",
+  "city": "Mogi Guaçu",
+  "uf": "SP",
+  "lat": -22.362904,
+  "lng": -46.931392,
+  "description": "Quadra ou campo em Mogi Guaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Vôlei"
+  ],
+  "osm": "way/450912347"
+ },
+ {
+  "name": "Campo Jd. Paulista",
+  "address": "Mogi Guaçu - SP",
+  "city": "Mogi Guaçu",
+  "uf": "SP",
+  "lat": -22.361023,
+  "lng": -46.931543,
+  "description": "Quadra ou campo em Mogi Guaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/450912436"
+ },
+ {
+  "name": "Mini Ramp Jardim Casagrande",
+  "address": "Mogi Guaçu - SP",
+  "city": "Mogi Guaçu",
+  "uf": "SP",
+  "lat": -22.379886,
+  "lng": -46.9436,
+  "description": "Quadra ou campo em Mogi Guaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Skate"
+  ],
+  "osm": "way/450913548"
+ },
+ {
+  "name": "Mini Ramp Jardim Nossa Senhora das Graças",
+  "address": "Mogi Guaçu - SP",
+  "city": "Mogi Guaçu",
+  "uf": "SP",
+  "lat": -22.361964,
+  "lng": -46.951702,
+  "description": "Quadra ou campo em Mogi Guaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Skate"
+  ],
+  "osm": "way/450913549"
+ },
+ {
+  "name": "Campo de Voleibol de Areia Pelezão",
+  "address": "Mogi Guaçu - SP",
+  "city": "Mogi Guaçu",
+  "uf": "SP",
+  "lat": -22.336796,
+  "lng": -46.950283,
+  "description": "Quadra ou campo em Mogi Guaçu. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Vôlei"
+  ],
+  "osm": "way/666672878"
  }
 ]

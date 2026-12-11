@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Response, status
 
 from app.api.deps import CurrentOrganizer, CurrentUser, DbSession
 from app.core.exceptions import (
@@ -166,6 +166,39 @@ def list_attendees(event_id: int, user: CurrentOrganizer, db: DbSession):
         )
         for r, t, u in rows
     ]
+
+
+def _csv_cell(value: object) -> str:
+    text = "" if value is None else str(value)
+    if text[:1] in ("=", "+", "-", "@", "\t", "\r"):
+        text = "'" + text  # evita que a planilha execute o texto como fórmula
+    return text
+
+
+@router.get("/events/{event_id}/attendees.csv")
+def export_attendees(event_id: int, user: CurrentOrganizer, db: DbSession):
+    import csv
+    import io
+
+    try:
+        rows = tickets_service.list_attendees(db, user, event_id)
+    except EventNotFoundError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Evento não encontrado")
+    except NotEventOwnerError:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail=_FORBIDDEN)
+    out = io.StringIO()
+    writer = csv.writer(out)
+    writer.writerow(["nome", "ingresso", "situacao", "valor_pago", "pago_em", "checkin_em"])
+    for r, t, u in rows:
+        situacao = "presente" if r.used_at else ("pago" if r.paid_at else "pendente")
+        writer.writerow([
+            _csv_cell(u.name), _csv_cell(t.name), situacao, r.price_paid if r.price_paid is not None else "",
+            r.paid_at.isoformat() if r.paid_at else "", r.used_at.isoformat() if r.used_at else "",
+        ])
+    return Response(
+        content="﻿" + out.getvalue(), media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="inscritos-evento-{event_id}.csv"'},
+    )
 
 
 # ---------- lista de espera ----------
