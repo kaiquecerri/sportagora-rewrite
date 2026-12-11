@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tt } from '@/lib/i18n'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
@@ -292,57 +293,58 @@ const sportName = () => sports.value.find((s) => s.id === sportId.value)?.name
 <template>
   <section>
     <div>
-      <h1 class="text-2xl font-extrabold text-heading">Pratique</h1>
-      <p class="text-sm text-ink-soft">Encontre quadras, parques e pistas para praticar seu esporte.</p>
+      <h1 class="text-2xl font-extrabold text-heading">{{ tt('Pratique') }}</h1>
+      <p class="text-sm text-ink-soft">{{ tt('Encontre quadras, parques e pistas para praticar seu esporte.') }}</p>
     </div>
     <!-- faixa única acima do mapa: esporte à esquerda, ações à direita -->
     <div class="mt-4 flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-surface p-2 shadow-sm">
-      <select v-model="sportId" class="input w-full sm:w-64" aria-label="Filtrar por esporte">
-        <option value="">Todos os esportes</option>
+      <select v-model="sportId" class="input w-full sm:w-64" :aria-label="tt('Filtrar por esporte')">
+        <option value="">{{ tt('Todos os esportes') }}</option>
         <option v-for="s in sports" :key="s.id" :value="s.id">{{ s.name }}</option>
       </select>
       <div class="flex flex-wrap gap-2 sm:ml-auto">
-        <button type="button" class="btn-secondary" title="Mostra os locais mais próximos da sua posição" :disabled="locating" @click="locate">{{ locating ? 'Localizando…' : '📍 Perto de mim' }}</button>
-        <button type="button" class="btn-primary" title="Indique no mapa uma quadra, parque ou pista que ainda não está aqui" @click="startSuggest">{{ suggesting ? 'Cancelar' : 'Sugerir um local' }}</button>
+        <button type="button" class="btn-secondary" :title="tt('Mostra os locais mais próximos da sua posição')" :disabled="locating" @click="locate">{{ locating ? 'Localizando…' : '📍 Perto de mim' }}</button>
+        <button type="button" class="btn-primary" :title="tt('Indique no mapa uma quadra, parque ou pista que ainda não está aqui')" @click="startSuggest">{{ suggesting ? 'Cancelar' : 'Sugerir um local' }}</button>
       </div>
     </div>
 
     <ErrorMessage v-if="error" :message="error" class="mt-4" />
     <p v-if="sent" role="status" class="mt-4 rounded-xl bg-brand-soft px-4 py-3 text-sm font-medium text-heading">{{ sent }}</p>
 
-    <div ref="mapEl" class="relative z-0 mt-4 h-[55vh] min-h-[22rem] w-full overflow-hidden rounded-2xl border border-line" role="application" aria-label="Mapa de locais esportivos" />
+    <div ref="mapEl" class="relative z-0 mt-4 h-[55vh] min-h-[22rem] w-full overflow-hidden rounded-2xl border border-line" role="application" :aria-label="tt('Mapa de locais esportivos')" />
+    <p class="mt-1 text-xs text-ink-mute">{{ tt('Dados dos locais:') }} © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" class="underline">{{ tt('colaboradores do OpenStreetMap') }}</a></p>
 
     <form v-if="suggesting" class="card mt-4 space-y-4 p-5" @submit.prevent="submit">
-      <h2 class="text-lg font-bold">Sugerir um local</h2>
+      <h2 class="text-lg font-bold">{{ tt('Sugerir um local') }}</h2>
       <p class="text-sm text-ink-soft">
-        1) Clique no mapa para marcar o ponto exato
+        {{ tt('1) Clique no mapa para marcar o ponto exato') }}
         <span v-if="form.lat !== null" class="font-semibold text-heading">(marcado: {{ form.lat }}, {{ form.lng }})</span>.
         2) Preencha os dados abaixo.
       </p>
       <ErrorMessage v-if="formError" :message="formError" />
       <div class="grid gap-3 sm:grid-cols-2">
-        <div><label class="label" for="pl-name">Nome do local</label><input id="pl-name" v-model="form.name" class="input" minlength="2" maxlength="80" required /></div>
-        <div><label class="label" for="pl-addr">Endereço</label><input id="pl-addr" v-model="form.address" class="input" minlength="3" maxlength="200" required /></div>
-        <div><label class="label" for="pl-city">Cidade</label><input id="pl-city" v-model="form.city" class="input" minlength="2" maxlength="80" required /></div>
+        <div><label class="label" for="pl-name">{{ tt('Nome do local') }}</label><input id="pl-name" v-model="form.name" class="input" minlength="2" maxlength="80" required /></div>
+        <div><label class="label" for="pl-addr">{{ tt('Endereço') }}</label><input id="pl-addr" v-model="form.address" class="input" minlength="3" maxlength="200" required /></div>
+        <div><label class="label" for="pl-city">{{ tt('Cidade') }}</label><input id="pl-city" v-model="form.city" class="input" minlength="2" maxlength="80" required /></div>
         <div><label class="label" for="pl-uf">UF</label><input id="pl-uf" v-model="form.uf" class="input sm:max-w-24" minlength="2" maxlength="2" required /></div>
       </div>
       <fieldset>
-        <legend class="label">Esportes praticados</legend>
+        <legend class="label">{{ tt('Esportes praticados') }}</legend>
         <div class="flex flex-wrap gap-3">
           <label v-for="s in sports" :key="s.id" class="flex items-center gap-1 text-sm">
             <input v-model="form.sport_ids" type="checkbox" :value="s.id" class="accent-brand-500" /> {{ s.name }}
           </label>
         </div>
       </fieldset>
-      <div><label class="label" for="pl-desc">Descrição (opcional)</label><textarea id="pl-desc" v-model="form.description" class="input" rows="2" maxlength="500" /></div>
+      <div><label class="label" for="pl-desc">{{ tt('Descrição (opcional)') }}</label><textarea id="pl-desc" v-model="form.description" class="input" rows="2" maxlength="500" /></div>
       <button class="btn-primary" :disabled="busy || form.sport_ids.length === 0">{{ busy ? 'Enviando…' : 'Enviar sugestão' }}</button>
     </form>
 
     <!-- local escolhido no mapa: só ele -->
     <div v-if="selected" class="mt-6">
       <div class="flex items-center justify-between gap-3">
-        <h2 class="text-lg font-bold text-heading">Local selecionado</h2>
-        <button type="button" class="btn-secondary" @click="clearSelection">← Ver locais da região</button>
+        <h2 class="text-lg font-bold text-heading">{{ tt('Local selecionado') }}</h2>
+        <button type="button" class="btn-secondary" @click="clearSelection">{{ tt('← Ver locais da região') }}</button>
       </div>
       <article class="card mt-3 p-4">
         <p class="text-lg font-bold text-heading">{{ selected.name }}</p>
@@ -354,10 +356,10 @@ const sportName = () => sports.value.find((s) => s.id === sportId.value)?.name
         <a
           :href="`https://www.openstreetmap.org/directions?to=${selected.lat}%2C${selected.lng}`"
           target="_blank" rel="noopener noreferrer" class="btn-primary mt-3"
-        >Como chegar</a>
+        >{{ tt('Como chegar') }}</a>
 
         <h3 class="mt-5 font-bold text-heading">
-          Avaliações
+          {{ tt('Avaliações') }}
           <span v-if="placeReviews?.average" class="text-sm font-normal text-ink-soft">
             · ★ {{ placeReviews.average }} ({{ placeReviews.count }})
           </span>
@@ -367,31 +369,31 @@ const sportName = () => sports.value.find((s) => s.id === sportId.value)?.name
             <strong>{{ r.author }}</strong> · ★ {{ r.rating }}<span v-if="r.comment"> — {{ r.comment }}</span>
           </li>
         </ul>
-        <p v-else class="mt-1 text-sm text-ink-mute">Ninguém avaliou ainda.</p>
+        <p v-else class="mt-1 text-sm text-ink-mute">{{ tt('Ninguém avaliou ainda.') }}</p>
         <form class="mt-3 flex flex-wrap items-center gap-2" @submit.prevent="sendPlaceReview">
-          <select v-model.number="myRating" class="input w-auto" aria-label="Nota">
+          <select v-model.number="myRating" class="input w-auto" :aria-label="tt('Nota')">
             <option v-for="n in [5, 4, 3, 2, 1]" :key="n" :value="n">{{ n }} ★</option>
           </select>
-          <input v-model="myComment" class="input min-w-0 flex-1" maxlength="500" placeholder="Comentário (opcional)" aria-label="Comentário" />
-          <button type="submit" class="btn-secondary">Avaliar</button>
+          <input v-model="myComment" class="input min-w-0 flex-1" maxlength="500" :placeholder="tt('Comentário (opcional)')" :aria-label="tt('Comentário')" />
+          <button type="submit" class="btn-secondary">{{ tt('Avaliar') }}</button>
         </form>
 
-        <h3 class="mt-5 font-bold text-heading">Fotos</h3>
+        <h3 class="mt-5 font-bold text-heading">{{ tt('Fotos') }}</h3>
         <ul v-if="placePhotos.length" class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
           <li v-for="p in placePhotos" :key="p.id" class="relative">
-            <img :src="p.path" alt="Foto do local" class="aspect-[4/3] w-full rounded-xl object-cover" loading="lazy" />
+            <img :src="p.path" :alt="tt('Foto do local')" class="aspect-[4/3] w-full rounded-xl object-cover" loading="lazy" />
             <button
               v-if="auth.user?.id !== p.user_id"
               type="button"
               class="absolute right-1 top-1 rounded-full bg-black/60 px-2 py-0.5 text-xs text-white"
-              aria-label="Denunciar foto"
-              title="Denunciar foto"
+              :aria-label="tt('Denunciar foto')"
+              :title="tt('Denunciar foto')"
               @click="reportPlacePhoto(p)"
             >⚑</button>
           </li>
         </ul>
         <label class="btn-secondary mt-3 inline-flex cursor-pointer !px-4 !py-2 text-sm">
-          Enviar foto
+          {{ tt('Enviar foto') }}
           <input type="file" class="sr-only" accept="image/jpeg,image/png,image/webp" @change="sendPlacePhoto" />
         </label>
         <ErrorMessage v-if="placeMsg" :message="placeMsg" class="mt-2" />
@@ -401,12 +403,12 @@ const sportName = () => sports.value.find((s) => s.id === sportId.value)?.name
     <!-- locais da região visível, do mais perto para o mais longe, de 10 em 10 -->
     <div v-else class="mt-6" :aria-busy="loading">
       <p v-if="zoomedOut" class="rounded-2xl border-2 border-dashed border-line-strong p-8 text-center text-ink-mute">
-        Aproxime o mapa para ver os locais da região, ou toque em <strong>Perto de mim</strong>.
+        {{ tt('Aproxime o mapa para ver os locais da região, ou toque em') }} <strong>{{ tt('Perto de mim') }}</strong>.
       </p>
       <template v-else>
         <h2 class="text-lg font-bold text-heading">
           {{ total }} {{ total === 1 ? 'local' : 'locais' }} nesta região<template v-if="sportName()"> · {{ sportName() }}</template>
-          <span v-if="userPos" class="text-sm font-medium text-ink-mute">· mais perto de você primeiro</span>
+          <span v-if="userPos" class="text-sm font-medium text-ink-mute">{{ tt('· mais perto de você primeiro') }}</span>
         </h2>
         <ul class="mt-3 grid gap-3 sm:grid-cols-2" :class="{ 'opacity-60': loading }">
           <li v-for="p in items" :key="p.id" class="card p-4">
@@ -421,9 +423,9 @@ const sportName = () => sports.value.find((s) => s.id === sportId.value)?.name
           </li>
         </ul>
         <p v-if="!loading && items.length === 0 && !error" class="mt-4 text-center text-ink-mute">
-          Nenhum local<template v-if="sportName()"> de {{ sportName() }}</template> nesta região. Afaste o mapa ou
-          <button type="button" class="font-semibold text-heading underline" @click="startSuggest">sugira um local</button>.
-          <RouterLink :to="{ name: 'home' }" class="underline">Ver eventos</RouterLink>
+          {{ tt('Nenhum local') }}<template v-if="sportName()"> de {{ sportName() }}</template> {{ tt('nesta região. Afaste o mapa ou') }}
+          <button type="button" class="font-semibold text-heading underline" @click="startSuggest">{{ tt('sugira um local') }}</button>.
+          <RouterLink :to="{ name: 'home' }" class="underline">{{ tt('Ver eventos') }}</RouterLink>
         </p>
         <Pager :total="total" :limit="PAGE" :offset="offset" @go="go" />
       </template>

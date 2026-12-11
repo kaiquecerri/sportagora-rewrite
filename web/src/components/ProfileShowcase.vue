@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tt } from '@/lib/i18n'
 import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { api, type PublicProfile } from '@/api'
@@ -33,7 +34,7 @@ defineExpose({ profile })
     <ErrorMessage v-if="error" :message="error" />
     <template v-if="profile">
       <section class="card mt-6 space-y-3 p-6">
-        <h2 class="text-lg font-bold">Selos de participação</h2>
+        <h2 class="text-lg font-bold">{{ tt('Selos de participação') }}</h2>
         <p class="text-sm text-ink-soft">{{ profile.events_attended }} evento{{ profile.events_attended === 1 ? '' : 's' }} com presença confirmada.</p>
         <div class="flex flex-wrap gap-3">
           <div
@@ -52,8 +53,8 @@ defineExpose({ profile })
       <slot />
 
       <section class="card mt-6 space-y-3 p-6">
-        <h2 class="text-lg font-bold">Fotos postadas</h2>
-        <p v-if="profile.photos.length === 0" class="text-sm text-ink-mute">Nenhuma foto por aqui ainda.</p>
+        <h2 class="text-lg font-bold">{{ tt('Fotos postadas') }}</h2>
+        <p v-if="profile.photos.length === 0" class="text-sm text-ink-mute">{{ tt('Nenhuma foto por aqui ainda.') }}</p>
         <ul v-else class="grid grid-cols-2 gap-3 sm:grid-cols-3">
           <li v-for="p in profile.photos" :key="p.path">
             <img :src="p.path" :alt="`Foto em ${p.target_name}`" class="aspect-[4/3] w-full rounded-xl object-cover" loading="lazy" />
@@ -66,8 +67,8 @@ defineExpose({ profile })
       </section>
 
       <section class="card mt-6 space-y-3 p-6">
-        <h2 class="text-lg font-bold">Histórico de participação</h2>
-        <p v-if="profile.history.length === 0" class="text-sm text-ink-mute">Ainda sem eventos com presença confirmada.</p>
+        <h2 class="text-lg font-bold">{{ tt('Histórico de participação') }}</h2>
+        <p v-if="profile.history.length === 0" class="text-sm text-ink-mute">{{ tt('Ainda sem eventos com presença confirmada.') }}</p>
         <ul v-else class="divide-y divide-line text-sm">
           <li v-for="h in historyPage" :key="h.event_id" class="flex flex-wrap items-center justify-between gap-2 py-2">
             <RouterLink :to="{ name: 'event', params: { id: h.event_id } }" class="font-semibold text-heading hover:underline">{{ h.title }}</RouterLink>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
 import logo from '@/assets/logo.png'
-import { t } from '@/lib/i18n'
+import { t, tt } from '@/lib/i18n'
 import { useAuthStore } from '@/stores/auth'
 
 // Rodapé no estilo do original, só com o que existe neste site.
@@ -31,7 +31,7 @@ function toTop() {
         </p>
       </section>
 
-      <nav aria-label="Rodapé: participe">
+      <nav :aria-label="tt('Rodapé: participe')">
         <h2 :class="heading">{{ t('footer.join') }}</h2>
         <ul class="space-y-2">
           <template v-if="auth.isLoggedIn">
@@ -47,7 +47,7 @@ function toTop() {
         </ul>
       </nav>
 
-      <nav aria-label="Rodapé: explore">
+      <nav :aria-label="tt('Rodapé: explore')">
         <h2 :class="heading">{{ t('footer.explore') }}</h2>
         <ul class="space-y-3">
           <li><RouterLink :to="{ name: 'home' }" :class="link">{{ t('nav.events') }}</RouterLink></li>
@@ -62,7 +62,7 @@ function toTop() {
     <div class="border-t border-white/20">
       <div class="mx-auto flex max-w-[1340px] flex-wrap items-center justify-between gap-3 px-4 py-4 text-sm text-white/80">
         <p>
-          © {{ year }} SportAgora. Nenhum direito reservado. ·
+          © {{ year }} SportAgora. {{ tt('Nenhum direito reservado.') }} ·
           <RouterLink :to="{ name: 'terms' }" class="underline hover:text-accent-400">{{ t('footer.terms') }}</RouterLink> ·
           <RouterLink :to="{ name: 'privacy' }" class="underline hover:text-accent-400">{{ t('footer.privacy') }}</RouterLink>
         </p>
@@ -71,7 +71,7 @@ function toTop() {
           class="inline-flex items-center gap-1 rounded-full border border-white/30 px-3 py-1 transition hover:bg-white/10 hover:text-accent-400"
           @click="toTop"
         >
-          Voltar ao topo
+          {{ t('footer.top') }}
           <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 19V5M5 12l7-7 7 7" />
           </svg>

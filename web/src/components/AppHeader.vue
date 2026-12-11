@@ -7,7 +7,7 @@ import MenuIcon from '@/components/MenuIcon.vue'
 import NotificationBell from '@/components/NotificationBell.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
-import { t } from '@/lib/i18n'
+import { t, tt } from '@/lib/i18n'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
@@ -58,7 +58,7 @@ const mobileLink = 'flex items-center gap-3 rounded-xl px-3 py-3 transition hove
 
 <template>
   <header class="sticky top-0 z-30 bg-brand-700 text-white shadow-lg">
-    <nav class="mx-auto flex max-w-[1340px] items-center gap-x-4 px-4 py-2" aria-label="Principal">
+    <nav class="mx-auto flex max-w-[1340px] items-center gap-x-4 px-4 py-2" :aria-label="tt('Principal')">
       <RouterLink :to="{ name: 'home' }" class="flex items-center gap-2" aria-label="Sport Agora - início">
         <img :src="logo" alt="" class="h-12 w-12" />
         <span class="hidden text-lg font-extrabold tracking-tight text-accent-400 sm:inline">Sport Agora</span>
@@ -88,7 +88,7 @@ const mobileLink = 'flex items-center gap-3 rounded-xl px-3 py-3 transition hove
               class="flex items-center gap-1 rounded-full p-0.5 pr-2 transition hover:bg-white/10"
               :aria-expanded="userMenuOpen"
               aria-haspopup="menu"
-              aria-label="Menu da conta"
+              :aria-label="tt('Menu da conta')"
               @click.stop="userMenuOpen = !userMenuOpen"
             >
               <UserAvatar :icon="auth.user?.icon" alt="" class="h-10 w-10 ring-2 ring-accent-400" />

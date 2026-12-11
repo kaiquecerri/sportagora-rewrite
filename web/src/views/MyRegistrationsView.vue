@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tt } from '@/lib/i18n'
 import Pager from '@/components/Pager.vue'
 import { usePaged } from '@/lib/paged'
 import { confirmDialog } from '@/lib/confirm'
@@ -203,13 +204,13 @@ onMounted(load)
 
 <template>
   <section>
-    <h1 class="text-2xl font-extrabold">Meus ingressos</h1>
+    <h1 class="text-2xl font-extrabold">{{ tt('Meus ingressos') }}</h1>
     <ErrorMessage v-if="error" :message="error" class="mt-4" />
     <ErrorMessage v-if="actionError" :message="actionError" class="mt-4" />
     <p v-if="notice" role="status" class="mt-4 rounded-xl bg-brand-soft px-4 py-3 text-sm font-medium text-heading">{{ notice }}</p>
     <section v-if="waitlist.length" class="mt-6">
-      <h2 class="text-lg font-bold text-heading">Lista de espera</h2>
-      <p class="text-sm text-ink-soft">Quando abrir uma vaga, o primeiro da fila recebe o ingresso automaticamente e é avisado.</p>
+      <h2 class="text-lg font-bold text-heading">{{ tt('Lista de espera') }}</h2>
+      <p class="text-sm text-ink-soft">{{ tt('Quando abrir uma vaga, o primeiro da fila recebe o ingresso automaticamente e é avisado.') }}</p>
       <ul class="mt-3 space-y-2">
         <li v-for="w in waitlist" :key="w.ticket_id" class="card flex flex-wrap items-center justify-between gap-3 p-4">
           <div>
@@ -228,9 +229,9 @@ onMounted(load)
               :disabled="claimingId === w.ticket_id"
               @click="claimOffer(w)"
             >
-              Confirmar vaga
+              {{ tt('Confirmar vaga') }}
             </button>
-            <button type="button" class="btn-secondary" @click="leaveQueue(w)">Sair da fila</button>
+            <button type="button" class="btn-secondary" @click="leaveQueue(w)">{{ tt('Sair da fila') }}</button>
           </div>
         </li>
       </ul>
@@ -241,9 +242,9 @@ onMounted(load)
     </div>
 
     <p v-else-if="!error && registrations.length === 0" class="mt-6 rounded-2xl border-2 border-dashed border-line-strong p-10 text-center text-ink-mute">
-      <span class="block text-lg font-bold text-ink-soft">Nenhum ingresso por aqui ainda</span>
-      <span class="mt-1 block">Escolha um evento e garanta sua vaga.</span>
-      <RouterLink :to="{ name: 'home' }" class="btn-primary mt-4">Ver eventos</RouterLink>
+      <span class="block text-lg font-bold text-ink-soft">{{ tt('Nenhum ingresso por aqui ainda') }}</span>
+      <span class="mt-1 block">{{ tt('Escolha um evento e garanta sua vaga.') }}</span>
+      <RouterLink :to="{ name: 'home' }" class="btn-primary mt-4">{{ tt('Ver eventos') }}</RouterLink>
     </p>
 
     <ul v-else class="mt-6 space-y-3">
@@ -256,14 +257,14 @@ onMounted(load)
           <p v-if="r.pay_until" class="text-xs text-amber-700 dark:text-amber-300">Reservado até {{ formatDateTime(r.pay_until) }}: pague para garantir a vaga.</p>
           <div v-if="r.needs_payment" class="mt-1 text-sm">
             <p v-if="r.coupon_code" class="text-ink-soft">
-              Cupom <strong>{{ r.coupon_code }}</strong> aplicado: pague {{ formatMoney(r.amount_due ?? 0) }}
-              <button type="button" class="ml-2 underline" @click="removeCoupon(r)">remover</button>
+              {{ tt('Cupom') }} <strong>{{ r.coupon_code }}</strong> aplicado: pague {{ formatMoney(r.amount_due ?? 0) }}
+              <button type="button" class="ml-2 underline" @click="removeCoupon(r)">{{ tt('remover') }}</button>
             </p>
             <template v-else>
-              <button v-if="couponOpen !== r.id" type="button" class="underline text-ink-soft" @click="couponOpen = r.id">Tenho um cupom</button>
+              <button v-if="couponOpen !== r.id" type="button" class="underline text-ink-soft" @click="couponOpen = r.id">{{ tt('Tenho um cupom') }}</button>
               <form v-else class="flex gap-2" @submit.prevent="applyCoupon(r)">
-                <input v-model="couponCode" class="input !py-1 uppercase" maxlength="20" placeholder="CÓDIGO" aria-label="Código do cupom" required />
-                <button class="btn-secondary" :disabled="couponBusy">Aplicar</button>
+                <input v-model="couponCode" class="input !py-1 uppercase" maxlength="20" :placeholder="tt('CÓDIGO')" :aria-label="tt('Código do cupom')" required />
+                <button class="btn-secondary" :disabled="couponBusy">{{ tt('Aplicar') }}</button>
               </form>
             </template>
           </div>
@@ -285,9 +286,9 @@ onMounted(load)
             class="btn-secondary"
             @click="transferOpen = transferOpen === r.id ? null : r.id"
           >
-            Transferir
+            {{ tt('Transferir') }}
           </button>
-          <button v-if="r.status !== 'usado'" class="btn-secondary !text-danger" @click="cancel(r)">Cancelar</button>
+          <button v-if="r.status !== 'usado'" class="btn-secondary !text-danger" @click="cancel(r)">{{ tt('Cancelar') }}</button>
         </div>
         <form
           v-if="transferOpen === r.id"
@@ -295,19 +296,19 @@ onMounted(load)
           @submit.prevent="transfer(r)"
         >
           <div class="grow">
-            <label class="label" :for="`transfer-email-${r.id}`">E-mail de quem vai receber o ingresso (precisa já ter conta no Sport Agora)</label>
+            <label class="label" :for="`transfer-email-${r.id}`">{{ tt('E-mail de quem vai receber o ingresso (precisa já ter conta no Sport Agora)') }}</label>
             <input :id="`transfer-email-${r.id}`" v-model="transferEmail" class="input mt-1 w-full" type="email" required />
           </div>
           <button class="btn-primary" :disabled="transferBusy">{{ transferBusy ? '…' : 'Transferir' }}</button>
         </form>
         <div v-if="r.status === 'usado' && openId === r.id" class="w-full border-t border-line pt-4 text-center">
-          <p class="font-semibold text-heading">Ingresso utilizado: entrada confirmada na portaria.</p>
+          <p class="font-semibold text-heading">{{ tt('Ingresso utilizado: entrada confirmada na portaria.') }}</p>
         </div>
         <div v-else-if="r.code && openId === r.id" class="flex w-full flex-col items-center gap-2 border-t border-line pt-4">
-          <button type="button" class="rounded-xl focus-visible:outline focus-visible:outline-2" aria-label="Ampliar QR code" @click="zoomCode = r.code">
+          <button type="button" class="rounded-xl focus-visible:outline focus-visible:outline-2" :aria-label="tt('Ampliar QR code')" @click="zoomCode = r.code">
             <QrCode :value="r.code" />
           </button>
-          <p class="text-sm text-ink-soft">Mostre este QR code na portaria. <button type="button" class="font-semibold text-heading underline" @click="zoomCode = r.code">Ampliar</button></p>
+          <p class="text-sm text-ink-soft">{{ tt('Mostre este QR code na portaria.') }} <button type="button" class="font-semibold text-heading underline" @click="zoomCode = r.code">{{ tt('Ampliar') }}</button></p>
           <p class="break-all text-center font-mono text-xs text-ink-mute">{{ r.code }}</p>
         </div>
       </li>
@@ -320,13 +321,13 @@ onMounted(load)
       class="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-white p-6"
       role="dialog"
       aria-modal="true"
-      aria-label="QR code do ingresso"
+      :aria-label="tt('QR code do ingresso')"
       @click="zoomCode = null"
       @keydown.esc="zoomCode = null"
     >
       <QrCode :value="zoomCode" :size="640" class="h-auto w-[min(80vw,80vh)] max-w-md" />
       <p class="font-mono text-sm text-slate-600">{{ zoomCode }}</p>
-      <button type="button" class="btn-primary" autofocus @click.stop="zoomCode = null">Fechar</button>
+      <button type="button" class="btn-primary" autofocus @click.stop="zoomCode = null">{{ tt('Fechar') }}</button>
     </div>
   </section>
 </template>

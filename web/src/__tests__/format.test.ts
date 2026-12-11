@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { formatMoney, hasStarted, localInputToIso } from '@/lib/format'
+import { setLocale } from '@/lib/i18n'
+
+setLocale('pt')
 
 describe('formatMoney', () => {
   it('mostra Grátis para zero (string ou número)', () => {

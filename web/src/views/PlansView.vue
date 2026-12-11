@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tt } from '@/lib/i18n'
 import { onMounted, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { api, type MyPlan, type Plan } from '@/api'
@@ -63,16 +64,16 @@ onMounted(async () => {
 
 <template>
   <section>
-    <h1 class="text-center text-3xl font-extrabold text-heading">Planos para organizadores</h1>
+    <h1 class="text-center text-3xl font-extrabold text-heading">{{ tt('Planos para organizadores') }}</h1>
     <p class="mx-auto mt-2 max-w-xl text-center text-ink-soft">
-      Participar de eventos é sempre grátis. Os planos aumentam quantos eventos você mantém no ar ao mesmo tempo.
+      {{ tt('Participar de eventos é sempre grátis. Os planos aumentam quantos eventos você mantém no ar ao mesmo tempo.') }}
     </p>
 
     <ErrorMessage v-if="error" :message="error" class="mx-auto mt-4 max-w-xl" />
     <p v-if="notice" role="status" class="mx-auto mt-4 max-w-xl rounded-xl bg-brand-soft px-4 py-3 text-sm font-medium text-heading">{{ notice }}</p>
 
     <p v-if="mine" class="mx-auto mt-6 max-w-xl rounded-xl border border-line bg-surface px-4 py-3 text-center text-sm">
-      Seu plano: <strong>{{ mine.plan.name }}</strong>
+      {{ tt('Seu plano:') }} <strong>{{ mine.plan.name }}</strong>
       <template v-if="mine.expires_at"> · vale até {{ formatDateTime(mine.expires_at) }}</template>
       · {{ mine.active_events }} {{ mine.active_events === 1 ? 'evento ativo' : 'eventos ativos' }}
       <template v-if="mine.plan.max_events !== null"> de {{ mine.plan.max_events }}</template>
@@ -85,7 +86,7 @@ onMounted(async () => {
         class="card relative flex flex-col p-6"
         :class="[mine?.plan.code === p.code && 'ring-2 ring-brand-500', i === 1 && mine?.plan.code !== p.code && 'ring-2 ring-accent-400 md:-translate-y-2']"
       >
-        <span v-if="i === 1" class="absolute -top-3 left-6 rounded-full bg-accent-400 px-3 py-0.5 text-xs font-extrabold text-slate-900 shadow">Mais popular</span>
+        <span v-if="i === 1" class="absolute -top-3 left-6 rounded-full bg-accent-400 px-3 py-0.5 text-xs font-extrabold text-slate-900 shadow">{{ tt('Mais popular') }}</span>
         <h2 class="text-xl font-extrabold text-heading">{{ p.name }}</h2>
         <p class="mt-2 text-3xl font-extrabold">
           {{ Number(p.price) === 0 ? 'Grátis' : formatMoney(p.price) }}
@@ -93,19 +94,19 @@ onMounted(async () => {
         </p>
         <ul class="mt-4 flex-1 space-y-2 text-sm text-ink-soft">
           <li>✓ {{ limitText(p) }}</li>
-          <li>✓ Ingressos grátis e pagos</li>
-          <li>✓ QR code e portaria</li>
+          <li>{{ tt('✓ Ingressos grátis e pagos') }}</li>
+          <li>{{ tt('✓ QR code e portaria') }}</li>
         </ul>
-        <p v-if="mine?.plan.code === p.code" class="mt-4 text-center text-sm font-semibold text-heading">Plano atual</p>
+        <p v-if="mine?.plan.code === p.code" class="mt-4 text-center text-sm font-semibold text-heading">{{ tt('Plano atual') }}</p>
         <button v-else-if="Number(p.price) > 0" class="btn-primary mt-4" :disabled="busy === p.code" @click="buy(p)">
           {{ busy === p.code ? 'Abrindo…' : 'Assinar' }}
         </button>
-        <RouterLink v-else-if="!auth.isLoggedIn" :to="{ name: 'register' }" class="btn-secondary mt-4">Criar conta grátis</RouterLink>
-        <p v-else class="mt-4 text-center text-sm text-ink-mute">Incluído em toda conta</p>
+        <RouterLink v-else-if="!auth.isLoggedIn" :to="{ name: 'register' }" class="btn-secondary mt-4">{{ tt('Criar conta grátis') }}</RouterLink>
+        <p v-else class="mt-4 text-center text-sm text-ink-mute">{{ tt('Incluído em toda conta') }}</p>
       </article>
     </div>
     <p class="mt-6 text-center text-xs text-ink-mute">
-      A compra vale por 30 dias e não renova sozinha. Passado o prazo você volta ao plano gratuito, sem perder nenhum evento.
+      {{ tt('A compra vale por 30 dias e não renova sozinha. Passado o prazo você volta ao plano gratuito, sem perder nenhum evento.') }}
     </p>
   </section>
 </template>

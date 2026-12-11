@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tt } from '@/lib/i18n'
 import { ref } from 'vue'
 import ErrorMessage from '@/components/ErrorMessage.vue'
 import ImageCropper from '@/components/ImageCropper.vue'
@@ -80,7 +81,7 @@ function onCropped(file: File) {
           :disabled="busy"
           @click="run(remove!, 'Não foi possível remover a imagem')"
         >
-          Remover
+          {{ tt('Remover') }}
         </button>
       </div>
     </div>

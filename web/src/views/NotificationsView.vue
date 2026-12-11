@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tt } from '@/lib/i18n'
 import Pager from '@/components/Pager.vue'
 import { usePaged } from '@/lib/paged'
 import { computed, onMounted, ref } from 'vue'
@@ -103,8 +104,8 @@ onMounted(() => {
 <template>
   <section class="mx-auto max-w-2xl">
     <div class="flex items-center justify-between gap-3">
-      <h1 class="text-2xl font-extrabold text-heading">Notificações</h1>
-      <button v-if="store.unread" class="btn-secondary" @click="readAll">Marcar todas como lidas</button>
+      <h1 class="text-2xl font-extrabold text-heading">{{ tt('Notificações') }}</h1>
+      <button v-if="store.unread" class="btn-secondary" @click="readAll">{{ tt('Marcar todas como lidas') }}</button>
     </div>
     <div v-if="pushAvailable" class="card mt-4 flex flex-wrap items-center justify-between gap-3 p-3 text-sm">
       <span>{{ pushOn ? 'Este aparelho recebe avisos mesmo com o site fechado.' : 'Receba os avisos no aparelho, mesmo com o site fechado.' }}</span>
@@ -117,7 +118,7 @@ onMounted(() => {
       <div v-for="n in 4" :key="n" class="h-20 animate-pulse rounded-2xl bg-sunken" />
     </div>
     <p v-else-if="items.length === 0 && !error" class="mt-6 rounded-2xl border-2 border-dashed border-line-strong p-10 text-center text-ink-mute">
-      Nada por aqui ainda. Avisos de inscrição, pagamento e eventos aparecem nesta página.
+      {{ tt('Nada por aqui ainda. Avisos de inscrição, pagamento e eventos aparecem nesta página.') }}
     </p>
     <div v-else class="mt-4 space-y-6">
      <section v-for="g in groups" :key="g.day">
@@ -137,7 +138,7 @@ onMounted(() => {
           <p class="mt-1 text-sm text-ink-soft">{{ n.body }}</p>
           <p class="mt-2 flex items-center justify-between text-xs text-ink-mute">
             <span>{{ formatDateTime(n.created_at) }}</span>
-            <span v-if="n.link" class="font-semibold text-heading">Abrir →</span>
+            <span v-if="n.link" class="font-semibold text-heading">{{ tt('Abrir →') }}</span>
           </p>
         </button>
       </li>

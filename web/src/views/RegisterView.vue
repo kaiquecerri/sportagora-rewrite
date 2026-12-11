@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tt } from '@/lib/i18n'
 import { ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import AuthLayout from '@/components/AuthLayout.vue'
@@ -53,24 +54,24 @@ async function submit() {
 </script>
 
 <template>
-  <AuthLayout title="Crie sua conta" switch-text="Já possuo uma conta" :switch-to="{ name: 'login' }">
+  <AuthLayout :title="tt('Crie sua conta')" switch-text="Já possuo uma conta" :switch-to="{ name: 'login' }">
     <div v-if="sent" class="mx-auto mt-8 max-w-sm text-center">
       <p role="status" class="rounded-xl bg-brand-soft px-4 py-3 text-sm font-medium text-heading">{{ sent }}</p>
-      <p class="mt-3 text-xs text-ink-mute">O link vale por 24 horas. Confira também a caixa de spam.</p>
-      <button type="button" class="mt-4 text-sm font-semibold text-heading hover:underline" @click="resend">Não recebi o e-mail</button>
+      <p class="mt-3 text-xs text-ink-mute">{{ tt('O link vale por 24 horas. Confira também a caixa de spam.') }}</p>
+      <button type="button" class="mt-4 text-sm font-semibold text-heading hover:underline" @click="resend">{{ tt('Não recebi o e-mail') }}</button>
       <p v-if="resendMsg" role="status" class="mt-2 text-sm text-ink-soft">{{ resendMsg }}</p>
     </div>
     <form v-else class="mx-auto max-w-sm" @submit.prevent="submit">
       <p v-if="referralCode" class="mb-4 rounded-xl bg-brand-soft px-4 py-2 text-center text-sm font-medium text-heading">
-        🎁 Você foi indicado! Ao pagar seu primeiro ingresso, você e quem te indicou ganham crédito.
+        {{ tt('🎁 Você foi indicado! Ao pagar seu primeiro ingresso, você e quem te indicou ganham crédito.') }}
       </p>
       <ErrorMessage v-if="error" :message="error" class="mt-6" />
       <input
         id="name"
         v-model="name"
         class="auth-input"
-        placeholder="Nome"
-        aria-label="Nome"
+        :placeholder="tt('Nome')"
+        :aria-label="tt('Nome')"
         autocomplete="name"
         minlength="3"
         maxlength="60"
@@ -81,8 +82,8 @@ async function submit() {
         v-model="email"
         class="auth-input"
         type="email"
-        placeholder="Email"
-        aria-label="E-mail"
+        :placeholder="tt('Email')"
+        :aria-label="tt('E-mail')"
         autocomplete="email"
         required
       />
@@ -91,33 +92,33 @@ async function submit() {
         v-model="password"
         class="auth-input"
         type="password"
-        placeholder="Senha"
-        aria-label="Senha"
+        :placeholder="tt('Senha')"
+        :aria-label="tt('Senha')"
         autocomplete="new-password"
         minlength="8"
         maxlength="128"
         required
       />
-      <p class="mt-1 text-xs text-ink-mute">Mínimo de 8 caracteres. Evite senhas comuns ou parecidas com seu e-mail.</p>
+      <p class="mt-1 text-xs text-ink-mute">{{ tt('Mínimo de 8 caracteres. Evite senhas comuns ou parecidas com seu e-mail.') }}</p>
       <div>
         <input
           id="birth"
           v-model="birthDate"
           class="auth-input"
           type="date"
-          aria-label="Data de nascimento"
+          :aria-label="tt('Data de nascimento')"
           :max="maxBirth"
           required
         />
-        <p class="mt-1 text-xs text-ink-mute">Data de nascimento. É preciso ter pelo menos 14 anos.</p>
+        <p class="mt-1 text-xs text-ink-mute">{{ tt('Data de nascimento. É preciso ter pelo menos 14 anos.') }}</p>
       </div>
       <label class="mt-6 flex items-start gap-2 text-sm text-ink-soft">
         <input v-model="acceptTerms" type="checkbox" class="mt-1 h-4 w-4 shrink-0 accent-brand-500" required />
         <span>
-          Li e aceito os
-          <RouterLink :to="{ name: 'terms' }" target="_blank" class="font-semibold text-heading underline">Termos de uso</RouterLink>
+          {{ tt('Li e aceito os') }}
+          <RouterLink :to="{ name: 'terms' }" target="_blank" class="font-semibold text-heading underline">{{ tt('Termos de uso') }}</RouterLink>
           e a
-          <RouterLink :to="{ name: 'privacy' }" target="_blank" class="font-semibold text-heading underline">Política de privacidade</RouterLink>.
+          <RouterLink :to="{ name: 'privacy' }" target="_blank" class="font-semibold text-heading underline">{{ tt('Política de privacidade') }}</RouterLink>.
         </span>
       </label>
       <button

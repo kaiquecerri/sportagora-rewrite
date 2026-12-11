@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tt } from '@/lib/i18n'
 import Pager from '@/components/Pager.vue'
 import { usePaged } from '@/lib/paged'
 import { onMounted, ref } from 'vue'
@@ -36,7 +37,7 @@ async function remove(event: EventItem) {
 
 <template>
   <section>
-    <h1 class="text-2xl font-extrabold text-heading">Favoritos</h1>
+    <h1 class="text-2xl font-extrabold text-heading">{{ tt('Favoritos') }}</h1>
     <ErrorMessage v-if="error" :message="error" class="mt-4" />
     <div v-else-if="loading" class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
       <div v-for="n in 3" :key="n" class="h-72 animate-pulse rounded-2xl bg-sunken" />
@@ -45,17 +46,17 @@ async function remove(event: EventItem) {
       v-else-if="events.length === 0"
       class="mt-6 rounded-2xl border-2 border-dashed border-line-strong p-10 text-center text-ink-mute"
     >
-      <span class="block text-lg font-bold text-ink-soft">Nenhum favorito ainda</span>
-      <span class="mt-1 block">Toque em "Favoritar" na página de um evento para guardá-lo aqui.</span>
-      <RouterLink :to="{ name: 'home' }" class="btn-primary mt-4">Explorar eventos</RouterLink>
+      <span class="block text-lg font-bold text-ink-soft">{{ tt('Nenhum favorito ainda') }}</span>
+      <span class="mt-1 block">{{ tt('Toque em "Favoritar" na página de um evento para guardá-lo aqui.') }}</span>
+      <RouterLink :to="{ name: 'home' }" class="btn-primary mt-4">{{ tt('Explorar eventos') }}</RouterLink>
     </p>
     <div v-else class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       <div v-for="event in eventsPage" :key="event.id" class="relative">
         <EventCard :event="event" level="h2" :class="{ 'opacity-60': isOver(event) }" />
         <span v-if="isOver(event)" class="absolute right-3 top-3 rounded-full bg-black/70 px-3 py-1 text-xs font-bold text-white">
-          Encerrado
+          {{ tt('Encerrado') }}
         </span>
-        <button type="button" class="btn-secondary mt-2 w-full" @click="remove(event)">Remover dos favoritos</button>
+        <button type="button" class="btn-secondary mt-2 w-full" @click="remove(event)">{{ tt('Remover dos favoritos') }}</button>
       </div>
     </div>
     <Pager :total="pageTotal" :limit="9" :offset="pageOffset" @go="goPage" />

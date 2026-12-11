@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tt } from '@/lib/i18n'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import {
@@ -704,11 +705,11 @@ onMounted(load)
 
   <section v-else-if="error">
     <ErrorMessage :message="error" />
-    <RouterLink :to="{ name: 'home' }" class="btn-secondary mt-4">Voltar</RouterLink>
+    <RouterLink :to="{ name: 'home' }" class="btn-secondary mt-4">{{ tt('Voltar') }}</RouterLink>
   </section>
 
   <article v-else-if="event" class="pb-20 lg:pb-0">
-    <RouterLink :to="{ name: 'home' }" class="text-sm text-heading hover:underline">← Todos os eventos</RouterLink>
+    <RouterLink :to="{ name: 'home' }" class="text-sm text-heading hover:underline">{{ tt('← Todos os eventos') }}</RouterLink>
 
     <div class="card mt-3 overflow-hidden">
       <EventBanner :event="event" big class="aspect-video max-h-96 w-full" />
@@ -717,7 +718,7 @@ onMounted(load)
         <span class="rounded-full bg-accent-400 px-3 py-1 text-xs font-bold text-slate-900">{{ event.sport.name }}</span>
         <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-heading">{{ event.title }}</h1>
         <p v-if="organizer" class="mt-1 flex items-center gap-2 text-sm text-ink-soft">
-          Organizado por <strong>{{ organizer.name }}</strong>
+          {{ tt('Organizado por') }} <RouterLink :to="{ name: 'public-profile', params: { id: organizer.id } }" class="font-bold hover:underline">{{ organizer.name }}</RouterLink>
           <button
             v-if="auth.user?.id !== event.user_id"
             type="button"
@@ -733,8 +734,8 @@ onMounted(load)
             {{ favorite ? '★ Favorito' : '☆ Favoritar' }}
           </button>
           <button type="button" class="btn-secondary" @click="share">{{ copied ? 'Link copiado!' : 'Compartilhar' }}</button>
-          <a :href="calendarUrl" class="btn-secondary" download>Adicionar ao calendário</a>
-          <a :href="mapsUrl" class="btn-secondary" target="_blank" rel="noopener">📍 Como chegar</a>
+          <a :href="calendarUrl" class="btn-secondary" download>{{ tt('Adicionar ao calendário') }}</a>
+          <a :href="mapsUrl" class="btn-secondary" target="_blank" rel="noopener">{{ tt('📍 Como chegar') }}</a>
         </div>
         <p class="mt-2 font-medium first-letter:uppercase text-ink-soft">
           {{ formatDateTime(event.starts_at) }} até {{ formatDateTime(event.ends_at) }}
@@ -746,8 +747,8 @@ onMounted(load)
         </p>
         <div class="rich-content mt-5 border-t border-line pt-5" v-html="event.description" />
        </div>
-       <aside id="ingressos" class="scroll-mt-20 lg:sticky lg:top-20 lg:self-start" aria-label="Ingressos">
-        <h2 class="text-xl font-bold">Ingressos</h2>
+       <aside id="ingressos" class="scroll-mt-20 lg:sticky lg:top-20 lg:self-start" :aria-label="tt('Ingressos')">
+        <h2 class="text-xl font-bold">{{ tt('Ingressos') }}</h2>
         <ErrorMessage v-if="actionError" :message="actionError" class="mt-3" />
         <p v-if="success" role="status" class="mt-3 rounded-lg border border-brand-soft bg-brand-soft px-3 py-2 text-sm text-heading">
           {{ success }}
@@ -755,30 +756,30 @@ onMounted(load)
 
         <ErrorMessage v-if="waitError" :message="waitError" class="mt-3" />
         <div v-if="tickets.length === 0 && isOwner" class="mt-3 rounded-2xl border-2 border-dashed border-accent-400 p-4 text-sm">
-          <p class="font-bold text-heading">Próximo passo: adicione um ingresso</p>
-          <p class="mt-1 text-ink-soft">Sem ingresso ninguém consegue se inscrever. Use "Gerenciar evento" aqui embaixo (pode ser grátis).</p>
-          <a href="#gerenciar" class="btn-primary mt-3">Adicionar ingresso</a>
+          <p class="font-bold text-heading">{{ tt('Próximo passo: adicione um ingresso') }}</p>
+          <p class="mt-1 text-ink-soft">{{ tt('Sem ingresso ninguém consegue se inscrever. Use "Gerenciar evento" aqui embaixo (pode ser grátis).') }}</p>
+          <a href="#gerenciar" class="btn-primary mt-3">{{ tt('Adicionar ingresso') }}</a>
         </div>
-        <p v-else-if="tickets.length === 0" class="mt-3 text-ink-mute">Ainda não há ingressos disponíveis.</p>
+        <p v-else-if="tickets.length === 0" class="mt-3 text-ink-mute">{{ tt('Ainda não há ingressos disponíveis.') }}</p>
         <ul v-else class="mt-3 space-y-3">
           <li v-for="ticket in tickets" :key="ticket.id" class="card p-4">
            <form v-if="editing === ticket.id" class="grid gap-3 sm:grid-cols-4" @submit.prevent="saveEdit(ticket)">
             <div class="sm:col-span-2">
-              <label class="label" :for="`e-name-${ticket.id}`">Nome</label>
+              <label class="label" :for="`e-name-${ticket.id}`">{{ tt('Nome') }}</label>
               <input :id="`e-name-${ticket.id}`" v-model="edit.name" class="input" maxlength="30" required />
             </div>
             <div>
-              <label class="label" :for="`e-value-${ticket.id}`">Valor (R$)</label>
+              <label class="label" :for="`e-value-${ticket.id}`">{{ tt('Valor (R$)') }}</label>
               <input :id="`e-value-${ticket.id}`" v-model.number="edit.value" class="input" type="number" min="0" step="0.01" required />
             </div>
             <div>
-              <label class="label" :for="`e-qty-${ticket.id}`">Quantidade</label>
+              <label class="label" :for="`e-qty-${ticket.id}`">{{ tt('Quantidade') }}</label>
               <input :id="`e-qty-${ticket.id}`" v-model.number="edit.quantity" class="input" type="number" :min="Math.max(1, ticket.sold)" max="100000" required />
             </div>
             <p class="text-xs text-ink-mute sm:col-span-4">{{ ticket.sold }} já vendido(s): a quantidade não pode ser menor que isso.</p>
             <div class="flex gap-2 sm:col-span-4">
               <button class="btn-primary" :disabled="savingEdit">{{ savingEdit ? 'Salvando…' : 'Salvar' }}</button>
-              <button type="button" class="btn-secondary" @click="editing = null">Cancelar</button>
+              <button type="button" class="btn-secondary" @click="editing = null">{{ tt('Cancelar') }}</button>
             </div>
            </form>
            <div v-else class="flex flex-wrap items-center justify-between gap-3">
@@ -795,16 +796,16 @@ onMounted(load)
               </span>
               <template v-if="registeredHere && !ended">
                 <RouterLink v-if="myTicketIds.includes(ticket.id)" :to="{ name: 'my-registrations' }" class="btn-secondary">
-                  ✓ Você está inscrito
+                  {{ tt('✓ Você está inscrito') }}
                 </RouterLink>
-                <button v-else type="button" class="btn-secondary" disabled title="Você já tem inscrição neste evento">Já inscrito no evento</button>
+                <button v-else type="button" class="btn-secondary" disabled :title="tt('Você já tem inscrição neste evento')">{{ tt('Já inscrito no evento') }}</button>
               </template>
               <template v-else-if="ticket.available === 0 && !ended">
                 <template v-if="waitingFor(ticket)">
                   <span class="rounded-full bg-sunken px-3 py-1 text-xs font-semibold text-ink-soft">
                     Na fila: {{ waitingFor(ticket)!.position }}º
                   </span>
-                  <button type="button" class="btn-secondary" :disabled="waitBusy === ticket.id" @click="leaveQueue(ticket)">Sair da fila</button>
+                  <button type="button" class="btn-secondary" :disabled="waitBusy === ticket.id" @click="leaveQueue(ticket)">{{ tt('Sair da fila') }}</button>
                 </template>
                 <button v-else type="button" class="btn-primary" :disabled="waitBusy === ticket.id" @click="joinQueue(ticket)">
                   {{ waitBusy === ticket.id ? '…' : 'Entrar na lista de espera' }}
@@ -824,11 +825,11 @@ onMounted(load)
                 class="btn-secondary"
                 @click="toggleGroupForm(ticket)"
               >
-                Comprar para o grupo
+                {{ tt('Comprar para o grupo') }}
               </button>
-              <button v-if="isOwner" type="button" class="btn-secondary" @click="startEdit(ticket)">Editar ingresso</button>
+              <button v-if="isOwner" type="button" class="btn-secondary" @click="startEdit(ticket)">{{ tt('Editar ingresso') }}</button>
               <button v-if="isOwner && ticket.sold === 0" type="button" class="btn-secondary" @click="toggleBatches(ticket)">
-                Preço por lote
+                {{ tt('Preço por lote') }}
               </button>
             </div>
             <div v-if="batchesOpen === ticket.id" class="mt-3 w-full rounded-xl bg-sunken p-3">
@@ -842,21 +843,21 @@ onMounted(load)
                   <input :id="`batch-qty-${ticket.id}-${i}`" v-model.number="row.quantity" class="input" type="number" min="1" />
                 </div>
                 <div>
-                  <label class="label" :for="`batch-value-${ticket.id}-${i}`">Preço (R$)</label>
+                  <label class="label" :for="`batch-value-${ticket.id}-${i}`">{{ tt('Preço (R$)') }}</label>
                   <input :id="`batch-value-${ticket.id}-${i}`" v-model.number="row.value" class="input" type="number" min="0" step="0.01" />
                 </div>
-                <button type="button" class="btn-secondary" :disabled="batchRows.length <= 1" @click="removeBatchRow(i)">Remover</button>
+                <button type="button" class="btn-secondary" :disabled="batchRows.length <= 1" @click="removeBatchRow(i)">{{ tt('Remover') }}</button>
               </div>
               <ErrorMessage v-if="batchesError" :message="batchesError" class="mt-2" />
               <div class="mt-3 flex flex-wrap gap-2">
-                <button type="button" class="btn-secondary" :disabled="batchRows.length >= 10" @click="addBatchRow">+ lote</button>
+                <button type="button" class="btn-secondary" :disabled="batchRows.length >= 10" @click="addBatchRow">{{ tt('+ lote') }}</button>
                 <button type="button" class="btn-primary" :disabled="batchesBusy" @click="saveBatches(ticket)">
                   {{ batchesBusy ? '…' : 'Salvar lotes' }}
                 </button>
                 <button v-if="ticket.batches.length" type="button" class="btn-secondary" :disabled="batchesBusy" @click="clearBatches(ticket)">
-                  Remover lotes (preço fixo)
+                  {{ tt('Remover lotes (preço fixo)') }}
                 </button>
-                <button type="button" class="btn-secondary ml-auto" @click="batchesOpen = null">Fechar</button>
+                <button type="button" class="btn-secondary ml-auto" @click="batchesOpen = null">{{ tt('Fechar') }}</button>
               </div>
             </div>
             <form
@@ -882,7 +883,7 @@ onMounted(load)
               </ul>
               <div class="mt-2 flex gap-2">
                 <button class="btn-primary" :disabled="groupBusy">{{ groupBusy ? '…' : 'Reservar vagas' }}</button>
-                <button type="button" class="btn-secondary" @click="toggleGroupForm(ticket)">Fechar</button>
+                <button type="button" class="btn-secondary" @click="toggleGroupForm(ticket)">{{ tt('Fechar') }}</button>
               </div>
             </form>
            </div>
@@ -894,14 +895,14 @@ onMounted(load)
 
     <section v-if="reviews && (reviews.count > 0 || myReview?.can_review)" class="mt-10" aria-labelledby="reviews-title">
       <h2 id="reviews-title" class="text-xl font-bold text-heading">
-        Avaliações
+        {{ tt('Avaliações') }}
         <span v-if="reviews.average" class="ml-2 text-base font-semibold text-ink-soft">
           <span class="text-accent-500" aria-hidden="true">★</span> {{ reviews.average.toFixed(1) }} ({{ reviews.count }})
         </span>
       </h2>
       <form v-if="myReview?.can_review" class="card mt-3 space-y-3 p-4" @submit.prevent="submitReview">
         <p class="font-semibold">{{ myReview.rating ? 'Sua avaliação' : 'Você participou: avalie o evento' }}</p>
-        <div class="flex gap-1" role="radiogroup" aria-label="Nota">
+        <div class="flex gap-1" role="radiogroup" :aria-label="tt('Nota')">
           <button
             v-for="n in 5" :key="n" type="button" role="radio" :aria-checked="reviewForm.rating === n"
             :aria-label="`${n} estrela${n > 1 ? 's' : ''}`"
@@ -909,11 +910,11 @@ onMounted(load)
             @click="reviewForm.rating = n"
           >★</button>
         </div>
-        <textarea v-model="reviewForm.comment" class="input" rows="3" maxlength="500" placeholder="Conte como foi (opcional)" aria-label="Comentário" />
+        <textarea v-model="reviewForm.comment" class="input" rows="3" maxlength="500" :placeholder="tt('Conte como foi (opcional)')" :aria-label="tt('Comentário')" />
         <ErrorMessage v-if="reviewError" :message="reviewError" />
         <div class="flex gap-2">
-          <button class="btn-primary" :disabled="reviewBusy">Salvar avaliação</button>
-          <button v-if="myReview.rating" type="button" class="btn-secondary" :disabled="reviewBusy" @click="removeReview">Remover</button>
+          <button class="btn-primary" :disabled="reviewBusy">{{ tt('Salvar avaliação') }}</button>
+          <button v-if="myReview.rating" type="button" class="btn-secondary" :disabled="reviewBusy" @click="removeReview">{{ tt('Remover') }}</button>
         </div>
       </form>
       <ul class="mt-3 space-y-3">
@@ -926,7 +927,7 @@ onMounted(load)
     </section>
 
     <section v-if="sponsors.length || isOwner" class="mt-10" aria-labelledby="sponsors-title">
-      <h2 id="sponsors-title" class="text-xl font-bold text-heading">Patrocinadores</h2>
+      <h2 id="sponsors-title" class="text-xl font-bold text-heading">{{ tt('Patrocinadores') }}</h2>
       <ul class="mt-3 flex flex-wrap gap-3">
         <li v-for="s in sponsors" :key="s.id" class="card flex flex-col items-center gap-1 p-3">
           <a v-if="s.url" :href="s.url" target="_blank" rel="noopener sponsored" :title="s.name">
@@ -934,22 +935,22 @@ onMounted(load)
           </a>
           <img v-else :src="s.logo" :alt="s.name" class="h-16 w-32 rounded object-contain" loading="lazy" />
           <span class="text-xs text-ink-soft">{{ s.name }}</span>
-          <button v-if="isOwner" type="button" class="text-xs text-red-600 underline" @click="removeSponsor(s)">Remover</button>
+          <button v-if="isOwner" type="button" class="text-xs text-red-600 underline" @click="removeSponsor(s)">{{ tt('Remover') }}</button>
         </li>
       </ul>
       <form v-if="isOwner" class="card mt-3 grid gap-2 p-4 sm:grid-cols-2" @submit.prevent="addSponsor">
-        <input v-model="sponsorForm.name" class="input" maxlength="80" placeholder="Nome do patrocinador" aria-label="Nome do patrocinador" />
-        <input v-model="sponsorForm.url" class="input" maxlength="300" placeholder="Link (https://...) opcional" aria-label="Link do patrocinador" />
+        <input v-model="sponsorForm.name" class="input" maxlength="80" :placeholder="tt('Nome do patrocinador')" :aria-label="tt('Nome do patrocinador')" />
+        <input v-model="sponsorForm.url" class="input" maxlength="300" :placeholder="tt('Link (https://...) opcional')" :aria-label="tt('Link do patrocinador')" />
         <label class="flex flex-col gap-1 text-sm sm:col-span-2">
-          <span class="font-semibold text-heading">Logo do patrocinador <span class="font-normal text-ink-mute">(imagem JPG, PNG ou WebP, até 5 MB; aparece na página do evento)</span></span>
+          <span class="font-semibold text-heading">{{ tt('Logo do patrocinador') }} <span class="font-normal text-ink-mute">{{ tt('(imagem JPG, PNG ou WebP, até 5 MB; aparece na página do evento)') }}</span></span>
           <input type="file" accept="image/jpeg,image/png,image/webp" class="input !p-2" @change="sponsorFile = pickFile($event)" />
         </label>
-        <button type="submit" class="btn-secondary" :disabled="extrasBusy">Adicionar patrocinador</button>
+        <button type="submit" class="btn-secondary" :disabled="extrasBusy">{{ tt('Adicionar patrocinador') }}</button>
       </form>
     </section>
 
     <section v-if="results.length || isOwner" class="mt-10" aria-labelledby="results-title">
-      <h2 id="results-title" class="text-xl font-bold text-heading">Resultado</h2>
+      <h2 id="results-title" class="text-xl font-bold text-heading">{{ tt('Resultado') }}</h2>
       <ol v-if="results.length" class="card mt-3 divide-y divide-line">
         <li v-for="r in results" :key="r.position" class="flex items-center justify-between gap-3 px-4 py-2 text-sm">
           <span><strong class="mr-2 text-heading">{{ r.position }}º</strong>{{ r.name }}</span>
@@ -957,18 +958,18 @@ onMounted(load)
         </li>
       </ol>
       <form v-if="isOwner" class="card mt-3 space-y-2 p-4" @submit.prevent="saveResults">
-        <label class="label" for="results-text">Classificação (um por linha, na ordem de chegada; use "Nome | tempo ou pontos")</label>
+        <label class="label" for="results-text">{{ tt('Classificação (um por linha, na ordem de chegada; use "Nome | tempo ou pontos")') }}</label>
         <textarea id="results-text" v-model="resultsText" class="input min-h-28" maxlength="40000" />
-        <button type="submit" class="btn-secondary" :disabled="extrasBusy">Salvar resultado</button>
+        <button type="submit" class="btn-secondary" :disabled="extrasBusy">{{ tt('Salvar resultado') }}</button>
       </form>
     </section>
 
     <section v-if="photos.length || (event && hasStarted(event.starts_at))" class="mt-10" aria-labelledby="gallery-title">
-      <h2 id="gallery-title" class="text-xl font-bold text-heading">Fotos do evento</h2>
+      <h2 id="gallery-title" class="text-xl font-bold text-heading">{{ tt('Fotos do evento') }}</h2>
       <div v-if="event && hasStarted(event.starts_at)" class="mt-2 flex flex-wrap items-center gap-3 text-sm text-ink-soft">
-        <span>Quem fez check-in pode enviar fotos (o organizador aprova antes de aparecerem).</span>
+        <span>{{ tt('Quem fez check-in pode enviar fotos (o organizador aprova antes de aparecerem).') }}</span>
         <label class="btn-secondary cursor-pointer !px-4 !py-2">
-          Enviar foto
+          {{ tt('Enviar foto') }}
           <input type="file" class="sr-only" accept="image/jpeg,image/png,image/webp" @change="uploadPhoto" />
         </label>
       </div>
@@ -978,31 +979,31 @@ onMounted(load)
         <h3 class="font-bold text-heading">Aguardando sua aprovação ({{ pendingPhotos.length }})</h3>
         <ul class="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           <li v-for="p in pendingPhotos" :key="p.id" class="space-y-1">
-            <img :src="p.path" alt="Foto pendente" class="aspect-[4/3] w-full rounded-xl object-cover" loading="lazy" />
-            <p v-if="p.flagged" class="text-xs font-semibold text-danger">O robô marcou esta foto para revisão</p>
+            <img :src="p.path" :alt="tt('Foto pendente')" class="aspect-[4/3] w-full rounded-xl object-cover" loading="lazy" />
+            <p v-if="p.flagged" class="text-xs font-semibold text-danger">{{ tt('O robô marcou esta foto para revisão') }}</p>
             <div class="flex gap-1">
-              <button type="button" class="btn-primary !px-3 !py-1 text-xs" :disabled="extrasBusy" @click="moderate(p, 'approve')">Aprovar</button>
-              <button type="button" class="btn-secondary !px-3 !py-1 text-xs" :disabled="extrasBusy" @click="moderate(p, 'reject')">Recusar</button>
+              <button type="button" class="btn-primary !px-3 !py-1 text-xs" :disabled="extrasBusy" @click="moderate(p, 'approve')">{{ tt('Aprovar') }}</button>
+              <button type="button" class="btn-secondary !px-3 !py-1 text-xs" :disabled="extrasBusy" @click="moderate(p, 'reject')">{{ tt('Recusar') }}</button>
             </div>
           </li>
         </ul>
       </div>
       <ul class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         <li v-for="p in photos" :key="p.id" class="relative">
-          <img :src="p.path" alt="Foto do evento" class="aspect-[4/3] w-full rounded-xl object-cover" loading="lazy" />
+          <img :src="p.path" :alt="tt('Foto do evento')" class="aspect-[4/3] w-full rounded-xl object-cover" loading="lazy" />
           <button
             v-if="isOwner || auth.user?.id === p.user_id"
             type="button"
             class="absolute right-1 top-1 rounded-full bg-black/60 px-2 py-0.5 text-xs text-white"
-            aria-label="Remover foto"
+            :aria-label="tt('Remover foto')"
             @click="removePhoto(p)"
           >✕</button>
           <button
             v-else
             type="button"
             class="absolute right-1 top-1 rounded-full bg-black/60 px-2 py-0.5 text-xs text-white"
-            aria-label="Denunciar foto"
-            title="Denunciar foto"
+            :aria-label="tt('Denunciar foto')"
+            :title="tt('Denunciar foto')"
             @click="reportPhoto(p)"
           >⚑</button>
         </li>
@@ -1010,37 +1011,37 @@ onMounted(load)
     </section>
 
     <section class="mt-10" aria-labelledby="qa-title">
-      <h2 id="qa-title" class="text-xl font-bold text-heading">Perguntas e respostas</h2>
+      <h2 id="qa-title" class="text-xl font-bold text-heading">{{ tt('Perguntas e respostas') }}</h2>
       <form class="card mt-3 flex flex-wrap gap-2 p-4" @submit.prevent="askQuestion">
         <input
           v-model="newQuestion"
           class="input flex-1"
           maxlength="300"
-          placeholder="Tire sua dúvida sobre o evento"
-          aria-label="Sua pergunta"
+          :placeholder="tt('Tire sua dúvida sobre o evento')"
+          :aria-label="tt('Sua pergunta')"
         />
-        <button type="submit" class="btn-primary" :disabled="askBusy || !newQuestion.trim()">Perguntar</button>
+        <button type="submit" class="btn-primary" :disabled="askBusy || !newQuestion.trim()">{{ tt('Perguntar') }}</button>
       </form>
       <ErrorMessage v-if="askError" :message="askError" class="mt-2" />
-      <p v-if="questions.length === 0" class="mt-3 text-sm text-ink-mute">Nenhuma pergunta ainda. Seja o primeiro a perguntar.</p>
+      <p v-if="questions.length === 0" class="mt-3 text-sm text-ink-mute">{{ tt('Nenhuma pergunta ainda. Seja o primeiro a perguntar.') }}</p>
       <ul class="mt-3 space-y-3">
         <li v-for="q in questions" :key="q.id" class="card p-4">
           <p class="font-medium text-heading">{{ q.question }}</p>
-          <p class="text-xs text-ink-mute">{{ q.asker_name }} · {{ formatDateTime(q.created_at) }}</p>
+          <p class="text-xs text-ink-mute"><RouterLink :to="{ name: 'public-profile', params: { id: q.user_id } }" class="hover:underline">{{ q.asker_name }}</RouterLink> · {{ formatDateTime(q.created_at) }}</p>
           <p v-if="q.answer" class="mt-2 rounded-xl bg-sunken p-3 text-sm text-ink-soft">
-            <strong>Resposta do organizador:</strong> {{ q.answer }}
+            <strong>{{ tt('Resposta do organizador:') }}</strong> {{ q.answer }}
           </p>
           <form v-else-if="isOwner" class="mt-2 flex flex-wrap gap-2" @submit.prevent="sendAnswer(q)">
-            <input v-model="answerDrafts[q.id]" class="input flex-1" maxlength="1000" placeholder="Responder…" />
-            <button type="submit" class="btn-secondary" :disabled="answerBusy === q.id">Responder</button>
+            <input v-model="answerDrafts[q.id]" class="input flex-1" maxlength="1000" :placeholder="tt('Responder…')" />
+            <button type="submit" class="btn-secondary" :disabled="answerBusy === q.id">{{ tt('Responder') }}</button>
           </form>
         </li>
       </ul>
     </section>
 
     <section v-if="isOwner" id="gerenciar" class="card mt-10 scroll-mt-20 space-y-4 p-5">
-      <h2 class="text-lg font-bold">Gerenciar evento</h2>
-      <div class="flex gap-2 border-b border-line pb-3" role="tablist" aria-label="Gerenciar evento">
+      <h2 class="text-lg font-bold">{{ tt('Gerenciar evento') }}</h2>
+      <div class="flex gap-2 border-b border-line pb-3" role="tablist" :aria-label="tt('Gerenciar evento')">
         <button
           v-for="t in ([['ingressos', 'Ingressos'], ['cupons', 'Cupons de desconto']] as const)"
           :key="t[0]"
@@ -1054,24 +1055,24 @@ onMounted(load)
       </div>
       <form v-show="manageTab === 'ingressos'" class="grid gap-3 sm:grid-cols-4" @submit.prevent="addTicket">
         <div class="sm:col-span-2">
-          <label class="label" for="t-name">Novo ingresso</label>
+          <label class="label" for="t-name">{{ tt('Novo ingresso') }}</label>
           <input id="t-name" v-model="newTicket.name" class="input" maxlength="30" placeholder="Inteira" required />
         </div>
         <div>
-          <label class="label" for="t-value">Valor (R$)</label>
+          <label class="label" for="t-value">{{ tt('Valor (R$)') }}</label>
           <input id="t-value" v-model.number="newTicket.value" class="input" type="number" min="0" step="0.01" required />
         </div>
         <div>
-          <label class="label" for="t-qty">Quantidade</label>
+          <label class="label" for="t-qty">{{ tt('Quantidade') }}</label>
           <input id="t-qty" v-model.number="newTicket.quantity" class="input" type="number" min="1" max="100000" required />
         </div>
-        <button class="btn-primary sm:col-span-4 sm:w-fit" :disabled="savingTicket">Adicionar ingresso</button>
+        <button class="btn-primary sm:col-span-4 sm:w-fit" :disabled="savingTicket">{{ tt('Adicionar ingresso') }}</button>
       </form>
       <div v-show="manageTab === 'cupons'">
-        <h3 class="font-bold text-heading">Cupons de desconto</h3>
+        <h3 class="font-bold text-heading">{{ tt('Cupons de desconto') }}</h3>
         <p class="mt-1 text-xs text-ink-mute">Crie um código com desconto percentual ou em R$ para divulgar aos participantes.</p>
         <form class="mt-2 grid gap-3 sm:grid-cols-6" @submit.prevent="addCoupon">
-          <input v-model="couponForm.code" class="input uppercase" maxlength="20" placeholder="CÓDIGO" aria-label="Código" required />
+          <input v-model="couponForm.code" class="input uppercase" maxlength="20" :placeholder="tt('CÓDIGO')" :aria-label="tt('Código')" required />
           <select v-model="couponForm.kind" class="input" aria-label="Tipo de desconto">
             <option value="percent">% desconto</option>
             <option value="amount">R$ desconto</option>
@@ -1101,8 +1102,8 @@ onMounted(load)
           />
           <input v-model.number="couponForm.max_uses" class="input" type="number" min="1" placeholder="Usos no total (ilimitado)" aria-label="Limite de usos" />
           <input v-model.number="couponForm.max_uses_per_user" class="input" type="number" min="1" placeholder="Usos por pessoa (ilimitado)" aria-label="Limite de usos por pessoa" />
-          <input v-model="couponForm.expires" class="input" type="datetime-local" aria-label="Validade" title="Validade (opcional)" />
-          <button class="btn-primary">Criar cupom</button>
+          <input v-model="couponForm.expires" class="input" type="datetime-local" :aria-label="tt('Validade')" :title="tt('Validade (opcional)')" />
+          <button class="btn-primary">{{ tt('Criar cupom') }}</button>
         </form>
         <ErrorMessage v-if="couponError" :message="couponError" class="mt-2" />
         <ul v-if="coupons.length" class="mt-3 space-y-1 text-sm">
@@ -1113,17 +1114,17 @@ onMounted(load)
               <template v-if="c.max_uses_per_user"> · até {{ c.max_uses_per_user }} por pessoa</template>
               <template v-if="c.expires_at"> · até {{ formatDateTime(c.expires_at) }}</template>
             </span>
-            <button v-if="c.active" type="button" class="underline text-ink-soft" @click="disableCoupon(c)">Desativar</button>
+            <button v-if="c.active" type="button" class="underline text-ink-soft" @click="disableCoupon(c)">{{ tt('Desativar') }}</button>
           </li>
         </ul>
       </div>
       <form v-if="repeat.open" class="grid gap-3 rounded-xl border border-line p-4 sm:grid-cols-3" @submit.prevent="repeatEvent">
         <div>
-          <label class="label" for="r-freq">Frequência</label>
+          <label class="label" for="r-freq">{{ tt('Frequência') }}</label>
           <select id="r-freq" v-model="repeat.frequency" class="input">
-            <option value="semanal">Toda semana</option>
-            <option value="quinzenal">A cada 2 semanas</option>
-            <option value="mensal">Todo mês</option>
+            <option value="semanal">{{ tt('Toda semana') }}</option>
+            <option value="quinzenal">{{ tt('A cada 2 semanas') }}</option>
+            <option value="mensal">{{ tt('Todo mês') }}</option>
           </select>
         </div>
         <div>
@@ -1137,12 +1138,12 @@ onMounted(load)
         </p>
       </form>
       <div class="flex flex-wrap items-center gap-2 border-t border-line pt-4">
-        <RouterLink :to="{ name: 'event-edit', params: { id: event.id } }" class="btn-primary">Editar evento</RouterLink>
-        <button type="button" class="btn-secondary" @click="repeat.open = !repeat.open">Repetir evento</button>
+        <RouterLink :to="{ name: 'event-edit', params: { id: event.id } }" class="btn-primary">{{ tt('Editar evento') }}</RouterLink>
+        <button type="button" class="btn-secondary" @click="repeat.open = !repeat.open">{{ tt('Repetir evento') }}</button>
         <button type="button" class="btn-secondary" :disabled="cloning" @click="cloneEvent">
           {{ cloning ? 'Clonando…' : 'Clonar evento' }}
         </button>
-        <button class="btn-danger ml-auto" @click="removeEvent">Desativar evento</button>
+        <button class="btn-danger ml-auto" @click="removeEvent">{{ tt('Desativar evento') }}</button>
       </div>
       <p v-if="repeatMsg" role="status" class="rounded-xl bg-brand-soft px-4 py-3 text-sm font-medium text-heading">{{ repeatMsg }}</p>
     </section>
@@ -1150,21 +1151,21 @@ onMounted(load)
     <section v-if="!isOwner" class="mt-10 border-t border-line pt-6">
       <p v-if="reportMsg" role="status" class="rounded-xl bg-brand-soft px-3 py-2 text-sm font-medium text-heading">{{ reportMsg }}</p>
       <template v-else>
-        <button type="button" class="text-sm text-ink-soft underline hover:text-heading" @click="startReport">Denunciar este evento</button>
+        <button type="button" class="text-sm text-ink-soft underline hover:text-heading" @click="startReport">{{ tt('Denunciar este evento') }}</button>
         <form v-if="reporting" class="card mt-4 max-w-lg space-y-3 p-5" @submit.prevent="sendReport">
           <ErrorMessage v-if="reportError" :message="reportError" />
           <div>
-            <label class="label" for="rp-reason">Motivo</label>
+            <label class="label" for="rp-reason">{{ tt('Motivo') }}</label>
             <select id="rp-reason" v-model="report.reason" class="input">
-              <option value="enganoso">Informações enganosas</option>
-              <option value="ilegal">Conteúdo ilegal</option>
-              <option value="ofensivo">Conteúdo ofensivo</option>
-              <option value="spam">Spam</option>
-              <option value="outro">Outro</option>
+              <option value="enganoso">{{ tt('Informações enganosas') }}</option>
+              <option value="ilegal">{{ tt('Conteúdo ilegal') }}</option>
+              <option value="ofensivo">{{ tt('Conteúdo ofensivo') }}</option>
+              <option value="spam">{{ tt('Spam') }}</option>
+              <option value="outro">{{ tt('Outro') }}</option>
             </select>
           </div>
           <div>
-            <label class="label" for="rp-details">Detalhes (opcional)</label>
+            <label class="label" for="rp-details">{{ tt('Detalhes (opcional)') }}</label>
             <textarea id="rp-details" v-model="report.details" class="input" rows="3" maxlength="500" />
           </div>
           <button class="btn-primary" :disabled="reportBusy">{{ reportBusy ? 'Enviando…' : 'Enviar denúncia' }}</button>
@@ -1179,11 +1180,11 @@ onMounted(load)
     >
       <span class="text-sm font-bold">
         <template v-if="Math.min(...tickets.map((t) => Number(t.value))) > 0">
-          <span class="text-xs font-medium text-ink-mute">a partir de </span>{{ formatMoney(Math.min(...tickets.map((t) => Number(t.value)))) }}
+          <span class="text-xs font-medium text-ink-mute">{{ tt('a partir de') }} </span>{{ formatMoney(Math.min(...tickets.map((t) => Number(t.value)))) }}
         </template>
-        <template v-else>Grátis</template>
+        <template v-else>{{ tt('Grátis') }}</template>
       </span>
-      <a href="#ingressos" class="btn-primary !px-6 !py-3 !text-base">Ver ingressos</a>
+      <a href="#ingressos" class="btn-primary !px-6 !py-3 !text-base">{{ tt('Ver ingressos') }}</a>
     </div>
   </article>
 </template>

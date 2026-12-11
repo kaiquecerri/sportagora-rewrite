@@ -1,6 +1,7 @@
 // Tradução leve (sem biblioteca): português é o padrão e a referência.
 // Texto sem tradução cai no português, então dá para traduzir a tela aos poucos.
 import { ref } from 'vue'
+import { textEn, textEs } from './i18n.text'
 
 export type Locale = 'pt' | 'en' | 'es'
 export const LOCALES: { code: Locale; label: string }[] = [
@@ -217,4 +218,10 @@ export function setLocale(next: Locale) {
 export function t(key: MessageKey, params?: Record<string, string | number>): string {
   const text: string = dictionaries[locale.value][key] ?? pt[key]
   return params ? text.replace(/\{(\w+)\}/g, (m, k: string) => String(params[k] ?? m)) : text
+}
+
+/** Traduz uma frase pelo próprio texto em português (ver i18n.text.ts). Sem tradução, devolve o original. */
+export function tt(text: string): string {
+  if (locale.value === 'pt') return text
+  return (locale.value === 'en' ? textEn : textEs)[text] ?? text
 }

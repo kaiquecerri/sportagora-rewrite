@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tt } from '@/lib/i18n'
 import { onMounted, reactive, ref } from 'vue'
 import ProfileShowcase from '@/components/ProfileShowcase.vue'
 import { api, type ReferralInfo } from '@/api'
@@ -198,7 +199,7 @@ async function remove(field: 'icon' | 'banner') {
       <div class="px-6 pb-6">
         <UserAvatar
           :icon="auth.user.icon"
-          alt="Foto de perfil"
+          :alt="tt('Foto de perfil')"
           class="-mt-14 block h-28 w-28 ring-4 ring-surface"
         />
         <h1 class="mt-3 text-2xl font-extrabold text-heading">{{ auth.user.name }}</h1>
@@ -221,12 +222,12 @@ async function remove(field: 'icon' | 'banner') {
 
     <div v-if="tab === 'perfil'">
       <p class="mt-4 text-sm text-ink-soft">
-        É assim que as outras pessoas veem você:
-        <RouterLink :to="{ name: 'public-profile', params: { id: auth.user.id } }" class="font-semibold text-heading underline">abrir meu perfil público</RouterLink>
+        {{ tt('É assim que as outras pessoas veem você:') }}
+        <RouterLink :to="{ name: 'public-profile', params: { id: auth.user.id } }" class="font-semibold text-heading underline">{{ tt('abrir meu perfil público') }}</RouterLink>
       </p>
       <ProfileShowcase :user-id="auth.user.id">
         <section class="card mt-6 space-y-3 p-6">
-          <h2 class="text-lg font-bold">🎁 Indique e ganhe</h2>
+          <h2 class="text-lg font-bold">{{ tt('🎁 Indique e ganhe') }}</h2>
           <p class="text-sm text-ink-soft">
             Compartilhe seu link. Quando um amigo se cadastra e paga o primeiro ingresso, vocês dois ganham
             <strong>R$ 10</strong> de crédito para usar em qualquer ingresso pago.
@@ -243,7 +244,7 @@ async function remove(field: 'icon' | 'banner') {
 
     <template v-else>
     <div v-if="!auth.canOrganize" class="card mt-6 border-l-8 border-accent-400 p-6">
-      <h2 class="text-lg font-bold text-heading">Quer criar seus próprios eventos?</h2>
+      <h2 class="text-lg font-bold text-heading">{{ tt('Quer criar seus próprios eventos?') }}</h2>
       <p class="mt-1 text-sm text-ink-soft">
         Vire organizador para publicar eventos, definir ingressos e acompanhar as inscrições. Por enquanto é gratuito
         e vale na hora.
@@ -254,7 +255,7 @@ async function remove(field: 'icon' | 'banner') {
       </button>
     </div>
     <p v-else-if="auth.user.permission === 'organizador'" class="mt-6 rounded-2xl bg-surface p-4 text-sm text-ink-soft shadow-md">
-      Você é organizador: já pode <RouterLink :to="{ name: 'event-new' }" class="font-semibold text-heading underline">criar eventos</RouterLink>.
+      Você é organizador: já pode <RouterLink :to="{ name: 'event-new' }" class="font-semibold text-heading underline">{{ tt('criar eventos') }}</RouterLink>.
     </p>
 
     <nav class="mt-6 flex flex-wrap gap-2 text-sm font-semibold" aria-label="Seções do perfil">
@@ -262,9 +263,9 @@ async function remove(field: 'icon' | 'banner') {
     </nav>
 
     <div id="perfil" class="card mt-4 scroll-mt-20 space-y-6 p-6">
-      <h2 class="text-lg font-bold">Personalizar perfil</h2>
+      <h2 class="text-lg font-bold">{{ tt('Personalizar perfil') }}</h2>
       <ImageUpload
-        label="Foto de perfil"
+        :label="tt('Foto de perfil')"
         :src="avatarSrc(auth.user.icon)"
         :removable="!!auth.user.icon"
         round
@@ -275,7 +276,7 @@ async function remove(field: 'icon' | 'banner') {
         :remove="() => remove('icon')"
       />
       <ImageUpload
-        label="Banner"
+        :label="tt('Banner')"
         :src="auth.user.banner"
         :removable="!!auth.user.banner"
         :aspect="4"
@@ -284,39 +285,39 @@ async function remove(field: 'icon' | 'banner') {
         :upload="(f) => upload('banner', f)"
         :remove="() => remove('banner')"
       />
-      <p class="text-xs text-ink-mute">JPEG, PNG ou WebP, até 5 MB. A imagem é recortada e otimizada automaticamente.</p>
+      <p class="text-xs text-ink-mute">{{ tt('JPEG, PNG ou WebP, até 5 MB. A imagem é recortada e otimizada automaticamente.') }}</p>
     </div>
 
     <form id="dados" class="card mt-6 scroll-mt-20 space-y-4 p-6" @submit.prevent="saveProfile">
-      <h2 class="text-lg font-bold">Dados pessoais</h2>
+      <h2 class="text-lg font-bold">{{ tt('Dados pessoais') }}</h2>
       <ErrorMessage v-if="profileError" :message="profileError" />
       <p v-if="profileMsg" role="status" class="rounded-xl bg-brand-soft px-3 py-2 text-sm font-medium text-heading">{{ profileMsg }}</p>
       <div>
-        <label class="label" for="p-name">Nome</label>
+        <label class="label" for="p-name">{{ tt('Nome') }}</label>
         <input id="p-name" v-model="profile.name" class="input" minlength="3" maxlength="60" required />
       </div>
       <div>
-        <p class="label">E-mail</p>
-        <p class="text-sm text-ink-soft">{{ auth.user.email }} <span class="text-ink-mute">(para trocar, use o cartão abaixo)</span></p>
+        <p class="label">{{ tt('E-mail') }}</p>
+        <p class="text-sm text-ink-soft">{{ auth.user.email }} <span class="text-ink-mute">{{ tt('(para trocar, use o cartão abaixo)') }}</span></p>
       </div>
       <div>
-        <label class="label" for="p-birth">Data de nascimento</label>
+        <label class="label" for="p-birth">{{ tt('Data de nascimento') }}</label>
         <input id="p-birth" v-model="profile.birthDate" class="input sm:max-w-56" type="date" :max="maxBirth" />
       </div>
       <button class="btn-primary" :disabled="profileBusy">{{ profileBusy ? 'Salvando…' : 'Salvar dados' }}</button>
     </form>
 
     <form id="email" class="card mt-6 scroll-mt-20 space-y-4 p-6" @submit.prevent="requestEmailChange">
-      <h2 class="text-lg font-bold">Alterar e-mail</h2>
+      <h2 class="text-lg font-bold">{{ tt('Alterar e-mail') }}</h2>
       <ErrorMessage v-if="mailError" :message="mailError" />
       <p v-if="mailMsg" role="status" class="rounded-xl bg-brand-soft px-3 py-2 text-sm font-medium text-heading">{{ mailMsg }}</p>
       <div class="grid gap-4 sm:grid-cols-2">
         <div>
-          <label class="label" for="m-new">Novo e-mail</label>
+          <label class="label" for="m-new">{{ tt('Novo e-mail') }}</label>
           <input id="m-new" v-model="mail.next" class="input" type="email" autocomplete="email" required />
         </div>
         <div>
-          <label class="label" for="m-pw">Sua senha</label>
+          <label class="label" for="m-pw">{{ tt('Sua senha') }}</label>
           <input id="m-pw" v-model="mail.password" class="input" type="password" autocomplete="current-password" required />
         </div>
       </div>
@@ -325,20 +326,20 @@ async function remove(field: 'icon' | 'banner') {
     </form>
 
     <form id="senha" class="card mt-6 scroll-mt-20 space-y-4 p-6" @submit.prevent="savePassword">
-      <h2 class="text-lg font-bold">Alterar senha</h2>
+      <h2 class="text-lg font-bold">{{ tt('Alterar senha') }}</h2>
       <ErrorMessage v-if="pwError" :message="pwError" />
       <p v-if="pwMsg" role="status" class="rounded-xl bg-brand-soft px-3 py-2 text-sm font-medium text-heading">{{ pwMsg }}</p>
       <div>
-        <label class="label" for="pw-current">Senha atual</label>
+        <label class="label" for="pw-current">{{ tt('Senha atual') }}</label>
         <input id="pw-current" v-model="pw.current" class="input" type="password" autocomplete="current-password" required />
       </div>
       <div class="grid gap-4 sm:grid-cols-2">
         <div>
-          <label class="label" for="pw-new">Nova senha</label>
+          <label class="label" for="pw-new">{{ tt('Nova senha') }}</label>
           <input id="pw-new" v-model="pw.next" class="input" type="password" autocomplete="new-password" minlength="8" maxlength="128" required />
         </div>
         <div>
-          <label class="label" for="pw-confirm">Confirmar nova senha</label>
+          <label class="label" for="pw-confirm">{{ tt('Confirmar nova senha') }}</label>
           <input id="pw-confirm" v-model="pw.confirm" class="input" type="password" autocomplete="new-password" minlength="8" maxlength="128" required />
         </div>
       </div>
@@ -347,17 +348,17 @@ async function remove(field: 'icon' | 'banner') {
     </form>
 
     <section id="privacidade" class="card mt-6 scroll-mt-20 space-y-4 p-6">
-      <h2 class="text-lg font-bold">Seus dados e privacidade</h2>
+      <h2 class="text-lg font-bold">{{ tt('Seus dados e privacidade') }}</h2>
       <p class="text-sm text-ink-soft">
         Você pode baixar uma cópia dos seus dados ou excluir a conta. Veja a
-        <RouterLink :to="{ name: 'privacy' }" class="font-semibold text-heading underline">Política de privacidade</RouterLink>.
+        <RouterLink :to="{ name: 'privacy' }" class="font-semibold text-heading underline">{{ tt('Política de privacidade') }}</RouterLink>.
       </p>
       <ErrorMessage v-if="lgpdError" :message="lgpdError" />
-      <button type="button" class="btn-secondary" :disabled="lgpdBusy" @click="downloadData">Baixar meus dados (JSON)</button>
+      <button type="button" class="btn-secondary" :disabled="lgpdBusy" @click="downloadData">{{ tt('Baixar meus dados (JSON)') }}</button>
       <form class="space-y-3 border-t border-line pt-4" @submit.prevent="deleteAccount">
-        <label class="label" for="del-pw">Para excluir a conta, confirme sua senha</label>
+        <label class="label" for="del-pw">{{ tt('Para excluir a conta, confirme sua senha') }}</label>
         <input id="del-pw" v-model="deletePassword" class="input sm:max-w-sm" type="password" autocomplete="current-password" required />
-        <div><button class="btn-danger" :disabled="lgpdBusy">Excluir minha conta</button></div>
+        <div><button class="btn-danger" :disabled="lgpdBusy">{{ tt('Excluir minha conta') }}</button></div>
       </form>
     </section>
     </template>

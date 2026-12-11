@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tt } from '@/lib/i18n'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { api } from '@/api'
@@ -26,14 +27,14 @@ async function approve() {
 
 <template>
   <section class="mx-auto max-w-md text-center">
-    <h1 class="text-2xl font-extrabold text-heading">Pagamento de teste</h1>
+    <h1 class="text-2xl font-extrabold text-heading">{{ tt('Pagamento de teste') }}</h1>
     <p class="mt-2 text-sm text-ink-soft">
-      Esta é uma página simulada para desenvolvimento. Nenhum dinheiro é cobrado.
+      {{ tt('Esta é uma página simulada para desenvolvimento. Nenhum dinheiro é cobrado.') }}
     </p>
     <ErrorMessage v-if="error" :message="error" class="mt-4" />
     <div class="mt-6 flex flex-col gap-3">
-      <button class="btn-primary" :disabled="busy" @click="approve">Aprovar pagamento (simulado)</button>
-      <button class="btn-secondary" @click="router.push({ name: 'my-registrations' })">Voltar sem pagar</button>
+      <button class="btn-primary" :disabled="busy" @click="approve">{{ tt('Aprovar pagamento (simulado)') }}</button>
+      <button class="btn-secondary" @click="router.push({ name: 'my-registrations' })">{{ tt('Voltar sem pagar') }}</button>
     </div>
   </section>
 </template>

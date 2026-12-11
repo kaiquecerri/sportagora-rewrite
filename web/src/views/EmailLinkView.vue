@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tt } from '@/lib/i18n'
 import { onMounted, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { api } from '@/api'
@@ -34,14 +35,14 @@ onMounted(async () => {
 <template>
   <AuthLayout :title="texts[kind].title" switch-text="Ir para o login" :switch-to="{ name: 'login' }">
     <div class="mx-auto mt-8 max-w-sm text-center">
-      <p v-if="state === 'loading'" class="text-ink-soft">Confirmando…</p>
+      <p v-if="state === 'loading'" class="text-ink-soft">{{ tt('Confirmando…') }}</p>
       <p v-else-if="state === 'ok'" role="status" class="rounded-xl bg-brand-soft px-4 py-3 text-sm font-medium text-heading">
         {{ texts[kind].ok }}
       </p>
       <template v-else>
         <ErrorMessage :message="error" />
         <RouterLink v-if="kind === 'verify'" :to="{ name: 'login' }" class="mt-4 inline-block font-semibold text-heading hover:underline">
-          Entre para pedir um novo link
+          {{ tt('Entre para pedir um novo link') }}
         </RouterLink>
       </template>
     </div>

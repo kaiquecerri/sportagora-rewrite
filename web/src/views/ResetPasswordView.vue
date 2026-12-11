@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tt } from '@/lib/i18n'
 import { ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { api } from '@/api'
@@ -34,10 +35,10 @@ async function submit() {
 </script>
 
 <template>
-  <AuthLayout title="Nova senha" switch-text="Voltar para o login" :switch-to="{ name: 'login' }">
+  <AuthLayout :title="tt('Nova senha')" switch-text="Voltar para o login" :switch-to="{ name: 'login' }">
     <div v-if="!token" class="mx-auto mt-8 max-w-sm text-center">
       <ErrorMessage message="Link incompleto. Peça um novo para redefinir a senha." />
-      <RouterLink :to="{ name: 'forgot-password' }" class="mt-4 inline-block font-semibold text-heading hover:underline">Pedir novo link</RouterLink>
+      <RouterLink :to="{ name: 'forgot-password' }" class="mt-4 inline-block font-semibold text-heading hover:underline">{{ tt('Pedir novo link') }}</RouterLink>
     </div>
     <form v-else class="mx-auto max-w-sm" @submit.prevent="submit">
       <ErrorMessage v-if="error" :message="error" class="mt-6" />
@@ -46,8 +47,8 @@ async function submit() {
           v-model="password"
           class="auth-input pr-20"
           :type="showPassword ? 'text' : 'password'"
-          placeholder="Nova senha (mínimo 8 caracteres)"
-          aria-label="Nova senha"
+          :placeholder="tt('Nova senha (mínimo 8 caracteres)')"
+          :aria-label="tt('Nova senha')"
           autocomplete="new-password"
           minlength="8"
           maxlength="128"
@@ -66,14 +67,14 @@ async function submit() {
         v-model="confirm"
         class="auth-input"
         :type="showPassword ? 'text' : 'password'"
-        placeholder="Confirmar nova senha"
-        aria-label="Confirmar nova senha"
+        :placeholder="tt('Confirmar nova senha')"
+        :aria-label="tt('Confirmar nova senha')"
         autocomplete="new-password"
         minlength="8"
         maxlength="128"
         required
       />
-      <p class="mt-2 text-xs text-ink-mute">Evite senhas comuns ou parecidas com seu e-mail.</p>
+      <p class="mt-2 text-xs text-ink-mute">{{ tt('Evite senhas comuns ou parecidas com seu e-mail.') }}</p>
       <button
         class="mt-8 w-full rounded-2xl bg-brand-500 py-3.5 text-base font-semibold text-white transition hover:bg-brand-700 disabled:opacity-60"
         :disabled="loading"

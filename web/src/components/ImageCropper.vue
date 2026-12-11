@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tt } from '@/lib/i18n'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 const props = defineProps<{
@@ -111,10 +112,10 @@ onBeforeUnmount(() => URL.revokeObjectURL(src))
 
 <template>
   <Teleport to="body">
-    <div class="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-label="Ajustar imagem">
+    <div class="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4" role="dialog" aria-modal="true" :aria-label="tt('Ajustar imagem')">
       <div class="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-2xl bg-surface p-4 shadow-2xl sm:p-5">
-        <h2 class="text-lg font-bold text-heading">Ajuste o enquadramento</h2>
-        <p class="mt-1 text-sm text-ink-soft">Arraste a imagem para posicionar e use o zoom para aproximar.</p>
+        <h2 class="text-lg font-bold text-heading">{{ tt('Ajuste o enquadramento') }}</h2>
+        <p class="mt-1 text-sm text-ink-soft">{{ tt('Arraste a imagem para posicionar e use o zoom para aproximar.') }}</p>
 
         <div class="mt-4 flex justify-center">
           <div
@@ -133,16 +134,16 @@ onBeforeUnmount(() => URL.revokeObjectURL(src))
             <img
               v-if="loaded"
               :src="src"
-              alt="Imagem a recortar"
+              :alt="tt('Imagem a recortar')"
               draggable="false"
               class="pointer-events-none absolute max-w-none"
               :style="{ width: dw + 'px', height: dh + 'px', left: ox + 'px', top: oy + 'px' }"
             />
-            <p v-else-if="failed" class="p-4 text-sm text-danger">Não foi possível abrir esta imagem.</p>
+            <p v-else-if="failed" class="p-4 text-sm text-danger">{{ tt('Não foi possível abrir esta imagem.') }}</p>
           </div>
         </div>
 
-        <label class="label mt-4" for="zoom">Zoom</label>
+        <label class="label mt-4" for="zoom">{{ tt('Zoom') }}</label>
         <input
           id="zoom"
           type="range"
@@ -155,8 +156,8 @@ onBeforeUnmount(() => URL.revokeObjectURL(src))
         />
 
         <div class="mt-5 flex justify-end gap-2">
-          <button type="button" class="btn-secondary" @click="emit('cancel')">Cancelar</button>
-          <button type="button" class="btn-primary" :disabled="!loaded" @click="confirm">Usar esta imagem</button>
+          <button type="button" class="btn-secondary" @click="emit('cancel')">{{ tt('Cancelar') }}</button>
+          <button type="button" class="btn-primary" :disabled="!loaded" @click="confirm">{{ tt('Usar esta imagem') }}</button>
         </div>
       </div>
     </div>

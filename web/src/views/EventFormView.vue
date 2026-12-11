@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tt } from '@/lib/i18n'
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { onBeforeRouteLeave, RouterLink, useRouter } from 'vue-router'
 import { api, type EventItem, type Sport } from '@/api'
@@ -276,12 +277,12 @@ const cepHint = computed(
     </div>
 
     <p v-if="!loadingEvent" class="mt-1 text-sm text-ink-mute">
-      Campos com <span class="font-bold text-brand-500">*</span> são obrigatórios.
-      <template v-if="!editing">Os ingressos você adiciona logo depois de criar o evento.</template>
+      {{ tt('Campos com') }} <span class="font-bold text-brand-500">*</span> {{ tt('são obrigatórios.') }}
+      <template v-if="!editing">{{ tt('Os ingressos você adiciona logo depois de criar o evento.') }}</template>
     </p>
 
     <form v-if="!loadingEvent" ref="formEl" class="card mt-4 space-y-4 p-4 sm:p-6" @submit.prevent="step < 3 ? nextStep() : submit()">
-      <ol class="flex gap-1.5 text-xs font-bold sm:gap-2" aria-label="Etapas">
+      <ol class="flex gap-1.5 text-xs font-bold sm:gap-2" :aria-label="tt('Etapas')">
         <li v-for="(t, i) in ['Sobre o evento', 'Quando', 'Onde']" :key="t" class="flex-1">
           <button
             type="button"
@@ -297,18 +298,18 @@ const cepHint = computed(
 
       <div v-show="step === 1" data-step="1" class="space-y-4">
       <div>
-        <label class="label" for="title">Título <span class="text-brand-500">*</span></label>
+        <label class="label" for="title">{{ tt('Título') }} <span class="text-brand-500">*</span></label>
         <input id="title" v-model="form.title" class="input" minlength="3" maxlength="100" required />
       </div>
       <div>
-        <label class="label" for="description">Descrição</label>
-        <RichTextEditor id="description" v-model="form.description" placeholder="Conte os detalhes do evento…" />
+        <label class="label" for="description">{{ tt('Descrição') }}</label>
+        <RichTextEditor id="description" v-model="form.description" :placeholder="tt('Conte os detalhes do evento…')" />
       </div>
 
       <div>
         <template v-if="editing && original?.banner">
           <ImageUpload
-            label="Imagem de capa"
+            :label="tt('Imagem de capa')"
             :src="original.banner"
             :removable="false"
             :aspect="16 / 9"
@@ -318,7 +319,7 @@ const cepHint = computed(
           />
         </template>
         <template v-else>
-          <label class="label" for="banner">Imagem de capa <span class="text-brand-500">*</span> <span class="font-normal text-ink-mute">· formato 16:9, JPG/PNG/WebP</span></label>
+          <label class="label" for="banner">{{ tt('Imagem de capa') }} <span class="text-brand-500">*</span> <span class="font-normal text-ink-mute">{{ tt('· formato 16:9, JPG/PNG/WebP') }}</span></label>
           <input
             id="banner"
             type="file"
@@ -327,7 +328,7 @@ const cepHint = computed(
             :required="!bannerFile"
             @change="onBanner"
           />
-          <img v-if="bannerPreview" :src="bannerPreview" alt="Prévia da capa" class="mt-2 aspect-video w-56 rounded-xl object-cover" />
+          <img v-if="bannerPreview" :src="bannerPreview" :alt="tt('Prévia da capa')" class="mt-2 aspect-video w-56 rounded-xl object-cover" />
           <ImageCropper
             v-if="pickedBanner"
             :file="pickedBanner"
@@ -340,15 +341,15 @@ const cepHint = computed(
       </div>
 
       <div>
-        <label class="label" for="sport">Esporte <span class="text-brand-500">*</span></label>
+        <label class="label" for="sport">{{ tt('Esporte') }} <span class="text-brand-500">*</span></label>
         <select id="sport" v-model="form.sportId" class="input" required>
-          <option value="" disabled>Selecione</option>
+          <option value="" disabled>{{ tt('Selecione') }}</option>
           <option v-for="sport in sports" :key="sport.id" :value="String(sport.id)">{{ sport.name }}</option>
         </select>
         <div v-if="isOther" class="mt-2">
-          <label class="label" for="sport-suggest">Qual esporte? (opcional)</label>
+          <label class="label" for="sport-suggest">{{ tt('Qual esporte? (opcional)') }}</label>
           <input id="sport-suggest" v-model="suggestedSport" class="input" maxlength="30" placeholder="Ex.: Padel" />
-          <p class="mt-1 text-xs text-ink-mute">Seu evento fica em "Outro" e enviamos o nome para análise: se aprovado, o esporte entra na lista.</p>
+          <p class="mt-1 text-xs text-ink-mute">{{ tt('Seu evento fica em "Outro" e enviamos o nome para análise: se aprovado, o esporte entra na lista.') }}</p>
         </div>
       </div>
 
@@ -357,39 +358,39 @@ const cepHint = computed(
       <div v-show="step === 2" data-step="2" class="space-y-4">
       <div class="grid gap-4 sm:grid-cols-2">
         <div>
-          <label class="label" for="starts">Início <span class="text-brand-500">*</span></label>
+          <label class="label" for="starts">{{ tt('Início') }} <span class="text-brand-500">*</span></label>
           <input id="starts" v-model="form.startsAt" class="input min-w-0 max-w-full" type="datetime-local" required />
         </div>
         <div>
-          <label class="label" for="ends">Fim <span class="text-brand-500">*</span></label>
+          <label class="label" for="ends">{{ tt('Fim') }} <span class="text-brand-500">*</span></label>
           <input id="ends" v-model="form.endsAt" class="input min-w-0 max-w-full" type="datetime-local" :min="form.startsAt || undefined" required />
-          <p v-if="form.startsAt && form.endsAt && form.endsAt <= form.startsAt" role="alert" class="mt-1 text-xs font-semibold text-danger">O fim precisa ser depois do início.</p>
+          <p v-if="form.startsAt && form.endsAt && form.endsAt <= form.startsAt" role="alert" class="mt-1 text-xs font-semibold text-danger">{{ tt('O fim precisa ser depois do início.') }}</p>
         </div>
       </div>
 
       </div>
 
       <fieldset v-show="step === 3" data-step="3" class="grid gap-4 sm:grid-cols-6">
-        <legend class="sr-only">Local do evento</legend>
+        <legend class="sr-only">{{ tt('Local do evento') }}</legend>
         <div class="sm:col-span-6">
-          <label class="label" for="cep">CEP</label>
+          <label class="label" for="cep">{{ tt('CEP') }}</label>
           <input id="cep" v-model="form.cep" class="input sm:max-w-48" inputmode="numeric" maxlength="9" placeholder="06400-000" />
           <p class="mt-1 text-xs text-ink-mute" role="status">{{ cepHint }}</p>
         </div>
         <div class="sm:col-span-4">
-          <label class="label" for="street">Rua <span class="text-brand-500">*</span></label>
+          <label class="label" for="street">{{ tt('Rua') }} <span class="text-brand-500">*</span></label>
           <input id="street" v-model="form.street" class="input" minlength="2" maxlength="100" required />
         </div>
         <div class="sm:col-span-2">
-          <label class="label" for="number">Número</label>
+          <label class="label" for="number">{{ tt('Número') }}</label>
           <input id="number" v-model="form.houseNumber" class="input" maxlength="6" />
         </div>
         <div class="sm:col-span-6">
-          <label class="label" for="district">Bairro</label>
+          <label class="label" for="district">{{ tt('Bairro') }}</label>
           <input id="district" v-model="form.district" class="input" maxlength="100" />
         </div>
         <div class="sm:col-span-4">
-          <label class="label" for="city">Cidade <span class="text-brand-500">*</span></label>
+          <label class="label" for="city">{{ tt('Cidade') }} <span class="text-brand-500">*</span></label>
           <input id="city" v-model="form.city" class="input" minlength="2" maxlength="60" required />
         </div>
         <div class="sm:col-span-2">
@@ -399,12 +400,12 @@ const cepHint = computed(
       </fieldset>
 
       <div class="flex flex-wrap gap-2 [&>*]:flex-1 sm:[&>*]:flex-none">
-        <button v-if="step > 1" type="button" class="btn-secondary" @click="step--">← Voltar</button>
-        <button v-if="step < 3" type="button" class="btn-primary" @click="nextStep">Continuar →</button>
+        <button v-if="step > 1" type="button" class="btn-secondary" @click="step--">{{ tt('← Voltar') }}</button>
+        <button v-if="step < 3" type="button" class="btn-primary" @click="nextStep">{{ tt('Continuar →') }}</button>
         <button v-else class="btn-primary" :disabled="loading">
           {{ loading ? 'Salvando…' : editing ? 'Salvar alterações' : 'Criar evento' }}
         </button>
-        <RouterLink v-if="editing" :to="{ name: 'event', params: { id: props.id } }" class="btn-secondary">Cancelar</RouterLink>
+        <RouterLink v-if="editing" :to="{ name: 'event', params: { id: props.id } }" class="btn-secondary">{{ tt('Cancelar') }}</RouterLink>
       </div>
     </form>
   </section>
