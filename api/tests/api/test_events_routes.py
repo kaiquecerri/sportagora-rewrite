@@ -41,7 +41,7 @@ def test_list_sports_public_sorted(client):
     r = client.get("/sports")
     assert r.status_code == 200
     names = [s["name"] for s in r.json()]
-    assert len(names) == 10
+    assert len(names) == 11 and "Outro" in names  # 10 esportes + "Outro"
     assert names == sorted(names)
 
 

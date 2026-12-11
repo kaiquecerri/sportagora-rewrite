@@ -75,6 +75,19 @@ onMounted(load)
     <h1 class="text-2xl font-extrabold text-heading">Esportes</h1>
     <AdminNav class="mt-4" />
 
+    <div v-if="suggestions.length" class="card mb-4 p-4">
+      <h2 class="font-bold text-heading">Sugestões de esporte ({{ suggestions.length }})</h2>
+      <ul class="mt-2 space-y-2">
+        <li v-for="s in suggestions" :key="s.id" class="flex flex-wrap items-center justify-between gap-2 text-sm">
+          <span><strong>{{ s.name }}</strong> · sugerido por {{ s.user_name }}</span>
+          <span class="flex gap-2">
+            <button type="button" class="btn-primary !px-3 !py-1 text-xs" @click="decide(s, 'approve')">Aprovar</button>
+            <button type="button" class="btn-secondary !px-3 !py-1 text-xs" @click="decide(s, 'reject')">Recusar</button>
+          </span>
+        </li>
+      </ul>
+    </div>
+
     <form class="card flex flex-wrap gap-3 p-4" @submit.prevent="create">
       <input v-model="newName" class="input min-w-0 flex-1" placeholder="Nome do novo esporte" aria-label="Nome do novo esporte" minlength="2" maxlength="30" required />
       <button class="btn-primary">+ Adicionar</button>
