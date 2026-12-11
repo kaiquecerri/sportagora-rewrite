@@ -5,8 +5,24 @@ import { api, type Attendee } from '@/api'
 import ErrorMessage from '@/components/ErrorMessage.vue'
 import { confirmDialog } from '@/lib/confirm'
 import { formatDateTime } from '@/lib/format'
+import { enqueue, flush, loadQueue } from '@/lib/offlineQueue'
 
 const props = defineProps<{ id: number }>()
+
+// ---------- sem internet: guarda o código e envia quando a conexão voltar ----------
+const queued = ref(loadQueue(props.id).length)
+const syncMsg = ref('')
+
+async function syncQueue() {
+  if (!queued.value) return
+  const r = await flush(props.id, (c) => api.checkIn(props.id, c))
+  queued.value = r.pending
+  const parts = [`${r.sent} liberado(s)`]
+  if (r.rejected.length) parts.push(`${r.rejected.length} recusado(s): ${r.rejected.map((x) => x.message).join('; ')}`)
+  if (r.pending) parts.push(`${r.pending} ainda aguardando conexão`)
+  syncMsg.value = parts.join(' · ')
+  await loadAttendees()
+}
 
 const attendees = ref<Attendee[]>([])
 const code = ref('')
@@ -37,7 +53,13 @@ async function validate(value: string) {
     code.value = ''
     await loadAttendees()
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Não foi possível validar'
+    if ((e as { status?: number }).status === 0) {
+      queued.value = enqueue(props.id, trimmed)
+      ok.value = `Sem conexão: código guardado (${queued.value} na fila). Será enviado quando a internet voltar.`
+      code.value = ''
+    } else {
+      error.value = e instanceof Error ? e.message : 'Não foi possível validar'
+    }
   } finally {
     busy.value = false
   }
@@ -105,8 +127,15 @@ function stopScan() {
   scanning.value = false
 }
 
-onMounted(loadAttendees)
-onBeforeUnmount(stopScan)
+onMounted(() => {
+  void loadAttendees()
+  window.addEventListener('online', syncQueue)
+  void syncQueue()
+})
+onBeforeUnmount(() => {
+  stopScan()
+  window.removeEventListener('online', syncQueue)
+})
 </script>
 
 <template>
@@ -118,6 +147,12 @@ onBeforeUnmount(stopScan)
     <div class="card mt-6 space-y-4 p-6">
       <ErrorMessage v-if="error" :message="error" />
       <p v-if="ok" role="status" class="rounded-2xl bg-emerald-600 px-4 py-4 text-center text-lg font-extrabold text-white shadow">✓ {{ ok }}</p>
+
+      <div v-if="queued" class="flex flex-wrap items-center gap-3 rounded-2xl bg-sunken px-4 py-3 text-sm">
+        <span>{{ queued }} check-in(s) aguardando conexão.</span>
+        <button type="button" class="btn-secondary" @click="syncQueue">Enviar agora</button>
+      </div>
+      <p v-if="syncMsg" role="status" class="text-sm text-ink-soft">{{ syncMsg }}</p>
 
       <form class="flex flex-wrap gap-3" @submit.prevent="validate(code)">
         <input v-model="code" class="input min-w-0 flex-1 !py-3 !text-base" placeholder="Código do ingresso" aria-label="Código do ingresso" autocomplete="off" maxlength="64" />
