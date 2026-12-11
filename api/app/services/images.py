@@ -35,6 +35,8 @@ class Kind(enum.Enum):
     EVENT_BANNER = ("events", (1280, 720))
     SPORT_ICON = ("sports", (256, 256))
     SPORT_BANNER = ("sport-banners", (1600, 500))
+    SPONSOR_LOGO = ("sponsors", (400, 200))
+    GALLERY = ("gallery", (1280, 960))
 
     @property
     def folder(self) -> str:

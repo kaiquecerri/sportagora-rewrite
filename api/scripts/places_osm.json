@@ -11091,5 +11091,2300 @@
    "Vôlei"
   ],
   "osm": "way/666672878"
+ },
+ {
+  "name": "Bola Show",
+  "address": "Rodovia Governador Mário Covas",
+  "city": "Ubatuba",
+  "uf": "SP",
+  "lat": -23.430067,
+  "lng": -45.081828,
+  "description": "Centro esportivo em Ubatuba. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Tênis"
+  ],
+  "osm": "way/460017322"
+ },
+ {
+  "name": "Estádio Municipal Ciccillo Matarazzo",
+  "address": "Rua Pernambuco, 147 - Perequê-Açú",
+  "city": "Ubatuba",
+  "uf": "SP",
+  "lat": -23.423325,
+  "lng": -45.070052,
+  "description": "Estádio em Ubatuba. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/460017323"
+ },
+ {
+  "name": "Campo de areia",
+  "address": "Ubatuba - SP",
+  "city": "Ubatuba",
+  "uf": "SP",
+  "lat": -23.444569,
+  "lng": -45.068247,
+  "description": "Quadra ou campo em Ubatuba. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Vôlei",
+   "Futebol"
+  ],
+  "osm": "way/730880830"
+ },
+ {
+  "name": "Campo da Estufa II",
+  "address": "Ubatuba - SP",
+  "city": "Ubatuba",
+  "uf": "SP",
+  "lat": -23.452755,
+  "lng": -45.080354,
+  "description": "Quadra ou campo em Ubatuba. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/203376332"
+ },
+ {
+  "name": "Campinho do Acarau",
+  "address": "Ubatuba - SP",
+  "city": "Ubatuba",
+  "uf": "SP",
+  "lat": -23.459622,
+  "lng": -45.062695,
+  "description": "Quadra ou campo em Ubatuba. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/460010949"
+ },
+ {
+  "name": "Campo do Horto",
+  "address": "Ubatuba - SP",
+  "city": "Ubatuba",
+  "uf": "SP",
+  "lat": -23.413929,
+  "lng": -45.11353,
+  "description": "Quadra ou campo em Ubatuba. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/460019756"
+ },
+ {
+  "name": "Pista de Bicicross de Caraguatatuba",
+  "address": "Caraguatatuba - SP",
+  "city": "Caraguatatuba",
+  "uf": "SP",
+  "lat": -23.6322,
+  "lng": -45.416908,
+  "description": "Centro esportivo em Caraguatatuba. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Ciclismo"
+  ],
+  "osm": "way/543830062"
+ },
+ {
+  "name": "Campo de Futebol Antônio Pereira da Silva - Jota",
+  "address": "Avenida Américo Timóteo do Rosário, 122 - Rio de Ouro",
+  "city": "Caraguatatuba",
+  "uf": "SP",
+  "lat": -23.608332,
+  "lng": -45.425307,
+  "description": "Quadra ou campo em Caraguatatuba. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/398857772"
+ },
+ {
+  "name": "Campo de Futebol Valdevino Gonçalves Pereira- O Jibóia",
+  "address": "Balneário Copacabana - Caraguatatuba",
+  "city": "Caraguatatuba",
+  "uf": "SP",
+  "lat": -23.603922,
+  "lng": -45.351326,
+  "description": "Quadra ou campo em Caraguatatuba. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/257321832"
+ },
+ {
+  "name": "Campo do XV de Caraguá",
+  "address": "Caraguatatuba - SP",
+  "city": "Caraguatatuba",
+  "uf": "SP",
+  "lat": -23.618077,
+  "lng": -45.410455,
+  "description": "Quadra ou campo em Caraguatatuba. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/274205979"
+ },
+ {
+  "name": "Jairo Nogueira Bernardini",
+  "address": "Caraguatatuba - SP",
+  "city": "Caraguatatuba",
+  "uf": "SP",
+  "lat": -23.62323,
+  "lng": -45.407435,
+  "description": "Quadra ou campo em Caraguatatuba. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Tênis"
+  ],
+  "osm": "way/398857736"
+ },
+ {
+  "name": "Pedro Henrique Amorim Cunha Cruz - Pedrinho Blackflip",
+  "address": "Caraguatatuba - SP",
+  "city": "Caraguatatuba",
+  "uf": "SP",
+  "lat": -23.623078,
+  "lng": -45.406779,
+  "description": "Quadra ou campo em Caraguatatuba. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Skate"
+  ],
+  "osm": "way/543830063"
+ },
+ {
+  "name": "Estádio Municipal Otoniel Santos",
+  "address": "São Sebastião - SP",
+  "city": "São Sebastião",
+  "uf": "SP",
+  "lat": -23.818349,
+  "lng": -45.410105,
+  "description": "Estádio em São Sebastião. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/170168092"
+ },
+ {
+  "name": "piscina",
+  "address": "São Sebastião - SP",
+  "city": "São Sebastião",
+  "uf": "SP",
+  "lat": -23.764421,
+  "lng": -45.63677,
+  "description": "Piscina em São Sebastião. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/1148327618"
+ },
+ {
+  "name": "Barra do Una Futebol Clube",
+  "address": "Avenida Magno Passos Bittencourt",
+  "city": "São Sebastião",
+  "uf": "SP",
+  "lat": -23.760702,
+  "lng": -45.763659,
+  "description": "Quadra ou campo em São Sebastião. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/534217675"
+ },
+ {
+  "name": "Juquehy Futebol Clube",
+  "address": "Rua Athayde Izidoro dos Santos, 515 - Praia de Juqueí",
+  "city": "São Sebastião",
+  "uf": "SP",
+  "lat": -23.763745,
+  "lng": -45.725235,
+  "description": "Quadra ou campo em São Sebastião. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/733479360"
+ },
+ {
+  "name": "Campo de Futebol da Barra do Sahy",
+  "address": "Avenida Adelino Tavares - Barra do Sahy",
+  "city": "São Sebastião",
+  "uf": "SP",
+  "lat": -23.771794,
+  "lng": -45.690916,
+  "description": "Quadra ou campo em São Sebastião. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/733482871"
+ },
+ {
+  "name": "Campinho da Vila Sahy",
+  "address": "São Sebastião - SP",
+  "city": "São Sebastião",
+  "uf": "SP",
+  "lat": -23.767508,
+  "lng": -45.69232,
+  "description": "Quadra ou campo em São Sebastião. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Vôlei"
+  ],
+  "osm": "way/753613071"
+ },
+ {
+  "name": "Camburi Futebol Clube",
+  "address": "São Sebastião - SP",
+  "city": "São Sebastião",
+  "uf": "SP",
+  "lat": -23.776366,
+  "lng": -45.652608,
+  "description": "Quadra ou campo em São Sebastião. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/462766702"
+ },
+ {
+  "name": "Quadra de Esportes na Areia",
+  "address": "São Sebastião - SP",
+  "city": "São Sebastião",
+  "uf": "SP",
+  "lat": -23.784788,
+  "lng": -45.627476,
+  "description": "Quadra ou campo em São Sebastião. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Vôlei"
+  ],
+  "osm": "way/733630245"
+ },
+ {
+  "name": "Esporte Clube Pau Brasil",
+  "address": "São Sebastião - SP",
+  "city": "São Sebastião",
+  "uf": "SP",
+  "lat": -23.767687,
+  "lng": -45.64696,
+  "description": "Quadra ou campo em São Sebastião. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1116953260"
+ },
+ {
+  "name": "Beach Tennis Club Riviera",
+  "address": "Bertioga - SP",
+  "city": "Bertioga",
+  "uf": "SP",
+  "lat": -23.796244,
+  "lng": -46.022794,
+  "description": "Quadra ou campo em Bertioga. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Tênis"
+  ],
+  "osm": "way/1473990635"
+ },
+ {
+  "name": "Fluminense Football Club",
+  "address": "Rua Álvaro Chaves, 41 - Laranjeiras",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.9373,
+  "lng": -43.185442,
+  "description": "Centro esportivo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Tênis",
+   "Basquete",
+   "Natação",
+   "Corrida",
+   "Vôlei",
+   "Futsal",
+   "Handebol"
+  ],
+  "osm": "way/718032637"
+ },
+ {
+  "name": "CERC",
+  "address": "Estrada Padre Roser, 388 - Vila da Penha",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.840851,
+  "lng": -43.316617,
+  "description": "Centro esportivo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futsal",
+   "Vôlei",
+   "Natação"
+  ],
+  "osm": "node/3195614661"
+ },
+ {
+  "name": "Clube EZN",
+  "address": "Rua Brás Cubas, 300 - Pavuna",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.811089,
+  "lng": -43.366527,
+  "description": "Centro esportivo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Basquete",
+   "Natação",
+   "Corrida"
+  ],
+  "osm": "way/681288352"
+ },
+ {
+  "name": "Tijuca Tênis Clube",
+  "address": "Rua Conde de Bonfim, 451 - Tijuca",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.927631,
+  "lng": -43.234523,
+  "description": "Centro esportivo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Tênis",
+   "Vôlei",
+   "Natação"
+  ],
+  "osm": "way/49902457"
+ },
+ {
+  "name": "Pau Ferro Futebol Clube",
+  "address": "Rua Camatiá, 45",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.926669,
+  "lng": -43.343299,
+  "description": "Centro esportivo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/292976686"
+ },
+ {
+  "name": "Centro de Futebol Zico",
+  "address": "Rua Miguel Antônio Fernandes, 700 - Recreio dos Bandeirantes",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -23.010078,
+  "lng": -43.477259,
+  "description": "Centro esportivo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/320843501"
+ },
+ {
+  "name": "Clube Beneficente dos Sargentos da Marinha",
+  "address": "Rua Professora Paula Aquiles, 55 - Vila da Penha",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.847794,
+  "lng": -43.306907,
+  "description": "Centro esportivo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Basquete",
+   "Natação"
+  ],
+  "osm": "way/500703434"
+ },
+ {
+  "name": "Centro de Treinamento Moacyr Barbosa",
+  "address": "Avenida Arroio Fundo - Jacarepaguá",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.956781,
+  "lng": -43.364106,
+  "description": "Centro esportivo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1171781429"
+ },
+ {
+  "name": "Vila Olímpica Waldir Pereira",
+  "address": "Avenida Alfredo Balthazar da Silveira, 335 - Recreio dos Bandeirantes",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -23.010478,
+  "lng": -43.440322,
+  "description": "Centro esportivo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Basquete"
+  ],
+  "osm": "relation/21086766"
+ },
+ {
+  "name": "Club Municipal",
+  "address": "Rua Haddock Lobo",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.921655,
+  "lng": -43.217484,
+  "description": "Centro esportivo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Vôlei"
+  ],
+  "osm": "way/67918100"
+ },
+ {
+  "name": "Estádio Leônidas da Silva",
+  "address": "Avenida Teixeira de Castro, 65",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.861812,
+  "lng": -43.253234,
+  "description": "Estádio em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/257776122"
+ },
+ {
+  "name": "Crawl Academia de Natação",
+  "address": "Rua Grajaú, 52 - Grajaú",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.922655,
+  "lng": -43.259983,
+  "description": "Centro esportivo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/559493622"
+ },
+ {
+  "name": "Upper",
+  "address": "Rua Marquês de Abrantes, 96 - Flamengo",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.936564,
+  "lng": -43.17762,
+  "description": "Centro esportivo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/707950399"
+ },
+ {
+  "name": "Estádio Olímpico Nilton Santos",
+  "address": "Rua José dos Reis, 425 - Engenho de Dentro",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.893185,
+  "lng": -43.292473,
+  "description": "Estádio em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "relation/2339171"
+ },
+ {
+  "name": "Estádio Jornalista Mário Filho",
+  "address": "Avenida Presidente Castelo Branco - Maracanã",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.912155,
+  "lng": -43.23019,
+  "description": "Estádio em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "relation/4587734"
+ },
+ {
+  "name": "Associação Atlética Portuguesa",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.801712,
+  "lng": -43.208083,
+  "description": "Centro esportivo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Natação"
+  ],
+  "osm": "way/261516873"
+ },
+ {
+  "name": "Academia Corpo Molhado",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.953534,
+  "lng": -43.18506,
+  "description": "Centro esportivo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "node/3210873349"
+ },
+ {
+  "name": "Velox Outdoor",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.962858,
+  "lng": -43.204638,
+  "description": "Centro esportivo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Corrida"
+  ],
+  "osm": "node/3245754274"
+ },
+ {
+  "name": "Centro Aquático de Deodoro",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.861804,
+  "lng": -43.403535,
+  "description": "Centro esportivo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "node/3799202348"
+ },
+ {
+  "name": "Aquidabola",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.909666,
+  "lng": -43.292484,
+  "description": "Centro esportivo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/219576501"
+ },
+ {
+  "name": "Campo Grande Atlético Clube",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.900838,
+  "lng": -43.54535,
+  "description": "Centro esportivo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/220679545"
+ },
+ {
+  "name": "Esporte Clube Guanabara",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.916758,
+  "lng": -43.6793,
+  "description": "Centro esportivo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/297958666"
+ },
+ {
+  "name": "Estádio Vasco da Gama",
+  "address": "Avenida Roberto Dinamite, 10 - Vasco da Gama",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.890831,
+  "lng": -43.228298,
+  "description": "Estádio em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/353439809"
+ },
+ {
+  "name": "Centro Olímpico de BMX",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.846803,
+  "lng": -43.400948,
+  "description": "Centro esportivo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Ciclismo"
+  ],
+  "osm": "way/378126224"
+ },
+ {
+  "name": "Velódromo Municipal do Rio",
+  "address": "Avenida Embaixador Abelardo Bueno - Barra da Tijuca",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.97516,
+  "lng": -43.392341,
+  "description": "Estádio em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Ciclismo"
+  ],
+  "osm": "way/379876931"
+ },
+ {
+  "name": "Ninho do Urubu",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.98433,
+  "lng": -43.50249,
+  "description": "Centro esportivo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/380722770"
+ },
+ {
+  "name": "Centro Olímpico de Mountain Bike",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.851163,
+  "lng": -43.404299,
+  "description": "Centro esportivo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Ciclismo"
+  ],
+  "osm": "way/427213856"
+ },
+ {
+  "name": "Estádio Luso-Brasileiro",
+  "address": "Rua Haroldo Lobo, 400 - Portuguesa",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.80171,
+  "lng": -43.20816,
+  "description": "Estádio em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/499897352"
+ },
+ {
+  "name": "Quadras de tênis",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.969582,
+  "lng": -43.388985,
+  "description": "Centro esportivo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Tênis"
+  ],
+  "osm": "way/543806992"
+ },
+ {
+  "name": "Aquática Wellness",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.853445,
+  "lng": -43.265894,
+  "description": "Centro esportivo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/1033639224"
+ },
+ {
+  "name": "Estádio Presidente Manoel Schwartz",
+  "address": "Rua Álvaro Chaves, 41 - Laranjeiras",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.936829,
+  "lng": -43.184566,
+  "description": "Estádio em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1067706936"
+ },
+ {
+  "name": "Campo de grama síntetica Mundigol",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.85191,
+  "lng": -43.464301,
+  "description": "Centro esportivo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1112148189"
+ },
+ {
+  "name": "Quadra Esportiva do Colégio Progresso",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.854618,
+  "lng": -43.464435,
+  "description": "Centro esportivo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Basquete"
+  ],
+  "osm": "way/1113483251"
+ },
+ {
+  "name": "Estádio Aniceto Moscoso",
+  "address": "Rua Conselheiro Galvão, 130 - Madureira",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.869712,
+  "lng": -43.337215,
+  "description": "Estádio em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1217665200"
+ },
+ {
+  "name": "Estádio Antônio Mourão Vieira Filho",
+  "address": "Rua Bariri, 251 - Olaria",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.841303,
+  "lng": -43.266693,
+  "description": "Estádio em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1350504558"
+ },
+ {
+  "name": "Estádio Ronaldo Luís Nazário de Lima",
+  "address": "Rua Figueira de Melo, 200 - São Cristóvão",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.905063,
+  "lng": -43.213535,
+  "description": "Estádio em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1382221254"
+ },
+ {
+  "name": "Piscina Silver Bali",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -23.009188,
+  "lng": -43.436423,
+  "description": "Centro esportivo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/1409638211"
+ },
+ {
+  "name": "Hotel Nationale",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.99834,
+  "lng": -43.25718,
+  "description": "Centro esportivo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/1444818405"
+ },
+ {
+  "name": "Arena Carioca 1",
+  "address": "Avenida Embaixador Abelardo Bueno - Barra da Tijuca",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.978732,
+  "lng": -43.392317,
+  "description": "Estádio em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Basquete"
+  ],
+  "osm": "relation/5637037"
+ },
+ {
+  "name": "Arena Carioca 2",
+  "address": "Avenida Embaixador Abelardo Bueno - Barra da Tijuca",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.977661,
+  "lng": -43.392333,
+  "description": "Estádio em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "relation/5637038"
+ },
+ {
+  "name": "Ginásio Gilberto Cardoso",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.913918,
+  "lng": -43.229283,
+  "description": "Estádio em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Vôlei",
+   "Basquete"
+  ],
+  "osm": "relation/5588915"
+ },
+ {
+  "name": "In Vein Skate House",
+  "address": "Rua Ministro Aliomar Baleeiro, 1030",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -23.017322,
+  "lng": -43.473924,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Skate"
+  ],
+  "osm": "node/3276678014"
+ },
+ {
+  "name": "Piscina Vilaggio",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.828309,
+  "lng": -43.326554,
+  "description": "Piscina em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "node/13850878827"
+ },
+ {
+  "name": "Piscinão de Ramos",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.839204,
+  "lng": -43.250459,
+  "description": "Piscina em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/14873985"
+ },
+ {
+  "name": "Parque Aquático Júlio Delamare",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.912387,
+  "lng": -43.227861,
+  "description": "Estádio em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/30627936"
+ },
+ {
+  "name": "Centro Aquático Maria Lenk",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.974333,
+  "lng": -43.388018,
+  "description": "Estádio em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/183027595"
+ },
+ {
+  "name": "Estrelas do Futuro",
+  "address": "Estrada do Pontal, 6625 - Recreio dos Bandeirantes",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -23.030032,
+  "lng": -43.48041,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/314014009"
+ },
+ {
+  "name": "Estádio Antunes",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -23.009653,
+  "lng": -43.477687,
+  "description": "Estádio em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/320843502"
+ },
+ {
+  "name": "Piscina recreativa adulta",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.842074,
+  "lng": -43.267484,
+  "description": "Piscina em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/335296445"
+ },
+ {
+  "name": "Piscina Olimpica",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.841949,
+  "lng": -43.267259,
+  "description": "Piscina em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/335296446"
+ },
+ {
+  "name": "Piscina Infantil",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.842131,
+  "lng": -43.267353,
+  "description": "Piscina em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/335296447"
+ },
+ {
+  "name": "Estádio Maria Esther Bueno",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.975304,
+  "lng": -43.394466,
+  "description": "Estádio em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/376369159"
+ },
+ {
+  "name": "Arena da Juventude",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.859252,
+  "lng": -43.40369,
+  "description": "Estádio em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/376577208"
+ },
+ {
+  "name": "Estádio de Deodoro",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.860837,
+  "lng": -43.406608,
+  "description": "Estádio em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/378766541"
+ },
+ {
+  "name": "Estádio de Canoagem Slalom",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.848834,
+  "lng": -43.402599,
+  "description": "Estádio em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/427208124"
+ },
+ {
+  "name": "Piscina do Prince, Rotondo e Ferrara",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.994867,
+  "lng": -43.256149,
+  "description": "Piscina em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/427208386"
+ },
+ {
+  "name": "Piscina do Maxime",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.995056,
+  "lng": -43.256822,
+  "description": "Piscina em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/427208387"
+ },
+ {
+  "name": "Piscina do Trouville e Deauville",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.994852,
+  "lng": -43.255829,
+  "description": "Piscina em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/427208389"
+ },
+ {
+  "name": "Piscina - Complexo Esportivo da Rocinha",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.992932,
+  "lng": -43.251311,
+  "description": "Piscina em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/427216444"
+ },
+ {
+  "name": "Parque das Vizinhanças Dias Gomes",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.852359,
+  "lng": -43.384033,
+  "description": "Piscina em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/441586057"
+ },
+ {
+  "name": "Olympic Pool",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.815411,
+  "lng": -43.207599,
+  "description": "Piscina em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/522967168"
+ },
+ {
+  "name": "A. A. V. I.",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.914588,
+  "lng": -43.24125,
+  "description": "Piscina em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/544018511"
+ },
+ {
+  "name": "Lago das Tartarugas",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.970522,
+  "lng": -43.224451,
+  "description": "Piscina em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/567540125"
+ },
+ {
+  "name": "Piscina Joia da Barra",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.97184,
+  "lng": -43.394294,
+  "description": "Piscina em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/681382426"
+ },
+ {
+  "name": "Piscina Villa Del Mar",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.970437,
+  "lng": -43.395278,
+  "description": "Piscina em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/681390035"
+ },
+ {
+  "name": "Pool",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.965177,
+  "lng": -43.405897,
+  "description": "Piscina em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/687457669"
+ },
+ {
+  "name": "Pisina Club Merck",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.935196,
+  "lng": -43.369342,
+  "description": "Piscina em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/700918682"
+ },
+ {
+  "name": "piscina prm 1",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.858928,
+  "lng": -43.44829,
+  "description": "Piscina em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/706244986"
+ },
+ {
+  "name": "Piscina abandonada",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.896273,
+  "lng": -43.328162,
+  "description": "Piscina em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/1163511591"
+ },
+ {
+  "name": "Estádio José Bastos Padilha",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.97821,
+  "lng": -43.221182,
+  "description": "Estádio em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "relation/5520115"
+ },
+ {
+  "name": "Parque Aquático Fadel Fadel",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.978489,
+  "lng": -43.219277,
+  "description": "Estádio em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "relation/5520116"
+ },
+ {
+  "name": "Piscina Bora Bora",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.972151,
+  "lng": -43.38866,
+  "description": "Piscina em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "relation/17920787"
+ },
+ {
+  "name": "Skate Plaza Engenhão",
+  "address": "Rua Bento Gonçalves, 457A",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.894679,
+  "lng": -43.300493,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Skate"
+  ],
+  "osm": "node/3276859962"
+ },
+ {
+  "name": "Quadra Sgt Wilson J. do Nascimento",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.90278,
+  "lng": -43.59601,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Basquete",
+   "Vôlei"
+  ],
+  "osm": "way/592331305"
+ },
+ {
+  "name": "Campo da Barão",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.889162,
+  "lng": -43.604853,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Vôlei",
+   "Basquete"
+  ],
+  "osm": "way/592357532"
+ },
+ {
+  "name": "Quadra da Praça Castelo Branco",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.912682,
+  "lng": -43.623713,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Basquete",
+   "Handebol"
+  ],
+  "osm": "way/685506502"
+ },
+ {
+  "name": "Pista de Atletismo e Caminhada",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.893451,
+  "lng": -43.325019,
+  "description": "Pista em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Corrida"
+  ],
+  "osm": "way/690986564"
+ },
+ {
+  "name": "Quadra 2020",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.907718,
+  "lng": -43.578969,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Basquete",
+   "Vôlei"
+  ],
+  "osm": "way/733411663"
+ },
+ {
+  "name": "Campo RD",
+  "address": "Rua Alfredo de Azevedo",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.91686,
+  "lng": -43.586608,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/808558537"
+ },
+ {
+  "name": "Quadra poliesportiva Amizade",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.802213,
+  "lng": -43.204827,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Vôlei",
+   "Corrida"
+  ],
+  "osm": "way/911386048"
+ },
+ {
+  "name": "Juventude Samba Show",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.907507,
+  "lng": -43.233846,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futsal",
+   "Futebol",
+   "Basquete"
+  ],
+  "osm": "way/1324289076"
+ },
+ {
+  "name": "Quadra do Colônia",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.940424,
+  "lng": -43.393364,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futsal",
+   "Vôlei",
+   "Basquete"
+  ],
+  "osm": "way/1487558198"
+ },
+ {
+  "name": "Vila Olímpica",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.839187,
+  "lng": -43.357198,
+  "description": "Pista em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Corrida"
+  ],
+  "osm": "way/1556464461"
+ },
+ {
+  "name": "campo de futebol",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.917733,
+  "lng": -43.229092,
+  "description": "Pista em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Corrida"
+  ],
+  "osm": "relation/11511324"
+ },
+ {
+  "name": "Pista de Atletismo Jurema Henrique da Silva",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.914996,
+  "lng": -43.555574,
+  "description": "Pista em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Corrida"
+  ],
+  "osm": "relation/11994078"
+ },
+ {
+  "name": "Campo de Futebol da Faetec",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.893431,
+  "lng": -43.32506,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Corrida"
+  ],
+  "osm": "way/166788588"
+ },
+ {
+  "name": "Quadra society",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.917233,
+  "lng": -43.228775,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Basquete",
+   "Futebol"
+  ],
+  "osm": "way/193614247"
+ },
+ {
+  "name": "Quadra Praça do Patriarca",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.878125,
+  "lng": -43.342065,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Basquete"
+  ],
+  "osm": "way/314803211"
+ },
+ {
+  "name": "Quadra Carlos Magno",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.907977,
+  "lng": -43.595201,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Vôlei"
+  ],
+  "osm": "way/592217479"
+ },
+ {
+  "name": "Quadra Dercides Alvez dos Santos",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.889242,
+  "lng": -43.610072,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Vôlei"
+  ],
+  "osm": "way/592357536"
+ },
+ {
+  "name": "Quadra da Lycio",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.891027,
+  "lng": -43.596625,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Vôlei"
+  ],
+  "osm": "way/592357542"
+ },
+ {
+  "name": "Quadra Villas da Barra",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.969796,
+  "lng": -43.393301,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Basquete",
+   "Vôlei"
+  ],
+  "osm": "way/681387555"
+ },
+ {
+  "name": "Quadra Recanto Verde",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.89896,
+  "lng": -43.680433,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Basquete"
+  ],
+  "osm": "way/704935442"
+ },
+ {
+  "name": "Quadra da Praça Palmares",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.886004,
+  "lng": -43.639609,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Basquete"
+  ],
+  "osm": "way/710331659"
+ },
+ {
+  "name": "Quadra poli esportiva",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.825763,
+  "lng": -43.235749,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Vôlei"
+  ],
+  "osm": "way/828318634"
+ },
+ {
+  "name": "Bowl da Lagoa",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.978754,
+  "lng": -43.217459,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Skate"
+  ],
+  "osm": "node/378697736"
+ },
+ {
+  "name": "Mini rampa de Santa Cruz",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.91975,
+  "lng": -43.684534,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Skate"
+  ],
+  "osm": "node/3026536117"
+ },
+ {
+  "name": "Pista de Campinho",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.881801,
+  "lng": -43.344801,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Skate"
+  ],
+  "osm": "node/3040329778"
+ },
+ {
+  "name": "Mini rampa",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.887356,
+  "lng": -43.577774,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Skate"
+  ],
+  "osm": "node/3276743006"
+ },
+ {
+  "name": "Mini rampa do Méier",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.900008,
+  "lng": -43.280916,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Skate"
+  ],
+  "osm": "node/3276760639"
+ },
+ {
+  "name": "Half Pipe do Catumbi",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.913483,
+  "lng": -43.194892,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Skate"
+  ],
+  "osm": "node/3276865221"
+ },
+ {
+  "name": "Mini rampa de Sulacap",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.886527,
+  "lng": -43.395214,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Skate"
+  ],
+  "osm": "node/3277391645"
+ },
+ {
+  "name": "Mini rampa de Vila Valqueire",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.883461,
+  "lng": -43.367721,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Skate"
+  ],
+  "osm": "node/3277436961"
+ },
+ {
+  "name": "Mini rampa de Paciência",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.92744,
+  "lng": -43.635535,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Skate"
+  ],
+  "osm": "node/3277466501"
+ },
+ {
+  "name": "Bowl da Cidade das Crianças",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.892746,
+  "lng": -43.689122,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Skate"
+  ],
+  "osm": "node/3277476266"
+ },
+ {
+  "name": "Mini rampa do Rio 2",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.970152,
+  "lng": -43.387316,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Skate"
+  ],
+  "osm": "node/3286688815"
+ },
+ {
+  "name": "Skate Plaza Ilha Pura",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.984831,
+  "lng": -43.4175,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Skate"
+  ],
+  "osm": "node/3817955965"
+ },
+ {
+  "name": "Pista Skate",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.900663,
+  "lng": -43.596825,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Skate"
+  ],
+  "osm": "node/5650804834"
+ },
+ {
+  "name": "Basketballkorb",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.950481,
+  "lng": -43.194753,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Basquete"
+  ],
+  "osm": "node/11138441445"
+ },
+ {
+  "name": "Futevôlei Pedra Do Lemr",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.962711,
+  "lng": -43.165513,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futsal"
+  ],
+  "osm": "node/13278787375"
+ },
+ {
+  "name": "Campinho",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.954793,
+  "lng": -43.176876,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/29670642"
+ },
+ {
+  "name": "Skatepark do Aterro do Flamengo",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.924732,
+  "lng": -43.170552,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Skate"
+  ],
+  "osm": "way/30420455"
+ },
+ {
+  "name": "Campo da Shering Brasil",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.949679,
+  "lng": -43.371787,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/40748892"
+ },
+ {
+  "name": "CAMPO DO CORÉIA",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.882472,
+  "lng": -43.252347,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/42165885"
+ },
+ {
+  "name": "Skate Rink",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.813151,
+  "lng": -43.207624,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Skate"
+  ],
+  "osm": "way/49826065"
+ },
+ {
+  "name": "Campo de futebol",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.91769,
+  "lng": -43.229124,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/49857326"
+ },
+ {
+  "name": "Quadra de Handebol",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.918146,
+  "lng": -43.229404,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Handebol"
+  ],
+  "osm": "way/49857327"
+ },
+ {
+  "name": "Campo de Futebol Nossa Senhora da Alegria",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.814794,
+  "lng": -43.363193,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/55833445"
+ },
+ {
+  "name": "Leme Tênis Club",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.961278,
+  "lng": -43.165891,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Tênis"
+  ],
+  "osm": "way/95339196"
+ },
+ {
+  "name": "Campo do Mangueirinha",
+  "address": "Rio de Janeiro - RJ",
+  "city": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.820786,
+  "lng": -43.35076,
+  "description": "Quadra ou campo em Rio de Janeiro. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/97474042"
+ },
+ {
+  "name": "Rio Cricket Associação Atlética",
+  "address": "Rua Fagundes Varela - Icaraí",
+  "city": "Niterói",
+  "uf": "RJ",
+  "lat": -22.899071,
+  "lng": -43.112988,
+  "description": "Centro esportivo em Niterói. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Tênis",
+   "Futebol"
+  ],
+  "osm": "way/27605024"
+ },
+ {
+  "name": "Alessandro Cirne Swimming Team",
+  "address": "Rua A - Itaipu",
+  "city": "Niterói",
+  "uf": "RJ",
+  "lat": -22.96001,
+  "lng": -43.029575,
+  "description": "Centro esportivo em Niterói. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "node/13669656448"
+ },
+ {
+  "name": "Complexo Esportivo Caio Martins",
+  "address": "Icaraí - Niterói",
+  "city": "Niterói",
+  "uf": "RJ",
+  "lat": -22.900846,
+  "lng": -43.106472,
+  "description": "Centro esportivo em Niterói. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Natação",
+   "Vôlei"
+  ],
+  "osm": "way/27605096"
+ },
+ {
+  "name": "Estádio Caio Martins",
+  "address": "Rua Presidente Backer - Icaraí",
+  "city": "Niterói",
+  "uf": "RJ",
+  "lat": -22.900478,
+  "lng": -43.105934,
+  "description": "Estádio em Niterói. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/202894508"
+ },
+ {
+  "name": "Quadra Poliesportiva Vila 100",
+  "address": "Alameda São Boaventura, 100",
+  "city": "Niterói",
+  "uf": "RJ",
+  "lat": -22.880907,
+  "lng": -43.107413,
+  "description": "Quadra ou campo em Niterói. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Tênis",
+   "Basquete",
+   "Vôlei",
+   "Corrida"
+  ],
+  "osm": "way/819622487"
+ },
+ {
+  "name": "Aqua pool",
+  "address": "Niterói - RJ",
+  "city": "Niterói",
+  "uf": "RJ",
+  "lat": -22.950334,
+  "lng": -43.028393,
+  "description": "Centro esportivo em Niterói. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/911570693"
+ },
+ {
+  "name": "CSSERJ Barreto",
+  "address": "Niterói - RJ",
+  "city": "Niterói",
+  "uf": "RJ",
+  "lat": -22.866894,
+  "lng": -43.103565,
+  "description": "Centro esportivo em Niterói. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1232481775"
+ },
+ {
+  "name": "Piscina Municipal",
+  "address": "Niterói - RJ",
+  "city": "Niterói",
+  "uf": "RJ",
+  "lat": -22.901584,
+  "lng": -43.107595,
+  "description": "Piscina em Niterói. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/182485452"
+ },
+ {
+  "name": "Campinho da Vila",
+  "address": "Avenida Thomaz Edison de Andrade, 123",
+  "city": "Niterói",
+  "uf": "RJ",
+  "lat": -22.90118,
+  "lng": -43.036399,
+  "description": "Quadra ou campo em Niterói. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Vôlei",
+   "Corrida"
+  ],
+  "osm": "way/819620144"
+ },
+ {
+  "name": "Quadra do Bem Amado",
+  "address": "Rua Albino Pereira, 440 - São Francisco",
+  "city": "Niterói",
+  "uf": "RJ",
+  "lat": -22.90983,
+  "lng": -43.077754,
+  "description": "Quadra ou campo em Niterói. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futsal"
+  ],
+  "osm": "node/14428242227"
+ },
+ {
+  "name": "Campo da Grota",
+  "address": "Rua Albino Pereira, 146 - São Francisco",
+  "city": "Niterói",
+  "uf": "RJ",
+  "lat": -22.91019,
+  "lng": -43.0788,
+  "description": "Quadra ou campo em Niterói. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "node/14428242228"
+ },
+ {
+  "name": "quadra da comunidade",
+  "address": "Niterói - RJ",
+  "city": "Niterói",
+  "uf": "RJ",
+  "lat": -22.935873,
+  "lng": -43.104209,
+  "description": "Quadra ou campo em Niterói. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Vôlei",
+   "Basquete"
+  ],
+  "osm": "way/284295930"
+ },
+ {
+  "name": "Arena Barreto",
+  "address": "Rua General Castrioto, 72 - Barreto",
+  "city": "Niterói",
+  "uf": "RJ",
+  "lat": -22.869817,
+  "lng": -43.104851,
+  "description": "Quadra ou campo em Niterói. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/485752074"
+ },
+ {
+  "name": "Trops - Centro de Esporte e Lazer",
+  "address": "Estrada Caetano Monteiro, 2271 - Badu",
+  "city": "Niterói",
+  "uf": "RJ",
+  "lat": -22.902892,
+  "lng": -43.047178,
+  "description": "Quadra ou campo em Niterói. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/772114526"
+ },
+ {
+  "name": "Campo do Mineirinho",
+  "address": "Travessa Luiz Paulino, 42 - São Lourenço",
+  "city": "Niterói",
+  "uf": "RJ",
+  "lat": -22.882725,
+  "lng": -43.111041,
+  "description": "Quadra ou campo em Niterói. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/980647740"
+ },
+ {
+  "name": "Complexo de Atletismo Aída dos Santos",
+  "address": "Niterói - RJ",
+  "city": "Niterói",
+  "uf": "RJ",
+  "lat": -22.897378,
+  "lng": -43.13146,
+  "description": "Pista em Niterói. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Corrida"
+  ],
+  "osm": "relation/1763203"
+ },
+ {
+  "name": "Campo Henrique Lage",
+  "address": "Niterói - RJ",
+  "city": "Niterói",
+  "uf": "RJ",
+  "lat": -22.863102,
+  "lng": -43.099035,
+  "description": "Quadra ou campo em Niterói. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Corrida"
+  ],
+  "osm": "way/201849474"
+ },
+ {
+  "name": "Campo da Praça Tancredo Neves",
+  "address": "Maria Paula - Niterói",
+  "city": "Niterói",
+  "uf": "RJ",
+  "lat": -22.878216,
+  "lng": -43.026399,
+  "description": "Quadra ou campo em Niterói. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Corrida"
+  ],
+  "osm": "way/1047313917"
+ },
+ {
+  "name": "Quadra de futebol da Boa Esperança",
+  "address": "Niterói - RJ",
+  "city": "Niterói",
+  "uf": "RJ",
+  "lat": -22.939024,
+  "lng": -43.053523,
+  "description": "Quadra ou campo em Niterói. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Vôlei"
+  ],
+  "osm": "way/1313082311"
+ },
+ {
+  "name": "Jurujuba",
+  "address": "Niterói - RJ",
+  "city": "Niterói",
+  "uf": "RJ",
+  "lat": -22.933319,
+  "lng": -43.114768,
+  "description": "Quadra ou campo em Niterói. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "node/336170062"
+ },
+ {
+  "name": "Top Tennis",
+  "address": "Niterói - RJ",
+  "city": "Niterói",
+  "uf": "RJ",
+  "lat": -22.901145,
+  "lng": -43.113898,
+  "description": "Quadra ou campo em Niterói. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Tênis"
+  ],
+  "osm": "node/2561726049"
+ },
+ {
+  "name": "Mini rampa de São Francisco",
+  "address": "Niterói - RJ",
+  "city": "Niterói",
+  "uf": "RJ",
+  "lat": -22.913707,
+  "lng": -43.097301,
+  "description": "Quadra ou campo em Niterói. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Skate"
+  ],
+  "osm": "node/3278879472"
+ },
+ {
+  "name": "Skatepark Marina",
+  "address": "Niterói - RJ",
+  "city": "Niterói",
+  "uf": "RJ",
+  "lat": -22.91446,
+  "lng": -43.096684,
+  "description": "Quadra ou campo em Niterói. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Skate"
+  ],
+  "osm": "node/3298646951"
+ },
+ {
+  "name": "Backdoor Bowl - Sideway Skateboards",
+  "address": "Niterói - RJ",
+  "city": "Niterói",
+  "uf": "RJ",
+  "lat": -22.959884,
+  "lng": -43.030383,
+  "description": "Quadra ou campo em Niterói. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Skate"
+  ],
+  "osm": "node/3633677129"
+ },
+ {
+  "name": "Wave Rock Skate Park",
+  "address": "Niterói - RJ",
+  "city": "Niterói",
+  "uf": "RJ",
+  "lat": -22.944451,
+  "lng": -43.021445,
+  "description": "Quadra ou campo em Niterói. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Skate"
+  ],
+  "osm": "node/3633707429"
+ },
+ {
+  "name": "Skatepark Duda Neves",
+  "address": "Niterói - RJ",
+  "city": "Niterói",
+  "uf": "RJ",
+  "lat": -22.8814,
+  "lng": -43.091597,
+  "description": "Quadra ou campo em Niterói. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Skate"
+  ],
+  "osm": "node/3882325390"
+ },
+ {
+  "name": "Campo do Viradouro",
+  "address": "Niterói - RJ",
+  "city": "Niterói",
+  "uf": "RJ",
+  "lat": -22.905944,
+  "lng": -43.079987,
+  "description": "Quadra ou campo em Niterói. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/182637740"
+ },
+ {
+  "name": "Campo do Cruzeiro",
+  "address": "Niterói - RJ",
+  "city": "Niterói",
+  "uf": "RJ",
+  "lat": -22.904835,
+  "lng": -43.052962,
+  "description": "Quadra ou campo em Niterói. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/185319987"
+ },
+ {
+  "name": "Campo São Januário",
+  "address": "Niterói - RJ",
+  "city": "Niterói",
+  "uf": "RJ",
+  "lat": -22.872355,
+  "lng": -43.083848,
+  "description": "Quadra ou campo em Niterói. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/186169067"
+ },
+ {
+  "name": "Campo de Futebol do Jair",
+  "address": "Niterói - RJ",
+  "city": "Niterói",
+  "uf": "RJ",
+  "lat": -22.868273,
+  "lng": -43.070204,
+  "description": "Quadra ou campo em Niterói. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/202570517"
  }
 ]

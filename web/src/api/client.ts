@@ -21,6 +21,8 @@ interface RequestOptions {
   form?: Record<string, string>
   /** Upload de arquivo (multipart). O navegador define o Content-Type com o boundary. */
   file?: File
+  /** Campos de texto enviados junto do arquivo (multipart) */
+  fields?: Record<string, string>
   query?: Query
 }
 
@@ -80,6 +82,7 @@ export async function request<T>(path: string, options: RequestOptions = {}, ret
   if (options.file) {
     body = new FormData()
     body.append('file', options.file)
+    for (const [key, value] of Object.entries(options.fields ?? {})) body.append(key, value)
   } else if (options.form) {
     body = new URLSearchParams(options.form)
   } else if (options.body !== undefined) {

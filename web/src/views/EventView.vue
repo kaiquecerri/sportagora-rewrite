@@ -5,12 +5,15 @@ import {
   api,
   type EventItem,
   type Coupon,
+  type EventPhoto,
   type EventQuestion,
   type GroupRegistrationItem,
   type MyReview,
   type Organizer,
   type ReportReason,
+  type ResultRow,
   type ReviewSummary,
+  type Sponsor,
   type Ticket,
   type WaitlistEntry,
 } from '@/api'
@@ -18,6 +21,7 @@ import { confirmDialog } from '@/lib/confirm'
 import ErrorMessage from '@/components/ErrorMessage.vue'
 import EventBanner from '@/components/EventBanner.vue'
 import { formatDateTime, formatMoney, hasStarted } from '@/lib/format'
+import { validateImageFile } from '@/lib/media'
 import { useAuthStore } from '@/stores/auth'
 
 const props = defineProps<{ id: number }>()
@@ -258,7 +262,7 @@ async function load() {
     const [ev, tk] = await Promise.all([api.getEvent(props.id), api.listTickets(props.id)])
     event.value = ev
     tickets.value = tk
-    await Promise.all([loadWaitlist(), loadOrganizer(), loadQuestions()])
+    await Promise.all([loadWaitlist(), loadOrganizer(), loadQuestions(), loadExtras()])
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'Erro ao carregar o evento'
   } finally {
@@ -299,6 +303,95 @@ async function toggleFollow() {
   } finally {
     followBusy.value = false
   }
+}
+
+// ---------- patrocinadores, resultados e galeria ----------
+const sponsors = ref<Sponsor[]>([])
+const results = ref<ResultRow[]>([])
+const photos = ref<EventPhoto[]>([])
+const extrasError = ref('')
+const sponsorForm = reactive({ name: '', url: '' })
+const sponsorFile = ref<File | null>(null)
+const resultsText = ref('')
+const extrasBusy = ref(false)
+
+async function loadExtras() {
+  if (!event.value) return
+  const id = event.value.id
+  ;[sponsors.value, results.value, photos.value] = await Promise.all([
+    api.listSponsors(id).catch(() => []),
+    api.listResults(id).catch(() => []),
+    api.listPhotos(id).catch(() => []),
+  ])
+  resultsText.value = results.value.map((r) => (r.detail ? `${r.name} | ${r.detail}` : r.name)).join('\n')
+}
+
+function pickFile(e: Event): File | null {
+  const file = (e.target as HTMLInputElement).files?.[0] ?? null
+  const problem = file ? validateImageFile(file) : null
+  extrasError.value = problem ?? ''
+  return problem ? null : file
+}
+
+async function runExtra(action: () => Promise<unknown>, fallback: string) {
+  extrasBusy.value = true
+  extrasError.value = ''
+  try {
+    await action()
+    await loadExtras()
+  } catch (e) {
+    extrasError.value = e instanceof Error ? e.message : fallback
+  } finally {
+    extrasBusy.value = false
+  }
+}
+
+async function addSponsor() {
+  if (!event.value || !sponsorFile.value || !sponsorForm.name.trim()) {
+    extrasError.value = 'Informe o nome e escolha o logo.'
+    return
+  }
+  const file = sponsorFile.value
+  await runExtra(() => api.addSponsor(event.value!.id, file, sponsorForm.name.trim(), sponsorForm.url.trim()), 'Não foi possível adicionar')
+  if (!extrasError.value) {
+    sponsorForm.name = ''
+    sponsorForm.url = ''
+    sponsorFile.value = null
+  }
+}
+
+async function saveResults() {
+  if (!event.value) return
+  const items = resultsText.value
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const [name, ...rest] = line.split('|')
+      return { name: name!.trim(), detail: rest.join('|').trim() || undefined }
+    })
+  await runExtra(() => api.setResults(event.value!.id, items), 'Não foi possível salvar o resultado')
+}
+
+async function uploadPhoto(e: Event) {
+  const file = pickFile(e)
+  ;(e.target as HTMLInputElement).value = ''
+  if (!file || !event.value) return
+  if (!auth.isLoggedIn) {
+    await router.push({ name: 'login', query: { redirect: route.fullPath } })
+    return
+  }
+  await runExtra(() => api.addPhoto(event.value!.id, file), 'Não foi possível enviar a foto')
+}
+
+async function removePhoto(p: EventPhoto) {
+  const ok = await confirmDialog({ title: 'Remover foto', message: 'Remover esta foto da galeria?', confirmText: 'Remover', danger: true })
+  if (ok) await runExtra(() => api.removePhoto(p.id), 'Não foi possível remover')
+}
+
+async function removeSponsor(s: Sponsor) {
+  const ok = await confirmDialog({ title: 'Remover patrocinador', message: `Remover ${s.name}?`, confirmText: 'Remover', danger: true })
+  if (ok) await runExtra(() => api.removeSponsor(s.id), 'Não foi possível remover')
 }
 
 // ---------- perguntas e respostas ----------
@@ -804,6 +897,65 @@ onMounted(load)
           <p class="text-accent-500" :aria-label="`${r.rating} de 5 estrelas`">{{ stars(r.rating) }}</p>
           <p v-if="r.comment" class="mt-1 whitespace-pre-line text-ink-soft">{{ r.comment }}</p>
           <p class="mt-1 text-xs text-ink-mute">{{ r.author }} · {{ formatDateTime(r.created_at) }}</p>
+        </li>
+      </ul>
+    </section>
+
+    <section v-if="sponsors.length || isOwner" class="mt-10" aria-labelledby="sponsors-title">
+      <h2 id="sponsors-title" class="text-xl font-bold text-heading">Patrocinadores</h2>
+      <ul class="mt-3 flex flex-wrap gap-3">
+        <li v-for="s in sponsors" :key="s.id" class="card flex flex-col items-center gap-1 p-3">
+          <a v-if="s.url" :href="s.url" target="_blank" rel="noopener sponsored" :title="s.name">
+            <img :src="s.logo" :alt="s.name" class="h-16 w-32 rounded object-contain" loading="lazy" />
+          </a>
+          <img v-else :src="s.logo" :alt="s.name" class="h-16 w-32 rounded object-contain" loading="lazy" />
+          <span class="text-xs text-ink-soft">{{ s.name }}</span>
+          <button v-if="isOwner" type="button" class="text-xs text-red-600 underline" @click="removeSponsor(s)">Remover</button>
+        </li>
+      </ul>
+      <form v-if="isOwner" class="card mt-3 grid gap-2 p-4 sm:grid-cols-2" @submit.prevent="addSponsor">
+        <input v-model="sponsorForm.name" class="input" maxlength="80" placeholder="Nome do patrocinador" aria-label="Nome do patrocinador" />
+        <input v-model="sponsorForm.url" class="input" maxlength="300" placeholder="Link (https://...) opcional" aria-label="Link do patrocinador" />
+        <input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Logo do patrocinador" @change="sponsorFile = pickFile($event)" />
+        <button type="submit" class="btn-secondary" :disabled="extrasBusy">Adicionar patrocinador</button>
+      </form>
+    </section>
+
+    <section v-if="results.length || isOwner" class="mt-10" aria-labelledby="results-title">
+      <h2 id="results-title" class="text-xl font-bold text-heading">Resultado</h2>
+      <ol v-if="results.length" class="card mt-3 divide-y divide-line">
+        <li v-for="r in results" :key="r.position" class="flex items-center justify-between gap-3 px-4 py-2 text-sm">
+          <span><strong class="mr-2 text-heading">{{ r.position }}º</strong>{{ r.name }}</span>
+          <span class="text-ink-soft">{{ r.detail }}</span>
+        </li>
+      </ol>
+      <form v-if="isOwner" class="card mt-3 space-y-2 p-4" @submit.prevent="saveResults">
+        <label class="label" for="results-text">Classificação (um por linha, na ordem de chegada; use "Nome | tempo ou pontos")</label>
+        <textarea id="results-text" v-model="resultsText" class="input min-h-28" maxlength="40000" />
+        <button type="submit" class="btn-secondary" :disabled="extrasBusy">Salvar resultado</button>
+      </form>
+    </section>
+
+    <section v-if="photos.length || (event && hasStarted(event.starts_at))" class="mt-10" aria-labelledby="gallery-title">
+      <h2 id="gallery-title" class="text-xl font-bold text-heading">Fotos do evento</h2>
+      <p v-if="event && hasStarted(event.starts_at)" class="mt-1 text-sm text-ink-soft">
+        Quem fez check-in pode enviar fotos.
+        <label class="ml-1 cursor-pointer font-semibold underline">
+          Enviar foto
+          <input type="file" class="sr-only" accept="image/jpeg,image/png,image/webp" @change="uploadPhoto" />
+        </label>
+      </p>
+      <ErrorMessage v-if="extrasError" :message="extrasError" class="mt-2" />
+      <ul class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        <li v-for="p in photos" :key="p.id" class="relative">
+          <img :src="p.path" alt="Foto do evento" class="aspect-[4/3] w-full rounded-xl object-cover" loading="lazy" />
+          <button
+            v-if="isOwner || auth.user?.id === p.user_id"
+            type="button"
+            class="absolute right-1 top-1 rounded-full bg-black/60 px-2 py-0.5 text-xs text-white"
+            aria-label="Remover foto"
+            @click="removePhoto(p)"
+          >✕</button>
         </li>
       </ul>
     </section>

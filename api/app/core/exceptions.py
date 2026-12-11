@@ -197,3 +197,11 @@ class QuestionNotFoundError(AppError):
 
 class QuestionAlreadyAnsweredError(AppError):
     """Pergunta já respondida."""
+
+
+class PhotoNotAllowedError(AppError):
+    """Só quem fez check-in (ou o organizador) envia fotos, e só depois que o evento começou."""
+
+
+class ExtraNotFoundError(AppError):
+    """Patrocinador ou foto inexistente."""

@@ -20,6 +20,9 @@ import type {
   EventFilters,
   EventInput,
   AuditPage,
+  EventPhoto,
+  ResultRow,
+  Sponsor,
   Badge,
   BatchResult,
   EventItem,
@@ -106,6 +109,16 @@ export const api = {
     request<void>(`/events/${eventId}/reports`, { method: 'POST', body: { reason, ...(details && { details }) } }),
   adminReports: (f: { status?: string; limit?: number; offset?: number } = {}) =>
     request<AdminPage<AdminReport>>('/admin/reports', { query: { ...f } }),
+  listSponsors: (eventId: number) => request<Sponsor[]>(`/events/${eventId}/sponsors`),
+  addSponsor: (eventId: number, file: File, name: string, url: string) =>
+    request<Sponsor>(`/events/${eventId}/sponsors`, { method: 'POST', file, fields: { name, ...(url && { url }) } }),
+  removeSponsor: (id: number) => request<void>(`/sponsors/${id}`, { method: 'DELETE' }),
+  listResults: (eventId: number) => request<ResultRow[]>(`/events/${eventId}/results`),
+  setResults: (eventId: number, items: { name: string; detail?: string }[]) =>
+    request<ResultRow[]>(`/events/${eventId}/results`, { method: 'PUT', body: { items } }),
+  listPhotos: (eventId: number) => request<EventPhoto[]>(`/events/${eventId}/photos`),
+  addPhoto: (eventId: number, file: File) => request<EventPhoto>(`/events/${eventId}/photos`, { method: 'POST', file }),
+  removePhoto: (id: number) => request<void>(`/photos/${id}`, { method: 'DELETE' }),
   adminAudit: (limit: number, offset: number) => request<AuditPage>('/admin/audit', { query: { limit, offset } }),
   adminReportsBatch: (ids: number[], action: 'dismiss' | 'remove_event') =>
     request<BatchResult>('/admin/reports-batch', { method: 'POST', body: { ids, action } }),

@@ -3,6 +3,7 @@ from app.models.audit_log import AuditLog
 from app.models.auth import AuthToken, RateLimit, RefreshToken, TokenPurpose
 from app.models.coupon import Coupon
 from app.models.event import Event
+from app.models.event_extras import EventPhoto, EventResult, EventSponsor
 from app.models.event_question import EventQuestion
 from app.models.favorite import Favorite
 from app.models.follow import Follow
@@ -28,8 +29,11 @@ __all__ = [
     "AuthToken",
     "Coupon",
     "Event",
+    "EventPhoto",
     "EventQuestion",
     "EventReport",
+    "EventResult",
+    "EventSponsor",
     "Favorite",
     "Follow",
     "Notification",

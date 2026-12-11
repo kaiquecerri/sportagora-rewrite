@@ -532,3 +532,23 @@ export interface BatchResult {
   done: number
   failed: number[]
 }
+
+export interface Sponsor {
+  id: number
+  name: string
+  url: string | null
+  logo: string
+}
+
+export interface ResultRow {
+  position: number
+  name: string
+  detail: string | null
+}
+
+export interface EventPhoto {
+  id: number
+  user_id: number
+  path: string
+  created_at: string
+}
