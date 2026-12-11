@@ -126,6 +126,10 @@ export const api = {
   placePhotos: (id: number) => request<EventPhoto[]>(`/places/${id}/photos`),
   addPlacePhoto: (id: number, file: File) => request<EventPhoto>(`/places/${id}/photos`, { method: 'POST', file }),
   removePlacePhoto: (id: number) => request<void>(`/place-photos/${id}`, { method: 'DELETE' }),
+  pushConfig: () => request<{ public_key: string }>('/push/config'),
+  pushSubscribe: (sub: { endpoint: string; keys: { p256dh: string; auth: string } }) =>
+    request<void>('/push/subscribe', { method: 'POST', body: sub }),
+  pushUnsubscribe: (endpoint: string) => request<void>('/push/unsubscribe', { method: 'POST', body: { endpoint } }),
   adminAudit: (limit: number, offset: number) => request<AuditPage>('/admin/audit', { query: { limit, offset } }),
   adminReportsBatch: (ids: number[], action: 'dismiss' | 'remove_event') =>
     request<BatchResult>('/admin/reports-batch', { method: 'POST', body: { ids, action } }),

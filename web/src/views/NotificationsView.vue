@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { api, type AppNotification } from '@/api'
 import ErrorMessage from '@/components/ErrorMessage.vue'
 import { formatDateTime } from '@/lib/format'
+import { disablePush, enablePush, isPushOn, pushSupported } from '@/lib/push'
 import { useNotificationsStore } from '@/stores/notifications'
 
 const router = useRouter()
@@ -60,7 +61,40 @@ const groups = computed(() => {
   return out
 })
 
-onMounted(load)
+// ---------- push no aparelho (só aparece se o servidor tiver o push ligado) ----------
+const pushAvailable = ref(false)
+const pushOn = ref(false)
+const pushBusy = ref(false)
+
+async function loadPush() {
+  if (!pushSupported()) return
+  try {
+    await api.pushConfig()
+    pushAvailable.value = true
+    pushOn.value = await isPushOn()
+  } catch {
+    pushAvailable.value = false
+  }
+}
+
+async function togglePush() {
+  pushBusy.value = true
+  error.value = ''
+  try {
+    if (pushOn.value) await disablePush()
+    else await enablePush()
+    pushOn.value = await isPushOn()
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : 'Não foi possível alterar as notificações do aparelho'
+  } finally {
+    pushBusy.value = false
+  }
+}
+
+onMounted(() => {
+  void load()
+  void loadPush()
+})
 </script>
 
 <template>
@@ -68,6 +102,12 @@ onMounted(load)
     <div class="flex items-center justify-between gap-3">
       <h1 class="text-2xl font-extrabold text-heading">Notificações</h1>
       <button v-if="store.unread" class="btn-secondary" @click="readAll">Marcar todas como lidas</button>
+    </div>
+    <div v-if="pushAvailable" class="card mt-4 flex flex-wrap items-center justify-between gap-3 p-3 text-sm">
+      <span>{{ pushOn ? 'Este aparelho recebe avisos mesmo com o site fechado.' : 'Receba os avisos no aparelho, mesmo com o site fechado.' }}</span>
+      <button type="button" class="btn-secondary" :disabled="pushBusy" @click="togglePush">
+        {{ pushOn ? 'Desativar neste aparelho' : 'Ativar neste aparelho' }}
+      </button>
     </div>
     <ErrorMessage v-if="error" :message="error" class="mt-4" />
     <div v-if="loading" class="mt-4 space-y-3" aria-busy="true">

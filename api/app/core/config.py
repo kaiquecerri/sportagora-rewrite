@@ -76,6 +76,10 @@ class Settings(BaseSettings):
     smtp_starttls: bool = True
     # Endereço público do site: os links dos e-mails apontam para ele.
     frontend_url: str = "http://localhost:5173"
+    # Web push (VAPID). Vazio = push desligado. Gere o par com: python scripts/gen_vapid.py
+    vapid_public_key: str = ""
+    vapid_private_key: str = ""
+    vapid_subject: str = "mailto:contato@sportagora.com.br"
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 

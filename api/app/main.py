@@ -23,6 +23,7 @@ from app.api.routes import (
     payments,
     places,
     plans,
+    push,
     referrals,
     registrations,
     reports,
@@ -135,6 +136,7 @@ app.include_router(payments.router)
 app.include_router(plans.router)
 app.include_router(places.router)
 app.include_router(places.photos_router)
+app.include_router(push.router)
 app.include_router(notifications.router)
 app.include_router(saved_searches.router)
 app.include_router(referrals.router)

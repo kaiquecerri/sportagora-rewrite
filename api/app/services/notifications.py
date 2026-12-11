@@ -176,6 +176,11 @@ def tick(db_factory) -> None:
         with db_factory() as db:
             run_outbox(db)
             db.commit()
+        with db_factory() as db:
+            from app.services import push
+
+            push.run_push(db, _now())
+            db.commit()
     except Exception:
         logger.exception("Falha no processamento de notificações")
     else:

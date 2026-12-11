@@ -14487,5 +14487,793 @@
    "Futebol"
   ],
   "osm": "way/1017165558"
+ },
+ {
+  "name": "Petropolitano Futebol Clube",
+  "address": "Avenida Roberto Silveira, 82 - Centro",
+  "city": "Petrópolis",
+  "uf": "RJ",
+  "lat": -22.507798,
+  "lng": -43.183457,
+  "description": "Centro esportivo em Petrópolis. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Tênis",
+   "Natação"
+  ],
+  "osm": "way/683423461"
+ },
+ {
+  "name": "Água Azul",
+  "address": "Rua Santos Dumont, 677 - Centro",
+  "city": "Petrópolis",
+  "uf": "RJ",
+  "lat": -22.513104,
+  "lng": -43.166708,
+  "description": "Centro esportivo em Petrópolis. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/998591205"
+ },
+ {
+  "name": "Sport Club Internacional",
+  "address": "Petrópolis - RJ",
+  "city": "Petrópolis",
+  "uf": "RJ",
+  "lat": -22.527853,
+  "lng": -43.177559,
+  "description": "Piscina em Petrópolis. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Natação"
+  ],
+  "osm": "way/996108306"
+ },
+ {
+  "name": "Estádio Atílio Maroti",
+  "address": "Petrópolis - RJ",
+  "city": "Petrópolis",
+  "uf": "RJ",
+  "lat": -22.502696,
+  "lng": -43.199607,
+  "description": "Estádio em Petrópolis. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1002178229"
+ },
+ {
+  "name": "Batalhãp D. Pedro II",
+  "address": "Petrópolis - RJ",
+  "city": "Petrópolis",
+  "uf": "RJ",
+  "lat": -22.516726,
+  "lng": -43.202028,
+  "description": "Pista em Petrópolis. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Corrida"
+  ],
+  "osm": "way/95069809"
+ },
+ {
+  "name": "Pista de Skate de Petrópolis",
+  "address": "Petrópolis - RJ",
+  "city": "Petrópolis",
+  "uf": "RJ",
+  "lat": -22.508052,
+  "lng": -43.168643,
+  "description": "Quadra ou campo em Petrópolis. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Skate"
+  ],
+  "osm": "node/3276953957"
+ },
+ {
+  "name": "Estádio Franklin Sampaio",
+  "address": "Petrópolis - RJ",
+  "city": "Petrópolis",
+  "uf": "RJ",
+  "lat": -22.485373,
+  "lng": -43.150488,
+  "description": "Quadra ou campo em Petrópolis. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/95116234"
+ },
+ {
+  "name": "Serrano Futebol Clube",
+  "address": "Petrópolis - RJ",
+  "city": "Petrópolis",
+  "uf": "RJ",
+  "lat": -22.502758,
+  "lng": -43.199532,
+  "description": "Quadra ou campo em Petrópolis. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/412952604"
+ },
+ {
+  "name": "Batalhão D. Pedro II",
+  "address": "Petrópolis - RJ",
+  "city": "Petrópolis",
+  "uf": "RJ",
+  "lat": -22.516726,
+  "lng": -43.20204,
+  "description": "Quadra ou campo em Petrópolis. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/993738597"
+ },
+ {
+  "name": "Esporte Clube Vera Cruz",
+  "address": "Petrópolis - RJ",
+  "city": "Petrópolis",
+  "uf": "RJ",
+  "lat": -22.485826,
+  "lng": -43.209656,
+  "description": "Quadra ou campo em Petrópolis. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/994877089"
+ },
+ {
+  "name": "Quadra Germano Valente",
+  "address": "Petrópolis - RJ",
+  "city": "Petrópolis",
+  "uf": "RJ",
+  "lat": -22.514901,
+  "lng": -43.17182,
+  "description": "Quadra ou campo em Petrópolis. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futsal"
+  ],
+  "osm": "way/998006539"
+ },
+ {
+  "name": "Centro de Treinamento Volta Redonda FC",
+  "address": "Avenida Ministro Salgado Filho - Aero Clube",
+  "city": "Volta Redonda",
+  "uf": "RJ",
+  "lat": -22.501365,
+  "lng": -44.086857,
+  "description": "Centro esportivo em Volta Redonda. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "node/11369657968"
+ },
+ {
+  "name": "Estádio Volta Redonda FC",
+  "address": "Rua 545 - Aterrado",
+  "city": "Volta Redonda",
+  "uf": "RJ",
+  "lat": -22.508245,
+  "lng": -44.097686,
+  "description": "Estádio em Volta Redonda. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "node/11369679229"
+ },
+ {
+  "name": "Estádio Municipal General Sylvio Raulino de Oliveira",
+  "address": "Rua 545 - Aterrado",
+  "city": "Volta Redonda",
+  "uf": "RJ",
+  "lat": -22.508252,
+  "lng": -44.096953,
+  "description": "Estádio em Volta Redonda. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/627705594"
+ },
+ {
+  "name": "Arena Esportiva Nicolau Yabrudi",
+  "address": "Volta Redonda - RJ",
+  "city": "Volta Redonda",
+  "uf": "RJ",
+  "lat": -22.495246,
+  "lng": -44.093081,
+  "description": "Pista em Volta Redonda. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Corrida"
+  ],
+  "osm": "node/13673361051"
+ },
+ {
+  "name": "Campo de Futebol Santa Rita do Zarur",
+  "address": "Avenida Nossa Senhora do Amparo - Santa Rita do Zarur",
+  "city": "Volta Redonda",
+  "uf": "RJ",
+  "lat": -22.467155,
+  "lng": -44.100113,
+  "description": "Quadra ou campo em Volta Redonda. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/448640802"
+ },
+ {
+  "name": "Suel Fut Sal",
+  "address": "Rua Caxambú",
+  "city": "Volta Redonda",
+  "uf": "RJ",
+  "lat": -22.532828,
+  "lng": -44.122705,
+  "description": "Quadra ou campo em Volta Redonda. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/504833063"
+ },
+ {
+  "name": "Ginásio Poliesportivo Carlos Haasis",
+  "address": "Volta Redonda - RJ",
+  "city": "Volta Redonda",
+  "uf": "RJ",
+  "lat": -22.540929,
+  "lng": -44.068939,
+  "description": "Quadra ou campo em Volta Redonda. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Vôlei"
+  ],
+  "osm": "way/687218107"
+ },
+ {
+  "name": "Centro de Treinamento Oscar Cardoso",
+  "address": "Volta Redonda - RJ",
+  "city": "Volta Redonda",
+  "uf": "RJ",
+  "lat": -22.501231,
+  "lng": -44.085875,
+  "description": "Quadra ou campo em Volta Redonda. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/95256764"
+ },
+ {
+  "name": "Campo de Futebol da União",
+  "address": "Volta Redonda - RJ",
+  "city": "Volta Redonda",
+  "uf": "RJ",
+  "lat": -22.519961,
+  "lng": -44.084874,
+  "description": "Quadra ou campo em Volta Redonda. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/95494430"
+ },
+ {
+  "name": "Genésio Guilherme da Fonseca (Genezão)",
+  "address": "Volta Redonda - RJ",
+  "city": "Volta Redonda",
+  "uf": "RJ",
+  "lat": -22.532976,
+  "lng": -44.134506,
+  "description": "Quadra ou campo em Volta Redonda. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/95523991"
+ },
+ {
+  "name": "Campo do Siderlandia",
+  "address": "Volta Redonda - RJ",
+  "city": "Volta Redonda",
+  "uf": "RJ",
+  "lat": -22.517896,
+  "lng": -44.133405,
+  "description": "Quadra ou campo em Volta Redonda. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/95658397"
+ },
+ {
+  "name": "Skatepark de Volta Redonda",
+  "address": "Volta Redonda - RJ",
+  "city": "Volta Redonda",
+  "uf": "RJ",
+  "lat": -22.537758,
+  "lng": -44.07555,
+  "description": "Quadra ou campo em Volta Redonda. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Skate"
+  ],
+  "osm": "way/320987350"
+ },
+ {
+  "name": "Ginásio de Esportes",
+  "address": "Volta Redonda - RJ",
+  "city": "Volta Redonda",
+  "uf": "RJ",
+  "lat": -22.464611,
+  "lng": -44.090231,
+  "description": "Quadra ou campo em Volta Redonda. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/543788352"
+ },
+ {
+  "name": "Estádio Raulino de Oliveira",
+  "address": "Volta Redonda - RJ",
+  "city": "Volta Redonda",
+  "uf": "RJ",
+  "lat": -22.508299,
+  "lng": -44.09683,
+  "description": "Quadra ou campo em Volta Redonda. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/628664741"
+ },
+ {
+  "name": "Campo de Futebol da Escola Técnica Pandiá Calógeras",
+  "address": "Volta Redonda - RJ",
+  "city": "Volta Redonda",
+  "uf": "RJ",
+  "lat": -22.527518,
+  "lng": -44.100574,
+  "description": "Quadra ou campo em Volta Redonda. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1083401246"
+ },
+ {
+  "name": "Flamenguinho",
+  "address": "Volta Redonda - RJ",
+  "city": "Volta Redonda",
+  "uf": "RJ",
+  "lat": -22.495155,
+  "lng": -44.076439,
+  "description": "Quadra ou campo em Volta Redonda. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1089350675"
+ },
+ {
+  "name": "Campo de Futebol",
+  "address": "Volta Redonda - RJ",
+  "city": "Volta Redonda",
+  "uf": "RJ",
+  "lat": -22.489434,
+  "lng": -44.088339,
+  "description": "Quadra ou campo em Volta Redonda. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1156362733"
+ },
+ {
+  "name": "Sociedade Esportiva de Retiro",
+  "address": "Volta Redonda - RJ",
+  "city": "Volta Redonda",
+  "uf": "RJ",
+  "lat": -22.502811,
+  "lng": -44.122642,
+  "description": "Quadra ou campo em Volta Redonda. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1322468622"
+ },
+ {
+  "name": "Vila Olímpica João de Souza",
+  "address": "Rua Roberto Marinho Medrado - Parque Esplanada",
+  "city": "Campos dos Goytacazes",
+  "uf": "RJ",
+  "lat": -21.747385,
+  "lng": -41.363947,
+  "description": "Centro esportivo em Campos dos Goytacazes. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol",
+   "Vôlei",
+   "Natação",
+   "Basquete",
+   "Tênis"
+  ],
+  "osm": "way/1035355993"
+ },
+ {
+  "name": "Escola Juvenil de Esportes - Flamengo",
+  "address": "Praça Edgar Nunes Machado, 1 - Parque Leopoldina",
+  "city": "Campos dos Goytacazes",
+  "uf": "RJ",
+  "lat": -21.749177,
+  "lng": -41.346765,
+  "description": "Centro esportivo em Campos dos Goytacazes. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1028242957"
+ },
+ {
+  "name": "Esporte Clube Futebol de Barcelos",
+  "address": "Rua Gregório Prudêncio de Azevedo - Barcelos",
+  "city": "Campos dos Goytacazes",
+  "uf": "RJ",
+  "lat": -21.739388,
+  "lng": -41.187547,
+  "description": "Centro esportivo em Campos dos Goytacazes. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1028212456"
+ },
+ {
+  "name": "Estádio Ary de Oliveira e Souza",
+  "address": "Rua dos Goytacazes, 331 - Turf Clube",
+  "city": "Campos dos Goytacazes",
+  "uf": "RJ",
+  "lat": -21.762324,
+  "lng": -41.316401,
+  "description": "Estádio em Campos dos Goytacazes. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/238884837"
+ },
+ {
+  "name": "Centro de Eventos São João Paulo II",
+  "address": "Rua Visconde Alvarenga, 354 - Parque Leopoldina",
+  "city": "Campos dos Goytacazes",
+  "uf": "RJ",
+  "lat": -21.750566,
+  "lng": -41.347963,
+  "description": "Estádio em Campos dos Goytacazes. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1025955486"
+ },
+ {
+  "name": "Centro de Treinamento Eduardo Viana",
+  "address": "Campos dos Goytacazes - RJ",
+  "city": "Campos dos Goytacazes",
+  "uf": "RJ",
+  "lat": -21.671814,
+  "lng": -41.307509,
+  "description": "Centro esportivo em Campos dos Goytacazes. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1230884054"
+ },
+ {
+  "name": "Quadra Joaquim Sales",
+  "address": "Campos dos Goytacazes - RJ",
+  "city": "Campos dos Goytacazes",
+  "uf": "RJ",
+  "lat": -21.778473,
+  "lng": -41.320816,
+  "description": "Estádio em Campos dos Goytacazes. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/111046554"
+ },
+ {
+  "name": "Centro Esportivo Nilton Salvador Silva",
+  "address": "Campos dos Goytacazes - RJ",
+  "city": "Campos dos Goytacazes",
+  "uf": "RJ",
+  "lat": -21.77854,
+  "lng": -41.317978,
+  "description": "Estádio em Campos dos Goytacazes. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/111046558"
+ },
+ {
+  "name": "quadra poli esportiva Sapo 1",
+  "address": "Campos dos Goytacazes - RJ",
+  "city": "Campos dos Goytacazes",
+  "uf": "RJ",
+  "lat": -21.722285,
+  "lng": -41.304524,
+  "description": "Quadra ou campo em Campos dos Goytacazes. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futsal",
+   "Futebol"
+  ],
+  "osm": "node/11224054181"
+ },
+ {
+  "name": "Campo do Veiga",
+  "address": "Campos dos Goytacazes - RJ",
+  "city": "Campos dos Goytacazes",
+  "uf": "RJ",
+  "lat": -21.836039,
+  "lng": -41.433899,
+  "description": "Quadra ou campo em Campos dos Goytacazes. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/312588088"
+ },
+ {
+  "name": "Campo Flamenguinho",
+  "address": "Campos dos Goytacazes - RJ",
+  "city": "Campos dos Goytacazes",
+  "uf": "RJ",
+  "lat": -21.84128,
+  "lng": -41.431196,
+  "description": "Quadra ou campo em Campos dos Goytacazes. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/615595474"
+ },
+ {
+  "name": "Tamandaré Futebol Clube",
+  "address": "Campos dos Goytacazes - RJ",
+  "city": "Campos dos Goytacazes",
+  "uf": "RJ",
+  "lat": -21.266453,
+  "lng": -41.445853,
+  "description": "Quadra ou campo em Campos dos Goytacazes. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/624942422"
+ },
+ {
+  "name": "Praça Novo Mundo",
+  "address": "Campos dos Goytacazes - RJ",
+  "city": "Campos dos Goytacazes",
+  "uf": "RJ",
+  "lat": -21.729191,
+  "lng": -41.313684,
+  "description": "Quadra ou campo em Campos dos Goytacazes. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/763506151"
+ },
+ {
+  "name": "Clube de Futebol Amador de Fazendinha",
+  "address": "Campos dos Goytacazes - RJ",
+  "city": "Campos dos Goytacazes",
+  "uf": "RJ",
+  "lat": -21.794977,
+  "lng": -41.254502,
+  "description": "Quadra ou campo em Campos dos Goytacazes. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1026844178"
+ },
+ {
+  "name": "CFC Cruzeiro Futebol Clube",
+  "address": "Campos dos Goytacazes - RJ",
+  "city": "Campos dos Goytacazes",
+  "uf": "RJ",
+  "lat": -21.830551,
+  "lng": -41.227973,
+  "description": "Quadra ou campo em Campos dos Goytacazes. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1027701107"
+ },
+ {
+  "name": "C.T. Futevôley Arena Morrinho",
+  "address": "Campos dos Goytacazes - RJ",
+  "city": "Campos dos Goytacazes",
+  "uf": "RJ",
+  "lat": -21.769734,
+  "lng": -41.32454,
+  "description": "Quadra ou campo em Campos dos Goytacazes. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Vôlei"
+  ],
+  "osm": "way/1034166439"
+ },
+ {
+  "name": "Campo de Futebol da Usina Santa Maria",
+  "address": "Campos dos Goytacazes - RJ",
+  "city": "Campos dos Goytacazes",
+  "uf": "RJ",
+  "lat": -21.24275,
+  "lng": -41.489274,
+  "description": "Quadra ou campo em Campos dos Goytacazes. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1106347394"
+ },
+ {
+  "name": "campo da quadra",
+  "address": "Campos dos Goytacazes - RJ",
+  "city": "Campos dos Goytacazes",
+  "uf": "RJ",
+  "lat": -21.722398,
+  "lng": -41.303717,
+  "description": "Quadra ou campo em Campos dos Goytacazes. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1211472371"
+ },
+ {
+  "name": "Campo da Fazenda Aleluia",
+  "address": "Campos dos Goytacazes - RJ",
+  "city": "Campos dos Goytacazes",
+  "uf": "RJ",
+  "lat": -21.797505,
+  "lng": -41.603028,
+  "description": "Quadra ou campo em Campos dos Goytacazes. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1268140769"
+ },
+ {
+  "name": "Estádio Correão",
+  "address": "Avenida Joaquim Nogueira, 496-588",
+  "city": "Cabo Frio",
+  "uf": "RJ",
+  "lat": -22.889807,
+  "lng": -42.039993,
+  "description": "Estádio em Cabo Frio. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/970308831"
+ },
+ {
+  "name": "Mini rampa de Cabo Frio",
+  "address": "Cabo Frio - RJ",
+  "city": "Cabo Frio",
+  "uf": "RJ",
+  "lat": -22.88436,
+  "lng": -42.020646,
+  "description": "Quadra ou campo em Cabo Frio. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Skate"
+  ],
+  "osm": "node/2953328823"
+ },
+ {
+  "name": "Quadra de areia",
+  "address": "Cabo Frio - RJ",
+  "city": "Cabo Frio",
+  "uf": "RJ",
+  "lat": -22.899331,
+  "lng": -42.039847,
+  "description": "Quadra ou campo em Cabo Frio. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/297358931"
+ },
+ {
+  "name": "Skatepark Allan Mesquita",
+  "address": "Cabo Frio - RJ",
+  "city": "Cabo Frio",
+  "uf": "RJ",
+  "lat": -22.886268,
+  "lng": -42.020325,
+  "description": "Quadra ou campo em Cabo Frio. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Skate"
+  ],
+  "osm": "way/321019087"
+ },
+ {
+  "name": "Associação Cabofriense",
+  "address": "Cabo Frio - RJ",
+  "city": "Cabo Frio",
+  "uf": "RJ",
+  "lat": -22.882339,
+  "lng": -42.016768,
+  "description": "Quadra ou campo em Cabo Frio. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futsal"
+  ],
+  "osm": "way/699532930"
+ },
+ {
+  "name": "Escola Society Fluminense",
+  "address": "Cabo Frio - RJ",
+  "city": "Cabo Frio",
+  "uf": "RJ",
+  "lat": -22.880609,
+  "lng": -42.036404,
+  "description": "Quadra ou campo em Cabo Frio. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/699532946"
+ },
+ {
+  "name": "Escolinha Fluminense",
+  "address": "Cabo Frio - RJ",
+  "city": "Cabo Frio",
+  "uf": "RJ",
+  "lat": -22.887807,
+  "lng": -42.029049,
+  "description": "Quadra ou campo em Cabo Frio. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/699532971"
+ },
+ {
+  "name": "Maria Joaquina Futebol Clube",
+  "address": "Cabo Frio - RJ",
+  "city": "Cabo Frio",
+  "uf": "RJ",
+  "lat": -22.727948,
+  "lng": -41.994216,
+  "description": "Quadra ou campo em Cabo Frio. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/752091405"
+ },
+ {
+  "name": "Quadra de Tênis Palmer",
+  "address": "Cabo Frio - RJ",
+  "city": "Cabo Frio",
+  "uf": "RJ",
+  "lat": -22.870123,
+  "lng": -42.050537,
+  "description": "Quadra ou campo em Cabo Frio. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Tênis"
+  ],
+  "osm": "way/825484763"
+ },
+ {
+  "name": "Campo de grama Palmer",
+  "address": "Cabo Frio - RJ",
+  "city": "Cabo Frio",
+  "uf": "RJ",
+  "lat": -22.869899,
+  "lng": -42.050578,
+  "description": "Quadra ou campo em Cabo Frio. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/825484764"
+ },
+ {
+  "name": "Campo de Grama",
+  "address": "Cabo Frio - RJ",
+  "city": "Cabo Frio",
+  "uf": "RJ",
+  "lat": -22.87115,
+  "lng": -42.052195,
+  "description": "Quadra ou campo em Cabo Frio. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/825484765"
+ },
+ {
+  "name": "Campo de Futebol Viva Mar",
+  "address": "Cabo Frio - RJ",
+  "city": "Cabo Frio",
+  "uf": "RJ",
+  "lat": -22.675062,
+  "lng": -42.002442,
+  "description": "Quadra ou campo em Cabo Frio. Dados do OpenStreetMap. Confira horários e disponibilidade antes de ir.",
+  "sports": [
+   "Futebol"
+  ],
+  "osm": "way/1322470521"
  }
 ]

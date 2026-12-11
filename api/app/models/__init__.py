@@ -12,6 +12,7 @@ from app.models.payment import Payment
 from app.models.payout import Payout
 from app.models.place import Place, PlaceSport
 from app.models.place_extras import PlacePhoto, PlaceReview
+from app.models.push import PushSubscription
 from app.models.referral import Referral, ReferralCredit
 from app.models.registration import Registration
 from app.models.report import EventReport
@@ -45,6 +46,7 @@ __all__ = [
     "PlacePhoto",
     "PlaceReview",
     "PlaceSport",
+    "PushSubscription",
     "RateLimit",
     "Referral",
     "ReferralCredit",

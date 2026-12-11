@@ -37,4 +37,5 @@ class Notification(Base):
     email_attempts: Mapped[int] = mapped_column(SmallInteger, server_default="0")  # tentativas que falharam
     email_retry_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # próxima tentativa
     read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    pushed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

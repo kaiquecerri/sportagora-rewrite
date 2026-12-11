@@ -24,3 +24,4 @@ nh3==0.3.8                    # sanitiza o HTML da descrição dos eventos
 
 httpx==0.29.0                 # chamadas ao provedor de pagamento
 sentry-sdk==3.0.2             # monitoramento de erros (só ativa com SENTRY_DSN)
+pywebpush==2.5.0              # notificações push (VAPID)
