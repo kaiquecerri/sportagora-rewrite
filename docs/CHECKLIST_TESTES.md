@@ -80,13 +80,23 @@ Sempre que o backend mudar: `docker compose up -d --build api`.
 - [ ] **Web push**: precisa de VAPID_PUBLIC_KEY/VAPID_PRIVATE_KEY no .env (gere com `python api/scripts/gen_vapid.py`) e HTTPS (ou localhost). Notificações > "Ativar neste aparelho"; gere uma notificação (ex.: pergunta respondida) e confira o aviso no sistema. Sem as chaves o botão nem aparece.
 - [ ] **Idioma**: seletor PT/EN/ES no cabeçalho troca menu, busca, rodapé e modo escuro; a escolha é lembrada. (As telas internas ainda estão só em português.)
 
+## 12c. Ajustes novos
+- [ ] **Moderação de fotos do evento**: participante envia foto -> aparece "Foto enviada, aguarda aprovação"; organizador vê "Aguardando sua aprovação" com Aprovar/Recusar; só aprovadas aparecem. Botão ⚑ denuncia (3 denúncias de pessoas diferentes ocultam a foto e avisam o organizador).
+- [ ] **Robô de imagens**: foto com muita cor de pele fica retida (organizador vê aviso; no Pratique vai para a fila do Admin > Locais). É uma triagem simples (não é IA): pode acusar foto inocente, por isso só retém para revisão humana.
+- [ ] **Pratique**: foto denunciável (⚑); aprovar/apagar fotos retidas em Admin > Locais.
+- [ ] **Sugerir esporte**: ao criar evento escolha "Outro" -> campo "Qual esporte?"; Admin > Esportes mostra a sugestão para aprovar (vira esporte) ou recusar; quem sugeriu é avisado.
+- [ ] **Perfil em abas**: "Meu perfil" (selos no topo, indique e ganhe, fotos postadas, histórico paginado) e "Editar perfil" (todo o resto). "abrir meu perfil público" abre /u/ID, visível sem login e sem e-mail.
+- [ ] **Paginação**: Repasses (saldos e histórico), Meus eventos, Meus ingressos, Favoritos, Notificações, Portaria, Admin > Locais.
+- [ ] **Mobile (375px)**: criar evento (3 etapas), recorte de imagem, "Enviar foto" no evento e no Pratique sem sair da tela.
+- [ ] **Idioma**: seletor legível no modo escuro; Home, Login, paginação, cabeçalho e rodapé traduzem para EN/ES.
+
 ## 13. Responsividade (celular 375px, tablet 768px, desktop)
 - [ ] Sem rolagem horizontal em: Home, Evento, Login, Cadastro, Pratique, Planos, Perfil, Meus ingressos, Admin.
 - [ ] Formulários de grupo, lotes, transferir e perguntas usáveis no celular (botões clicáveis, texto não corta).
 - [ ] Modo claro e escuro legíveis.
 
 ## Resultado dos testes automáticos (11/12/2026)
-- Backend: ruff limpo, 633 testes passando, cobertura >= 95%.
-- Frontend: vue-tsc limpo, 55 testes (vitest), build de produção OK.
+- Backend: ruff limpo, 642 testes passando, cobertura >= 95%.
+- Frontend: vue-tsc limpo, 56 testes (vitest), build de produção OK.
 - Navegador (páginas públicas, 375/768/desktop): sem overflow horizontal, sem erros de console; troca de idioma verificada.
 - Não verificado em navegador logado (precisa das suas credenciais): perfil, meus ingressos, admin, envio de fotos, push real.
