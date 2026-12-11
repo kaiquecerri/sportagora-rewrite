@@ -510,3 +510,25 @@ export interface AdminReport {
   reporter_name: string
   open_for_event: number
 }
+
+export interface AuditItem {
+  id: number
+  actor_name: string | null
+  action: string
+  target_type: string
+  target_id: number | null
+  detail: string | null
+  created_at: string
+}
+
+export interface AuditPage {
+  items: AuditItem[]
+  total: number
+  limit: number
+  offset: number
+}
+
+export interface BatchResult {
+  done: number
+  failed: number[]
+}

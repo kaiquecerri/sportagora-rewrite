@@ -1,4 +1,5 @@
 from app.models.address import Address
+from app.models.audit_log import AuditLog
 from app.models.auth import AuthToken, RateLimit, RefreshToken, TokenPurpose
 from app.models.coupon import Coupon
 from app.models.event import Event
@@ -23,6 +24,7 @@ from app.models.waitlist import WaitlistEntry
 __all__ = [
     "AccountStatus",
     "Address",
+    "AuditLog",
     "AuthToken",
     "Coupon",
     "Event",

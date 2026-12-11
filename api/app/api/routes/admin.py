@@ -22,12 +22,16 @@ from app.schemas.admin import (
     AdminUserPage,
     AdminUserRead,
     AdminUserUpdate,
+    BatchResult,
+    ReportBatch,
+    UserBatch,
 )
+from app.schemas.audit import AuditPage, AuditRead
 from app.schemas.payout import AdminBalance, PayoutCreate, PayoutRead, PayoutStatus
 from app.schemas.place import PlaceAction, PlaceFilters, PlaceRead
 from app.schemas.report import ReportAction, ReportFilters, ReportPage
 from app.services import admin as admin_service
-from app.services import images
+from app.services import audit, images
 from app.services import payouts as payouts_service
 from app.services import places as places_service
 from app.services import reports as reports_service
@@ -58,11 +62,12 @@ def read_user(user_id: int, db: DbSession):
 
 
 @router.post("/users", response_model=AdminUserRead, status_code=status.HTTP_201_CREATED)
-def create_user(data: AdminUserCreate, db: DbSession):
+def create_user(data: AdminUserCreate, admin: CurrentAdmin, db: DbSession):
     try:
         user = admin_service.create_user(db, data)
     except EmailAlreadyRegisteredError:
         raise HTTPException(status.HTTP_409_CONFLICT, detail="E-mail já cadastrado")
+    audit.record(db, admin, "user.create", "user", user.id)
     db.commit()
     return admin_service.user_detail(db, user)
 
@@ -79,6 +84,10 @@ def update_user(user_id: int, data: AdminUserUpdate, admin: CurrentAdmin, db: Db
         raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc))
     except WeakPasswordError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc))
+    fields = sorted(k for k in data.model_dump(exclude_unset=True, exclude_none=True) if k != "password")
+    if data.password:
+        fields.append("password")
+    audit.record(db, admin, "user.update", "user", user_id, "campos: " + ", ".join(fields))
     db.commit()
     return admin_service.user_detail(db, user)
 
@@ -91,6 +100,7 @@ def delete_user(user_id: int, admin: CurrentAdmin, db: DbSession):
         raise USER_NOT_FOUND
     except AdminSelfActionError as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc))
+    audit.record(db, admin, "user.delete", "user", user_id)
     db.commit()
     for path in old:
         images.delete(path)
@@ -104,11 +114,12 @@ def list_events(filters: Annotated[AdminEventFilters, Query()], db: DbSession):
 
 
 @router.post("/events/{event_id}/restore", status_code=status.HTTP_204_NO_CONTENT)
-def restore_event(event_id: int, db: DbSession):
+def restore_event(event_id: int, admin: CurrentAdmin, db: DbSession):
     try:
         admin_service.restore_event(db, event_id)
     except EventNotFoundError:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Evento não encontrado")
+    audit.record(db, admin, "event.restore", "event", event_id)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
@@ -126,8 +137,56 @@ def act_on_report(report_id: int, data: ReportAction, admin: CurrentAdmin, db: D
         reports_service.act(db, admin, report_id, data)
     except ReportNotFoundError:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Denúncia não encontrada")
+    audit.record(db, admin, f"report.{data.action}", "report", report_id)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/reports-batch", response_model=BatchResult)
+def act_on_reports_batch(data: ReportBatch, admin: CurrentAdmin, db: DbSession):
+    """Aplica a mesma ação a várias denúncias; as que não existem voltam em `failed`."""
+    done, failed = 0, []
+    for report_id in dict.fromkeys(data.ids):
+        try:
+            with db.begin_nested():
+                reports_service.act(db, admin, report_id, ReportAction(action=data.action))
+        except ReportNotFoundError:
+            failed.append(report_id)
+            continue
+        audit.record(db, admin, f"report.{data.action}", "report", report_id, "em lote")
+        done += 1
+    db.commit()
+    return BatchResult(done=done, failed=failed)
+
+
+@router.post("/users-batch", response_model=BatchResult)
+def update_users_batch(data: UserBatch, admin: CurrentAdmin, db: DbSession):
+    """Muda o status de várias contas de uma vez (nunca a sua própria)."""
+    done, failed = 0, []
+    for user_id in dict.fromkeys(data.ids):
+        try:
+            with db.begin_nested():
+                admin_service.update_user(db, admin, user_id, AdminUserUpdate(status=data.status))
+        except (UserNotFoundError, AdminSelfActionError):
+            failed.append(user_id)
+            continue
+        audit.record(db, admin, "user.update", "user", user_id, f"status: {data.status.value} (em lote)")
+        done += 1
+    db.commit()
+    return BatchResult(done=done, failed=failed)
+
+
+@router.get("/audit", response_model=AuditPage)
+def audit_log(db: DbSession, limit: int = Query(50, ge=1, le=100), offset: int = Query(0, ge=0, le=100_000)):
+    rows, total = audit.list_logs(db, limit, offset)
+    items = [
+        AuditRead(
+            id=log.id, actor_name=name, action=log.action, target_type=log.target_type,
+            target_id=log.target_id, detail=log.detail, created_at=log.created_at,
+        )
+        for log, name in rows
+    ]
+    return AuditPage(items=items, total=total, limit=limit, offset=offset)
 
 
 # ---------- locais (Pratique) ----------
@@ -137,11 +196,12 @@ def admin_list_places(filters: Annotated[PlaceFilters, Query()], db: DbSession):
 
 
 @router.post("/places/{place_id}", status_code=status.HTTP_204_NO_CONTENT)
-def admin_act_on_place(place_id: int, data: PlaceAction, db: DbSession):
+def admin_act_on_place(place_id: int, data: PlaceAction, admin: CurrentAdmin, db: DbSession):
     try:
         places_service.act(db, place_id, data.action)
     except PlaceNotFoundError:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Local não encontrado")
+    audit.record(db, admin, f"place.{data.action}", "place", place_id)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
@@ -167,5 +227,6 @@ def register_payout(data: PayoutCreate, admin: CurrentAdmin, db: DbSession):
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Evento não encontrado")
     except PayoutNotAllowedError as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc))
+    audit.record(db, admin, "payout.register", "event", data.event_id, f"R$ {data.amount}")
     db.commit()
     return result

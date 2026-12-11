@@ -128,6 +128,7 @@ export const routes = [
   { path: '/admin/reports', name: 'admin-reports', component: () => import('@/views/admin/AdminReportsView.vue'), meta: { requiresAuth: true, requiresAdmin: true } },
   { path: '/admin/places', name: 'admin-places', component: () => import('@/views/admin/AdminPlacesView.vue'), meta: { requiresAuth: true, requiresAdmin: true } },
   { path: '/admin/sports', name: 'admin-sports', component: () => import('@/views/admin/AdminSportsView.vue'), meta: { requiresAuth: true, requiresAdmin: true } },
+  { path: '/admin/audit', name: 'admin-audit', component: () => import('@/views/admin/AdminAuditView.vue'), meta: { requiresAuth: true, requiresAdmin: true } },
   {
     path: '/forgot-password',
     name: 'forgot-password',

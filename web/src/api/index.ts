@@ -19,7 +19,9 @@ import type {
   AdminUserInput,
   EventFilters,
   EventInput,
+  AuditPage,
   Badge,
+  BatchResult,
   EventItem,
   EventQuestion,
   Organizer,
@@ -104,6 +106,9 @@ export const api = {
     request<void>(`/events/${eventId}/reports`, { method: 'POST', body: { reason, ...(details && { details }) } }),
   adminReports: (f: { status?: string; limit?: number; offset?: number } = {}) =>
     request<AdminPage<AdminReport>>('/admin/reports', { query: { ...f } }),
+  adminAudit: (limit: number, offset: number) => request<AuditPage>('/admin/audit', { query: { limit, offset } }),
+  adminReportsBatch: (ids: number[], action: 'dismiss' | 'remove_event') =>
+    request<BatchResult>('/admin/reports-batch', { method: 'POST', body: { ids, action } }),
   adminReportAction: (id: number, action: 'dismiss' | 'remove_event') =>
     request<void>(`/admin/reports/${id}`, { method: 'POST', body: { action } }),
   adminStats: () => request<AdminStats>('/admin/stats'),

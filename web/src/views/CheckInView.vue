@@ -136,7 +136,10 @@ onBeforeUnmount(stopScan)
 
     <div class="mt-8 flex items-baseline justify-between">
       <h2 class="text-lg font-bold text-heading">Inscritos</h2>
-      <p class="text-sm text-ink-soft">{{ used }} de {{ attendees.length }} já entraram</p>
+      <p class="text-sm text-ink-soft">
+        {{ used }} de {{ attendees.length }} já entraram ·
+        <a :href="`/api/events/${props.id}/attendees.csv`" class="font-semibold underline" download>Exportar CSV</a>
+      </p>
     </div>
     <ErrorMessage v-if="loadError" :message="loadError" class="mt-2" />
     <p v-else-if="attendees.length === 0" class="mt-3 text-ink-mute">Ninguém se inscreveu ainda.</p>

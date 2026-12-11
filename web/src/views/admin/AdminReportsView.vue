@@ -48,6 +48,31 @@ function go(next: number) {
   void load()
 }
 
+const selected = ref<number[]>([])
+
+async function batch(action: 'dismiss' | 'remove_event') {
+  if (selected.value.length === 0) return
+  const ok = await confirmDialog({
+    title: action === 'dismiss' ? 'Descartar denúncias' : 'Remover eventos',
+    message:
+      action === 'dismiss'
+        ? `Descartar ${selected.value.length} denúncia(s) selecionada(s)?`
+        : `Tirar do ar os eventos de ${selected.value.length} denúncia(s) selecionada(s)?`,
+    confirmText: action === 'dismiss' ? 'Descartar' : 'Remover eventos',
+    danger: action === 'remove_event',
+  })
+  if (!ok) return
+  error.value = ''
+  try {
+    const result = await api.adminReportsBatch(selected.value, action)
+    if (result.failed.length) error.value = `${result.failed.length} denúncia(s) não encontrada(s)`
+    selected.value = []
+    await load()
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : 'Não foi possível concluir'
+  }
+}
+
 async function act(report: AdminReport, action: 'dismiss' | 'remove_event') {
   if (action === 'remove_event') {
     const ok = await confirmDialog({
@@ -92,8 +117,16 @@ onMounted(load)
     <p v-else-if="reports.length === 0" class="mt-6 rounded-2xl border-2 border-dashed border-line-strong p-10 text-center text-ink-mute">
       Nenhuma denúncia por aqui.
     </p>
-    <ul v-else class="mt-4 space-y-3">
+    <div v-if="selected.length" class="card mt-4 flex flex-wrap items-center gap-2 p-3">
+      <span class="text-sm font-semibold">{{ selected.length }} selecionada(s)</span>
+      <button class="btn-secondary" @click="batch('dismiss')">Descartar selecionadas</button>
+      <button class="btn-danger" @click="batch('remove_event')">Remover eventos</button>
+    </div>
+    <ul v-if="!loading && reports.length" class="mt-4 space-y-3">
       <li v-for="r in reports" :key="r.id" class="card space-y-2 p-4">
+        <label v-if="r.status === 'aberta'" class="flex items-center gap-2 text-xs text-ink-mute">
+          <input v-model="selected" type="checkbox" :value="r.id" :aria-label="`Selecionar denúncia ${r.id}`" /> Selecionar
+        </label>
         <div class="flex flex-wrap items-center gap-2">
           <span class="rounded-full bg-accent-400 px-2 py-0.5 text-xs font-bold text-slate-900">{{ reasonLabel[r.reason] }}</span>
           <span v-if="r.status !== 'aberta'" class="rounded-full bg-sunken px-2 py-0.5 text-xs font-semibold text-ink-soft capitalize">{{ r.status }}</span>

@@ -1,5 +1,5 @@
 from datetime import date, datetime
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import (
     BaseModel,
@@ -164,3 +164,22 @@ class SportCreate(BaseModel):
 
 class SportUpdate(SportCreate):
     pass
+
+
+class BatchResult(BaseModel):
+    done: int
+    failed: list[int]
+
+
+class ReportBatch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    ids: list[int] = Field(min_length=1, max_length=100)
+    action: Literal["dismiss", "remove_event"]
+
+
+class UserBatch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    ids: list[int] = Field(min_length=1, max_length=100)
+    status: AccountStatus
