@@ -16,7 +16,7 @@ async function submit() {
   try {
     done.value = (await api.forgotPassword(email.value)).message
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Não foi possível enviar agora'
+    error.value = e instanceof Error ? e.message : tt('Não foi possível enviar agora')
   } finally {
     loading.value = false
   }
@@ -24,7 +24,7 @@ async function submit() {
 </script>
 
 <template>
-  <AuthLayout :title="tt('Esqueceu a senha?')" switch-text="Voltar para o login" :switch-to="{ name: 'login' }">
+  <AuthLayout :title="tt('Esqueceu a senha?')" :switch-text="tt('Voltar para o login')" :switch-to="{ name: 'login' }">
     <div v-if="done" class="mx-auto mt-8 max-w-sm text-center">
       <p role="status" class="rounded-xl bg-brand-soft px-4 py-3 text-sm font-medium text-heading">{{ done }}</p>
       <p class="mt-3 text-xs text-ink-mute">{{ tt('O link vale por 1 hora. Confira também a caixa de spam.') }}</p>
@@ -37,7 +37,7 @@ async function submit() {
         class="mt-8 w-full rounded-2xl bg-brand-500 py-3.5 text-base font-semibold text-white transition hover:bg-brand-700 disabled:opacity-60"
         :disabled="loading"
       >
-        {{ loading ? 'Enviando…' : 'Enviar link' }}
+        {{ loading ? tt('Enviando…') : tt('Enviar link') }}
       </button>
     </form>
   </AuthLayout>

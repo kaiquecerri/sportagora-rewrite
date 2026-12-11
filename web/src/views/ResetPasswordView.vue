@@ -19,7 +19,7 @@ const loading = ref(false)
 async function submit() {
   error.value = ''
   if (password.value !== confirm.value) {
-    error.value = 'A confirmação não é igual à nova senha.'
+    error.value = tt('A confirmação não é igual à nova senha.')
     return
   }
   loading.value = true
@@ -27,7 +27,7 @@ async function submit() {
     await api.resetPassword(token, password.value)
     await router.push({ name: 'login', query: { reset: '1' } })
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Não foi possível redefinir a senha'
+    error.value = e instanceof Error ? e.message : tt('Não foi possível redefinir a senha')
   } finally {
     loading.value = false
   }
@@ -35,9 +35,9 @@ async function submit() {
 </script>
 
 <template>
-  <AuthLayout :title="tt('Nova senha')" switch-text="Voltar para o login" :switch-to="{ name: 'login' }">
+  <AuthLayout :title="tt('Nova senha')" :switch-text="tt('Voltar para o login')" :switch-to="{ name: 'login' }">
     <div v-if="!token" class="mx-auto mt-8 max-w-sm text-center">
-      <ErrorMessage message="Link incompleto. Peça um novo para redefinir a senha." />
+      <ErrorMessage :message="tt('Link incompleto. Peça um novo para redefinir a senha.')" />
       <RouterLink :to="{ name: 'forgot-password' }" class="mt-4 inline-block font-semibold text-heading hover:underline">{{ tt('Pedir novo link') }}</RouterLink>
     </div>
     <form v-else class="mx-auto max-w-sm" @submit.prevent="submit">
@@ -60,7 +60,7 @@ async function submit() {
           :aria-pressed="showPassword"
           @click="showPassword = !showPassword"
         >
-          {{ showPassword ? 'Ocultar' : 'Mostrar' }}
+          {{ showPassword ? 'Ocultar' : tt('Mostrar') }}
         </button>
       </div>
       <input
@@ -79,7 +79,7 @@ async function submit() {
         class="mt-8 w-full rounded-2xl bg-brand-500 py-3.5 text-base font-semibold text-white transition hover:bg-brand-700 disabled:opacity-60"
         :disabled="loading"
       >
-        {{ loading ? 'Salvando…' : 'Salvar nova senha' }}
+        {{ loading ? tt('Salvando…') : tt('Salvar nova senha') }}
       </button>
     </form>
   </AuthLayout>

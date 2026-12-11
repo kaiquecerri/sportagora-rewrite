@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tt } from '@/lib/i18n'
 import { watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
@@ -14,7 +15,7 @@ watch(() => auth.isLoggedIn, (on) => (on ? store.start() : store.stop()), { imme
   <RouterLink
     :to="{ name: 'notifications' }"
     class="relative grid h-10 w-10 place-items-center rounded-full border border-white/40 transition hover:bg-white/10"
-    :aria-label="store.unread ? `Notificações (${store.unread} novas)` : 'Notificações'"
+    :aria-label="store.unread ? tt('Notificações ({n} novas)', { n: store.unread }) : tt('Notificações')"
   >
     <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />

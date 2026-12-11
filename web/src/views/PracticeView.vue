@@ -98,7 +98,7 @@ async function refresh(resetPage = true) {
     error.value = ''
     draw()
   } catch (e) {
-    if (mine === ticket) error.value = e instanceof Error ? e.message : 'Erro ao carregar os locais'
+    if (mine === ticket) error.value = e instanceof Error ? e.message : tt('Erro ao carregar os locais')
   } finally {
     if (mine === ticket) loading.value = false
   }
@@ -117,7 +117,7 @@ async function select(id: number) {
     map?.panTo([selected.value.lat, selected.value.lng])
     draw()
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Não foi possível abrir o local'
+    error.value = e instanceof Error ? e.message : tt('Não foi possível abrir o local')
   }
 }
 
@@ -143,20 +143,20 @@ async function sendPlaceReview() {
     myComment.value = ''
     await loadPlaceExtras(selected.value.id)
   } catch (e) {
-    placeMsg.value = e instanceof Error ? e.message : 'Não foi possível avaliar'
+    placeMsg.value = e instanceof Error ? e.message : tt('Não foi possível avaliar')
   }
 }
 
 async function reportPlacePhoto(p: EventPhoto) {
   if (!auth.isLoggedIn) return void router.push({ name: 'login', query: { redirect: '/pratique' } })
-  const ok = await confirmDialog({ title: 'Denunciar foto', message: 'Denunciar esta foto como imprópria? Várias denúncias a tiram do ar.', confirmText: 'Denunciar', danger: true })
+  const ok = await confirmDialog({ title: tt('Denunciar foto'), message: tt('Denunciar esta foto como imprópria? Várias denúncias a tiram do ar.'), confirmText: tt('Denunciar'), danger: true })
   if (!ok || !selected.value) return
   try {
     await api.reportPlacePhoto(p.id)
-    placeMsg.value = 'Denúncia enviada. Obrigado!'
+    placeMsg.value = tt('Denúncia enviada. Obrigado!')
     await loadPlaceExtras(selected.value.id)
   } catch (err) {
-    placeMsg.value = err instanceof Error ? err.message : 'Não foi possível denunciar'
+    placeMsg.value = err instanceof Error ? err.message : tt('Não foi possível denunciar')
   }
 }
 
@@ -174,10 +174,10 @@ async function sendPlacePhoto(e: Event) {
   placeMsg.value = ''
   try {
     const created = await api.addPlacePhoto(selected.value.id, file)
-    if (created.status === 'pendente') placeMsg.value = 'Foto enviada! Ela aparece depois de uma revisão rápida.'
+    if (created.status === 'pendente') placeMsg.value = tt('Foto enviada! Ela aparece depois de uma revisão rápida.')
     await loadPlaceExtras(selected.value.id)
   } catch (err) {
-    placeMsg.value = err instanceof Error ? err.message : 'Não foi possível enviar a foto'
+    placeMsg.value = err instanceof Error ? err.message : tt('Não foi possível enviar a foto')
   }
 }
 
@@ -198,7 +198,7 @@ function locate() {
   error.value = ''
   info.value = ''
   if (!navigator.geolocation) {
-    error.value = 'Seu navegador não oferece localização. Use a busca no mapa.'
+    error.value = tt('Seu navegador não oferece localização. Use a busca no mapa.')
     return
   }
   locating.value = true
@@ -209,7 +209,7 @@ function locate() {
       userPos.value = at
       me?.remove()
       me = L.circleMarker(at, { radius: 9, color: '#fff', weight: 3, fillColor: '#2563eb', fillOpacity: 1 })
-        .bindTooltip('Você está aqui')
+        .bindTooltip(tt('Você está aqui'))
         .addTo(map!)
       selected.value = null
       map?.setView(at, 13) // o moveend recarrega só os locais dessa região
@@ -218,10 +218,10 @@ function locate() {
       locating.value = false
       error.value =
         err.code === err.PERMISSION_DENIED
-          ? 'A localização está bloqueada. Libere o acesso à localização para este site nas configurações do navegador (cadeado ao lado do endereço) e tente de novo.'
+          ? tt('A localização está bloqueada. Libere o acesso à localização para este site nas configurações do navegador (cadeado ao lado do endereço) e tente de novo.')
           : err.code === err.TIMEOUT
-            ? 'Demorou demais para obter sua localização. Tente de novo (ative o GPS/Wi-Fi do aparelho).'
-            : 'Não foi possível obter sua localização agora.'
+            ? tt('Demorou demais para obter sua localização. Tente de novo (ative o GPS/Wi-Fi do aparelho).')
+            : tt('Não foi possível obter sua localização agora.')
     },
     { enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 },
   )
@@ -238,7 +238,7 @@ function startSuggest() {
 async function submit() {
   formError.value = ''
   if (form.lat === null || form.lng === null) {
-    formError.value = 'Clique no mapa para marcar o local.'
+    formError.value = tt('Clique no mapa para marcar o local.')
     return
   }
   busy.value = true
@@ -247,13 +247,13 @@ async function submit() {
       name: form.name, address: form.address, city: form.city, uf: form.uf,
       description: form.description || undefined, sport_ids: form.sport_ids, lat: form.lat, lng: form.lng,
     })
-    sent.value = 'Sugestão enviada! Depois de analisada pela equipe, o local aparece no mapa.'
+    sent.value = tt('Sugestão enviada! Depois de analisada pela equipe, o local aparece no mapa.')
     suggesting.value = false
     Object.assign(form, { name: '', address: '', city: '', uf: '', description: '', sport_ids: [], lat: null, lng: null })
     picker?.remove()
     picker = null
   } catch (e) {
-    formError.value = e instanceof Error ? e.message : 'Não foi possível enviar'
+    formError.value = e instanceof Error ? e.message : tt('Não foi possível enviar')
   } finally {
     busy.value = false
   }
@@ -287,7 +287,7 @@ watch(sportId, () => {
   void refresh()
 })
 
-const sportName = () => sports.value.find((s) => s.id === sportId.value)?.name
+const sportName = () => { const n = sports.value.find((s) => s.id === sportId.value)?.name; return n ? tt(n) : undefined }
 </script>
 
 <template>
@@ -300,11 +300,11 @@ const sportName = () => sports.value.find((s) => s.id === sportId.value)?.name
     <div class="mt-4 flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-surface p-2 shadow-sm">
       <select v-model="sportId" class="input w-full sm:w-64" :aria-label="tt('Filtrar por esporte')">
         <option value="">{{ tt('Todos os esportes') }}</option>
-        <option v-for="s in sports" :key="s.id" :value="s.id">{{ s.name }}</option>
+        <option v-for="s in sports" :key="s.id" :value="s.id">{{ tt(s.name) }}</option>
       </select>
       <div class="flex flex-wrap gap-2 sm:ml-auto">
-        <button type="button" class="btn-secondary" :title="tt('Mostra os locais mais próximos da sua posição')" :disabled="locating" @click="locate">{{ locating ? 'Localizando…' : '📍 Perto de mim' }}</button>
-        <button type="button" class="btn-primary" :title="tt('Indique no mapa uma quadra, parque ou pista que ainda não está aqui')" @click="startSuggest">{{ suggesting ? 'Cancelar' : 'Sugerir um local' }}</button>
+        <button type="button" class="btn-secondary" :title="tt('Mostra os locais mais próximos da sua posição')" :disabled="locating" @click="locate">{{ locating ? tt('Localizando…') : tt('📍 Perto de mim') }}</button>
+        <button type="button" class="btn-primary" :title="tt('Indique no mapa uma quadra, parque ou pista que ainda não está aqui')" @click="startSuggest">{{ suggesting ? tt('Cancelar') : tt('Sugerir um local') }}</button>
       </div>
     </div>
 
@@ -318,26 +318,25 @@ const sportName = () => sports.value.find((s) => s.id === sportId.value)?.name
       <h2 class="text-lg font-bold">{{ tt('Sugerir um local') }}</h2>
       <p class="text-sm text-ink-soft">
         {{ tt('1) Clique no mapa para marcar o ponto exato') }}
-        <span v-if="form.lat !== null" class="font-semibold text-heading">(marcado: {{ form.lat }}, {{ form.lng }})</span>.
-        2) Preencha os dados abaixo.
+        <span v-if="form.lat !== null" class="font-semibold text-heading">{{ tt('(marcado: {lat}, {lng})', { lat: form.lat, lng: form.lng }) }}</span>{{ tt('. 2) Preencha os dados abaixo.') }}
       </p>
       <ErrorMessage v-if="formError" :message="formError" />
       <div class="grid gap-3 sm:grid-cols-2">
         <div><label class="label" for="pl-name">{{ tt('Nome do local') }}</label><input id="pl-name" v-model="form.name" class="input" minlength="2" maxlength="80" required /></div>
         <div><label class="label" for="pl-addr">{{ tt('Endereço') }}</label><input id="pl-addr" v-model="form.address" class="input" minlength="3" maxlength="200" required /></div>
         <div><label class="label" for="pl-city">{{ tt('Cidade') }}</label><input id="pl-city" v-model="form.city" class="input" minlength="2" maxlength="80" required /></div>
-        <div><label class="label" for="pl-uf">UF</label><input id="pl-uf" v-model="form.uf" class="input sm:max-w-24" minlength="2" maxlength="2" required /></div>
+        <div><label class="label" for="pl-uf">{{ tt('UF') }}</label><input id="pl-uf" v-model="form.uf" class="input sm:max-w-24" minlength="2" maxlength="2" required /></div>
       </div>
       <fieldset>
         <legend class="label">{{ tt('Esportes praticados') }}</legend>
         <div class="flex flex-wrap gap-3">
           <label v-for="s in sports" :key="s.id" class="flex items-center gap-1 text-sm">
-            <input v-model="form.sport_ids" type="checkbox" :value="s.id" class="accent-brand-500" /> {{ s.name }}
+            <input v-model="form.sport_ids" type="checkbox" :value="s.id" class="accent-brand-500" /> {{ tt(s.name) }}
           </label>
         </div>
       </fieldset>
       <div><label class="label" for="pl-desc">{{ tt('Descrição (opcional)') }}</label><textarea id="pl-desc" v-model="form.description" class="input" rows="2" maxlength="500" /></div>
-      <button class="btn-primary" :disabled="busy || form.sport_ids.length === 0">{{ busy ? 'Enviando…' : 'Enviar sugestão' }}</button>
+      <button class="btn-primary" :disabled="busy || form.sport_ids.length === 0">{{ busy ? tt('Enviando…') : tt('Enviar sugestão') }}</button>
     </form>
 
     <!-- local escolhido no mapa: só ele -->
@@ -350,7 +349,7 @@ const sportName = () => sports.value.find((s) => s.id === sportId.value)?.name
         <p class="text-lg font-bold text-heading">{{ selected.name }}</p>
         <p class="text-sm text-ink-soft">{{ selected.address }} · {{ selected.city }}/{{ selected.uf }}</p>
         <p class="mt-2 flex flex-wrap gap-1 text-xs">
-          <span v-for="s in selected.sports" :key="s.id" class="rounded-full bg-accent-400 px-2 py-0.5 font-bold text-slate-900">{{ s.name }}</span>
+          <span v-for="s in selected.sports" :key="s.id" class="rounded-full bg-accent-400 px-2 py-0.5 font-bold text-slate-900">{{ tt(s.name) }}</span>
         </p>
         <p v-if="selected.description" class="mt-2 text-sm">{{ selected.description }}</p>
         <a
@@ -407,7 +406,7 @@ const sportName = () => sports.value.find((s) => s.id === sportId.value)?.name
       </p>
       <template v-else>
         <h2 class="text-lg font-bold text-heading">
-          {{ total }} {{ total === 1 ? 'local' : 'locais' }} nesta região<template v-if="sportName()"> · {{ sportName() }}</template>
+          {{ total === 1 ? tt('1 local nesta região') : tt('{n} locais nesta região', { n: total }) }}<template v-if="sportName()"> · {{ sportName() }}</template>
           <span v-if="userPos" class="text-sm font-medium text-ink-mute">{{ tt('· mais perto de você primeiro') }}</span>
         </h2>
         <ul class="mt-3 grid gap-3 sm:grid-cols-2" :class="{ 'opacity-60': loading }">
@@ -416,14 +415,14 @@ const sportName = () => sports.value.find((s) => s.id === sportId.value)?.name
               <span class="block font-bold text-heading hover:underline">{{ p.name }}</span>
             </button>
             <p class="text-sm text-ink-soft">{{ p.address }} · {{ p.city }}/{{ p.uf }}</p>
-            <p v-if="userPos && p.distance_km !== null" class="text-xs font-semibold text-ink-mute">a {{ p.distance_km }} km de você</p>
+            <p v-if="userPos && p.distance_km !== null" class="text-xs font-semibold text-ink-mute">{{ tt('a {km} km de você', { km: p.distance_km }) }}</p>
             <p class="mt-1 flex flex-wrap gap-1 text-xs">
-              <span v-for="s in p.sports" :key="s.id" class="rounded-full bg-accent-400 px-2 py-0.5 font-bold text-slate-900">{{ s.name }}</span>
+              <span v-for="s in p.sports" :key="s.id" class="rounded-full bg-accent-400 px-2 py-0.5 font-bold text-slate-900">{{ tt(s.name) }}</span>
             </p>
           </li>
         </ul>
         <p v-if="!loading && items.length === 0 && !error" class="mt-4 text-center text-ink-mute">
-          {{ tt('Nenhum local') }}<template v-if="sportName()"> de {{ sportName() }}</template> {{ tt('nesta região. Afaste o mapa ou') }}
+          {{ tt('Nenhum local') }}<template v-if="sportName()"> {{ tt('de {sport}', { sport: sportName() }) }}</template> {{ tt('nesta região. Afaste o mapa ou') }}
           <button type="button" class="font-semibold text-heading underline" @click="startSuggest">{{ tt('sugira um local') }}</button>.
           <RouterLink :to="{ name: 'home' }" class="underline">{{ tt('Ver eventos') }}</RouterLink>
         </p>

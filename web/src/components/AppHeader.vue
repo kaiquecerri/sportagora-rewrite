@@ -59,7 +59,7 @@ const mobileLink = 'flex items-center gap-3 rounded-xl px-3 py-3 transition hove
 <template>
   <header class="sticky top-0 z-30 bg-brand-700 text-white shadow-lg">
     <nav class="mx-auto flex max-w-[1340px] items-center gap-x-4 px-4 py-2" :aria-label="tt('Principal')">
-      <RouterLink :to="{ name: 'home' }" class="flex items-center gap-2" aria-label="Sport Agora - início">
+      <RouterLink :to="{ name: 'home' }" class="flex items-center gap-2" :aria-label="tt('Sport Agora - início')">
         <img :src="logo" alt="" class="h-12 w-12" />
         <span class="hidden text-lg font-extrabold tracking-tight text-accent-400 sm:inline">Sport Agora</span>
       </RouterLink>
@@ -118,7 +118,7 @@ const mobileLink = 'flex items-center gap-3 rounded-xl px-3 py-3 transition hove
                 <div class="my-1 border-t border-line" role="separator" />
                 <ThemeToggle row />
                 <button role="menuitem" type="button" class="w-full border-t border-line px-4 py-2.5 text-left font-semibold text-danger hover:bg-sunken" @click="logout">
-                  Sair
+                  {{ tt('Sair') }}
                 </button>
               </div>
             </Transition>
@@ -143,7 +143,7 @@ const mobileLink = 'flex items-center gap-3 rounded-xl px-3 py-3 transition hove
           :class="menuOpen && 'bg-white/15'"
           :aria-expanded="menuOpen"
           aria-controls="mobile-menu"
-          :aria-label="menuOpen ? 'Fechar menu' : 'Abrir menu'"
+          :aria-label="menuOpen ? tt('Fechar menu') : tt('Abrir menu')"
           @click="menuOpen = !menuOpen"
         >
           <span class="absolute h-0.5 w-5 rounded bg-current transition duration-300" :class="menuOpen ? 'rotate-45' : '-translate-y-1.5'" />

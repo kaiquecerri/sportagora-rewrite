@@ -1,7 +1,8 @@
 // Tradução leve (sem biblioteca): português é o padrão e a referência.
 // Texto sem tradução cai no português, então dá para traduzir a tela aos poucos.
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { textEn, textEs } from './i18n.text'
+import { moreEn, moreEs } from './i18n.text.more'
 
 export type Locale = 'pt' | 'en' | 'es'
 export const LOCALES: { code: Locale; label: string }[] = [
@@ -215,13 +216,61 @@ export function setLocale(next: Locale) {
 }
 
 /** Traduz a chave; `{nome}` no texto é trocado pelo valor em `params`. */
-export function t(key: MessageKey, params?: Record<string, string | number>): string {
+export function t(key: MessageKey, params?: Record<string, string | number | null | undefined>): string {
   const text: string = dictionaries[locale.value][key] ?? pt[key]
   return params ? text.replace(/\{(\w+)\}/g, (m, k: string) => String(params[k] ?? m)) : text
 }
 
-/** Traduz uma frase pelo próprio texto em português (ver i18n.text.ts). Sem tradução, devolve o original. */
-export function tt(text: string): string {
-  if (locale.value === 'pt') return text
-  return (locale.value === 'en' ? textEn : textEs)[text] ?? text
+const dictEn: Record<string, string> = { ...textEn, ...moreEn }
+const dictEs: Record<string, string> = { ...textEs, ...moreEs }
+
+type Params = Record<string, string | number | null | undefined>
+
+function fill(text: string, params: Params): string {
+  return text.replace(/\{(\w+)\}/g, (m, k: string) => (k in params ? String(params[k] ?? '') : m))
 }
+
+// Frases com {x} que chegam prontas do servidor (ex.: "Limite de 5 fotos por pessoa") casam por padrão.
+type Pattern = { re: RegExp; names: string[]; out: string }
+const patterns: Partial<Record<Locale, Pattern[]>> = {}
+function patternsFor(loc: 'en' | 'es'): Pattern[] {
+  return (patterns[loc] ??= Object.entries(loc === 'en' ? dictEn : dictEs)
+    .filter(([k]) => /\{\w+\}/.test(k))
+    .sort((a, b) => b[0].replace(/\{\w+\}/g, '').length - a[0].replace(/\{\w+\}/g, '').length) // o mais específico primeiro
+    .map(([k, out]) => {
+      const names: string[] = []
+      const src = k
+        .replace(/[.*+?^$()|[\]\\]/g, (c) => '\\' + c)
+        .replace(/\{(\w+)\}/g, (_m, n: string) => {
+          names.push(n)
+          return '(.+?)'
+        })
+      return { re: new RegExp('^' + src + '$'), names, out }
+    }))
+}
+
+/** Traduz uma frase pelo próprio texto em português (ver i18n.text*.ts). Aceita {param}. Sem tradução, devolve o original. */
+export function tt(text: string, params?: Params): string {
+  if (locale.value === 'pt') return params ? fill(text, params) : text
+  const loc = locale.value
+  const hit = (loc === 'en' ? dictEn : dictEs)[text]
+  if (hit !== undefined) return params ? fill(hit, params) : hit
+  if (!params) {
+    for (const p of patternsFor(loc)) {
+      const m = p.re.exec(text)
+      if (m) return fill(p.out, Object.fromEntries(p.names.map((n, i) => [n, m[i + 1]])))
+    }
+  }
+  return params ? fill(text, params) : text
+}
+
+// Título da aba e descrição da página acompanham o idioma (o texto original do index.html é a chave).
+const baseTitle = document.title
+const descTag = document.querySelector<HTMLMetaElement>('meta[name="description"]')
+const baseDesc = descTag?.content ?? ''
+function applyHead() {
+  document.title = tt(baseTitle)
+  if (descTag && baseDesc) descTag.content = tt(baseDesc)
+}
+applyHead()
+watch(locale, applyHead)

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tt } from '@/lib/i18n'
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { api, type Dashboard, type MyPayouts } from '@/api'
@@ -10,19 +11,19 @@ const payouts = ref<MyPayouts | null>(null)
 const pix = ref('')
 const pixMsg = ref('')
 const statusLabel: Record<string, string> = {
-  aguardando: 'Aguardando liberação',
-  a_pagar: 'A receber',
-  quitado: 'Quitado',
-  acerto: 'Acerto no próximo repasse',
+  aguardando: tt('Aguardando liberação'),
+  a_pagar: tt('A receber'),
+  quitado: tt('Quitado'),
+  acerto: tt('Acerto no próximo repasse'),
 }
 
 async function savePix() {
   pixMsg.value = ''
   try {
     await api.setPix(pix.value.trim() || null)
-    pixMsg.value = 'Chave Pix salva.'
+    pixMsg.value = tt('Chave Pix salva.')
   } catch (e) {
-    pixMsg.value = e instanceof Error ? e.message : 'Não foi possível salvar a chave'
+    pixMsg.value = e instanceof Error ? e.message : tt('Não foi possível salvar a chave')
   }
 }
 const loading = ref(true)
@@ -33,7 +34,7 @@ onMounted(async () => {
     ;[data.value, payouts.value] = await Promise.all([api.myDashboard(), api.myPayouts()])
     pix.value = payouts.value.pix_key ?? ''
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Erro ao carregar o painel'
+    error.value = e instanceof Error ? e.message : tt('Erro ao carregar o painel')
   } finally {
     loading.value = false
   }
@@ -43,11 +44,11 @@ const maxDay = computed(() => Math.max(1, ...(data.value?.last_days.map((d) => d
 const cards = computed(() =>
   data.value
     ? [
-        { label: 'Eventos ativos', value: String(data.value.events) },
-        { label: 'Inscrições confirmadas', value: String(data.value.confirmed) },
-        { label: 'Presenças registradas', value: String(data.value.checked_in) },
-        { label: 'Na lista de espera', value: String(data.value.waitlist) },
-        { label: 'Receita', value: brl(data.value.revenue) },
+        { label: tt('Eventos ativos'), value: String(data.value.events) },
+        { label: tt('Inscrições confirmadas'), value: String(data.value.confirmed) },
+        { label: tt('Presenças registradas'), value: String(data.value.checked_in) },
+        { label: tt('Na lista de espera'), value: String(data.value.waitlist) },
+        { label: tt('Receita'), value: brl(data.value.revenue) },
       ]
     : [],
 )
@@ -55,10 +56,10 @@ const cards = computed(() =>
 const steps = computed(() => {
   if (!data.value) return []
   return [
-    { label: 'Criar o primeiro evento', done: data.value.events > 0, to: { name: 'event-new' } },
-    { label: 'Adicionar um ingresso', done: data.value.per_event.some((e) => e.capacity > 0), to: { name: 'my-events' } },
-    { label: 'Cadastrar a chave Pix para receber', done: !!payouts.value?.pix_key, to: null },
-    { label: 'Receber a primeira inscrição', done: data.value.confirmed > 0, to: null },
+    { label: tt('Criar o primeiro evento'), done: data.value.events > 0, to: { name: 'event-new' } },
+    { label: tt('Adicionar um ingresso'), done: data.value.per_event.some((e) => e.capacity > 0), to: { name: 'my-events' } },
+    { label: tt('Cadastrar a chave Pix para receber'), done: !!payouts.value?.pix_key, to: null },
+    { label: tt('Receber a primeira inscrição'), done: data.value.confirmed > 0, to: null },
   ]
 })
 const stepsDone = computed(() => steps.value.filter((s) => s.done).length)
@@ -87,7 +88,7 @@ const dayLabel = (iso: string) => iso.slice(8, 10) + '/' + iso.slice(5, 7)
 
 <template>
   <section>
-    <h1 class="text-2xl font-extrabold text-heading">Painel do organizador</h1>
+    <h1 class="text-2xl font-extrabold text-heading">{{ tt('Painel do organizador') }}</h1>
     <ErrorMessage v-if="error" :message="error" class="mt-4" />
     <div v-else-if="loading" class="mt-6 space-y-4" aria-busy="true">
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5"><div v-for="n in 5" :key="n" class="h-20 animate-pulse rounded-2xl bg-sunken" /></div>
@@ -96,10 +97,10 @@ const dayLabel = (iso: string) => iso.slice(8, 10) + '/' + iso.slice(5, 7)
     <template v-else-if="data">
       <div v-if="stepsDone < steps.length" class="card mt-6 border-l-8 border-accent-400 p-5">
         <div class="flex items-center justify-between gap-3">
-          <h2 class="font-bold text-heading">Primeiros passos</h2>
-          <span class="text-sm font-semibold text-ink-soft">{{ stepsDone }} de {{ steps.length }}</span>
+          <h2 class="font-bold text-heading">{{ tt('Primeiros passos') }}</h2>
+          <span class="text-sm font-semibold text-ink-soft">{{ tt('{done} de {total}', { done: stepsDone, total: steps.length }) }}</span>
         </div>
-        <div class="mt-2 h-2 overflow-hidden rounded-full bg-sunken" role="progressbar" aria-label="Primeiros passos concluídos" :aria-valuenow="stepsDone" aria-valuemin="0" :aria-valuemax="steps.length">
+        <div class="mt-2 h-2 overflow-hidden rounded-full bg-sunken" role="progressbar" :aria-label="tt('Primeiros passos concluídos')" :aria-valuenow="stepsDone" aria-valuemin="0" :aria-valuemax="steps.length">
           <div class="h-full rounded-full bg-accent-400 transition-all" :style="{ width: `${(stepsDone / steps.length) * 100}%` }" />
         </div>
         <ul class="mt-3 grid gap-1 text-sm sm:grid-cols-2">
@@ -119,11 +120,11 @@ const dayLabel = (iso: string) => iso.slice(8, 10) + '/' + iso.slice(5, 7)
       </div>
 
       <div class="card mt-6 p-5">
-        <h2 class="font-bold text-heading">Inscrições confirmadas nos últimos 14 dias</h2>
+        <h2 class="font-bold text-heading">{{ tt('Inscrições confirmadas nos últimos 14 dias') }}</h2>
         <p v-if="!hasSales" class="mt-3 rounded-xl bg-sunken p-6 text-center text-sm text-ink-mute">
-          Ainda sem inscrições neste período. Divulgue o link do evento para começar a vender.
+          {{ tt('Ainda sem inscrições neste período. Divulgue o link do evento para começar a vender.') }}
         </p>
-        <div v-else class="mt-4 flex h-40 items-end gap-1.5" role="img" aria-label="Gráfico de inscrições por dia">
+        <div v-else class="mt-4 flex h-40 items-end gap-1.5" role="img" :aria-label="tt('Gráfico de inscrições por dia')">
           <div v-for="d in data.last_days" :key="d.day" class="flex h-full flex-1 flex-col items-center justify-end gap-1">
             <span class="text-[10px] text-ink-mute">{{ d.count || '' }}</span>
             <div
@@ -136,31 +137,30 @@ const dayLabel = (iso: string) => iso.slice(8, 10) + '/' + iso.slice(5, 7)
       </div>
 
       <div v-if="payouts" class="card mt-6 space-y-4 p-5">
-        <h2 class="font-bold text-heading">Repasses</h2>
+        <h2 class="font-bold text-heading">{{ tt('Repasses') }}</h2>
         <p class="text-sm text-ink-soft">
-          Os pagamentos caem na conta da plataforma e são repassados a você por Pix
-          {{ payouts.hold_days }} dias depois do evento<template v-if="Number(payouts.platform_fee_percent) > 0">, descontada a comissão da plataforma de {{ payouts.platform_fee_percent }}%</template><template v-if="Number(payouts.gateway_fee_percent) > 0">{{ Number(payouts.platform_fee_percent) > 0 ? ' e' : ', descontada' }} a taxa do Mercado Pago de {{ payouts.gateway_fee_percent }}%</template>.
+          {{ tt('Os pagamentos caem na conta da plataforma e são repassados a você por Pix {days} dias depois do evento', { days: payouts.hold_days }) }}<template v-if="Number(payouts.platform_fee_percent) > 0">{{ tt(', descontada a comissão da plataforma de {pct}%', { pct: payouts.platform_fee_percent }) }}</template><template v-if="Number(payouts.gateway_fee_percent) > 0">{{ Number(payouts.platform_fee_percent) > 0 ? tt(' e') : tt(', descontada') }} {{ tt('a taxa do Mercado Pago de {pct}%', { pct: payouts.gateway_fee_percent }) }}</template>.
         </p>
         <form class="flex flex-wrap items-end gap-2" @submit.prevent="savePix">
           <div class="min-w-64 flex-1">
-            <label class="label" for="pix">Sua chave Pix (CPF/CNPJ, e-mail, telefone ou aleatória)</label>
+            <label class="label" for="pix">{{ tt('Sua chave Pix (CPF/CNPJ, e-mail, telefone ou aleatória)') }}</label>
             <input id="pix" v-model="pix" class="input" maxlength="140" autocomplete="off" />
           </div>
-          <button class="btn-primary">Salvar chave</button>
+          <button class="btn-primary">{{ tt('Salvar chave') }}</button>
         </form>
         <p v-if="pixMsg" role="status" class="text-sm text-ink-soft">{{ pixMsg }}</p>
-        <p v-if="!payouts.pix_key" class="text-sm text-amber-700 dark:text-amber-300">Cadastre a chave para receber os repasses.</p>
+        <p v-if="!payouts.pix_key" class="text-sm text-amber-700 dark:text-amber-300">{{ tt('Cadastre a chave para receber os repasses.') }}</p>
         <div v-if="payouts.events.length" class="overflow-x-auto">
           <table class="w-full min-w-[640px] text-left text-sm">
             <thead class="text-ink-mute">
               <tr>
-                <th class="py-2 pr-3 font-medium">Evento</th>
-                <th class="px-3 font-medium">Arrecadado</th>
-                <th class="px-3 font-medium">Comissão</th>
-                <th class="px-3 font-medium">Taxa MP</th>
-                <th class="px-3 font-medium">Já recebido</th>
-                <th class="px-3 font-medium">A receber</th>
-                <th class="pl-3 font-medium">Situação</th>
+                <th class="py-2 pr-3 font-medium">{{ tt('Evento') }}</th>
+                <th class="px-3 font-medium">{{ tt('Arrecadado') }}</th>
+                <th class="px-3 font-medium">{{ tt('Comissão') }}</th>
+                <th class="px-3 font-medium">{{ tt('Taxa MP') }}</th>
+                <th class="px-3 font-medium">{{ tt('Já recebido') }}</th>
+                <th class="px-3 font-medium">{{ tt('A receber') }}</th>
+                <th class="pl-3 font-medium">{{ tt('Situação') }}</th>
               </tr>
             </thead>
             <tbody>
@@ -172,35 +172,35 @@ const dayLabel = (iso: string) => iso.slice(8, 10) + '/' + iso.slice(5, 7)
                 <td class="px-3">{{ formatMoney(e.paid) }}</td>
                 <td class="px-3 font-semibold">{{ formatMoney(e.balance) }}</td>
                 <td class="pl-3">
-                  {{ statusLabel[e.status] }}
-                  <span v-if="e.status === 'aguardando'" class="block text-xs text-ink-mute">liberado em {{ formatDateTime(e.available_at) }}</span>
+                  {{ tt(statusLabel[e.status] ?? "") }}
+                  <span v-if="e.status === 'aguardando'" class="block text-xs text-ink-mute">{{ tt('liberado em {date}', { date: formatDateTime(e.available_at) }) }}</span>
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p v-else class="text-sm text-ink-mute">Ainda não há vendas pagas nos seus eventos.</p>
+        <p v-else class="text-sm text-ink-mute">{{ tt('Ainda não há vendas pagas nos seus eventos.') }}</p>
         <ul v-if="payouts.payouts.length" class="space-y-1 border-t border-line pt-3 text-sm">
-          <li v-for="p in payouts.payouts" :key="p.id">{{ formatDateTime(p.created_at) }} · <strong>{{ formatMoney(p.amount) }}</strong> recebido · {{ p.event_title }}</li>
+          <li v-for="p in payouts.payouts" :key="p.id">{{ formatDateTime(p.created_at) }} · <strong>{{ formatMoney(p.amount) }}</strong> {{ tt('recebido · {title}', { title: p.event_title }) }}</li>
         </ul>
       </div>
 
       <div class="card mt-6 overflow-x-auto p-5">
-        <h2 class="font-bold text-heading">Por evento</h2>
+        <h2 class="font-bold text-heading">{{ tt('Por evento') }}</h2>
         <p v-if="data.per_event.length === 0" class="mt-3 text-ink-mute">
-          Você ainda não tem eventos ativos.
-          <RouterLink :to="{ name: 'event-new' }" class="font-semibold text-heading underline">Criar evento</RouterLink>
+          {{ tt('Você ainda não tem eventos ativos.') }}
+          <RouterLink :to="{ name: 'event-new' }" class="font-semibold text-heading underline">{{ tt('Criar evento') }}</RouterLink>
         </p>
         <table v-else class="mt-3 w-full min-w-[640px] text-left text-sm">
           <thead class="text-ink-mute">
             <tr>
-              <th class="py-2 pr-3 font-medium" :aria-sort="sortKey === 'starts_at' ? (sortAsc ? 'ascending' : 'descending') : 'none'"><button type="button" class="font-medium hover:text-heading" @click="sortBy('starts_at')">Evento{{ arrow('starts_at') }}</button></th>
-              <th class="px-3 font-medium"><button type="button" class="font-medium hover:text-heading" @click="sortBy('capacity')">Vagas{{ arrow('capacity') }}</button></th>
-              <th class="px-3 font-medium"><button type="button" class="font-medium hover:text-heading" @click="sortBy('confirmed')">Confirmadas{{ arrow('confirmed') }}</button></th>
-              <th class="px-3 font-medium"><button type="button" class="font-medium hover:text-heading" @click="sortBy('pending')">Pendentes{{ arrow('pending') }}</button></th>
-              <th class="px-3 font-medium"><button type="button" class="font-medium hover:text-heading" @click="sortBy('checked_in')">Presenças{{ arrow('checked_in') }}</button></th>
-              <th class="px-3 font-medium"><button type="button" class="font-medium hover:text-heading" @click="sortBy('waitlist')">Fila{{ arrow('waitlist') }}</button></th>
-              <th class="pl-3 font-medium"><button type="button" class="font-medium hover:text-heading" @click="sortBy('revenue')">Receita{{ arrow('revenue') }}</button></th>
+              <th class="py-2 pr-3 font-medium" :aria-sort="sortKey === 'starts_at' ? (sortAsc ? 'ascending' : 'descending') : 'none'"><button type="button" class="font-medium hover:text-heading" @click="sortBy('starts_at')">{{ tt('Evento') }}{{ arrow('starts_at') }}</button></th>
+              <th class="px-3 font-medium"><button type="button" class="font-medium hover:text-heading" @click="sortBy('capacity')">{{ tt('Vagas') }}{{ arrow('capacity') }}</button></th>
+              <th class="px-3 font-medium"><button type="button" class="font-medium hover:text-heading" @click="sortBy('confirmed')">{{ tt('Confirmadas') }}{{ arrow('confirmed') }}</button></th>
+              <th class="px-3 font-medium"><button type="button" class="font-medium hover:text-heading" @click="sortBy('pending')">{{ tt('Pendentes') }}{{ arrow('pending') }}</button></th>
+              <th class="px-3 font-medium"><button type="button" class="font-medium hover:text-heading" @click="sortBy('checked_in')">{{ tt('Presenças') }}{{ arrow('checked_in') }}</button></th>
+              <th class="px-3 font-medium"><button type="button" class="font-medium hover:text-heading" @click="sortBy('waitlist')">{{ tt('Fila') }}{{ arrow('waitlist') }}</button></th>
+              <th class="pl-3 font-medium"><button type="button" class="font-medium hover:text-heading" @click="sortBy('revenue')">{{ tt('Receita') }}{{ arrow('revenue') }}</button></th>
             </tr>
           </thead>
           <tbody>
@@ -208,7 +208,7 @@ const dayLabel = (iso: string) => iso.slice(8, 10) + '/' + iso.slice(5, 7)
               <td class="py-2 pr-3">
                 <RouterLink :to="{ name: 'event', params: { id: e.event_id } }" class="font-semibold hover:underline">{{ e.title }}</RouterLink>
                 <p class="text-xs text-ink-mute">{{ formatDateTime(e.starts_at) }}</p>
-                <RouterLink :to="{ name: 'event-checkin', params: { id: e.event_id } }" class="text-xs font-semibold text-heading hover:underline">Portaria →</RouterLink>
+                <RouterLink :to="{ name: 'event-checkin', params: { id: e.event_id } }" class="text-xs font-semibold text-heading hover:underline">{{ tt('Portaria →') }}</RouterLink>
               </td>
               <td class="px-3">{{ e.confirmed + e.pending }}/{{ e.capacity }}</td>
               <td class="px-3">{{ e.confirmed }}</td>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { t } from '@/lib/i18n'
+import { t, tt } from '@/lib/i18n'
 import { RouterLink } from 'vue-router'
 import type { EventItem } from '@/api'
 import { formatDateTime } from '@/lib/format'
@@ -17,7 +17,7 @@ defineProps<{ event: EventItem; manage?: boolean; level?: 'h2' | 'h3' }>()
     <div class="relative">
       <EventBanner :event="event" class="aspect-video" />
       <span class="absolute left-3 top-3 rounded-full bg-accent-400 px-3 py-1 text-xs font-bold text-slate-900 shadow">
-        {{ event.sport.name }}
+        {{ tt(event.sport.name) }}
       </span>
     </div>
     <div class="flex flex-1 flex-col p-4">
@@ -33,10 +33,10 @@ defineProps<{ event: EventItem; manage?: boolean; level?: 'h2' | 'h3' }>()
           class="rounded-full px-2 py-0.5 text-xs font-bold"
           :class="event.spots_left === 0 ? 'bg-sunken text-ink-mute' : (event.spots_left ?? 0) <= 5 ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200' : 'bg-sunken text-ink-soft'"
         >
-          {{ event.spots_left === 0 ? 'Esgotado' : event.spots_left === 1 ? 'Última vaga' : `${event.spots_left} vagas` }}
+          {{ event.spots_left === 0 ? tt('Esgotado') : event.spots_left === 1 ? tt('Última vaga') : `${event.spots_left} vagas` }}
         </span>
       </div>
-      <span class="mt-4 w-full" :class="manage ? 'btn-secondary' : 'btn-primary'">{{ manage ? 'Gerenciar evento' : 'Ver evento' }}</span>
+      <span class="mt-4 w-full" :class="manage ? 'btn-secondary' : 'btn-primary'">{{ manage ? tt('Gerenciar evento') : tt('Ver evento') }}</span>
     </div>
   </RouterLink>
 </template>

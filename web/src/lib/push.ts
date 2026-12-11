@@ -1,3 +1,4 @@
+import { tt } from '@/lib/i18n'
 import { api } from '@/api'
 
 /** O navegador entrega a chave pública em base64url; a API de push quer bytes. */
@@ -23,9 +24,9 @@ export async function isPushOn(): Promise<boolean> {
 
 /** Pede permissão, inscreve o aparelho e avisa a API. Lança Error com mensagem pronta para a tela. */
 export async function enablePush(): Promise<void> {
-  if (!pushSupported()) throw new Error('Este navegador não suporta notificações push.')
+  if (!pushSupported()) throw new Error(tt('Este navegador não suporta notificações push.'))
   const { public_key } = await api.pushConfig()
-  if ((await Notification.requestPermission()) !== 'granted') throw new Error('Permissão negada no navegador.')
+  if ((await Notification.requestPermission()) !== 'granted') throw new Error(tt('Permissão negada no navegador.'))
   const reg = await registration()
   await navigator.serviceWorker.ready
   const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(public_key) })

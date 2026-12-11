@@ -17,7 +17,7 @@ onMounted(async () => {
   try {
     events.value = await api.myFavorites()
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Erro ao carregar seus favoritos'
+    error.value = e instanceof Error ? e.message : tt('Erro ao carregar seus favoritos')
   } finally {
     loading.value = false
   }
@@ -30,7 +30,7 @@ async function remove(event: EventItem) {
     await api.unfavoriteEvent(event.id)
     events.value = events.value.filter((e) => e.id !== event.id)
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Não foi possível remover o favorito'
+    error.value = e instanceof Error ? e.message : tt('Não foi possível remover o favorito')
   }
 }
 </script>

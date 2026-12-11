@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { initialTheme, saveTheme, type Theme } from '@/lib/theme'
-import { t } from '@/lib/i18n'
+import { t, tt } from '@/lib/i18n'
 
 defineProps<{ row?: boolean }>()
 const theme = ref<Theme>(initialTheme())
@@ -33,8 +33,8 @@ function toggle() {
     v-else
     type="button"
     class="grid h-10 w-10 place-items-center rounded-full border border-white/40 hover:bg-white/10"
-    :aria-label="theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'"
-    :title="theme === 'dark' ? 'Modo claro' : 'Modo escuro'"
+    :aria-label="theme === 'dark' ? tt('Ativar modo claro') : tt('Ativar modo escuro')"
+    :title="theme === 'dark' ? tt('Modo claro') : tt('Modo escuro')"
     @click="toggle"
   >
     <svg v-if="theme === 'light'" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">

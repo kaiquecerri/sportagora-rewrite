@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tt } from '@/lib/i18n'
 import QRCode from 'qrcode'
 import { ref, watch } from 'vue'
 
@@ -16,5 +17,5 @@ watch(
 </script>
 
 <template>
-  <img v-if="src" :src="src" :width="size ?? 240" :height="size ?? 240" alt="QR code do ingresso" class="rounded-xl bg-white" />
+  <img v-if="src" :src="src" :width="size ?? 240" :height="size ?? 240" :alt="tt('QR code do ingresso')" class="rounded-xl bg-white" />
 </template>

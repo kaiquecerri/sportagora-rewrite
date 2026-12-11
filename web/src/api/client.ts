@@ -1,3 +1,4 @@
+import { tt } from '@/lib/i18n'
 import { describeValidation, type ValidationItem } from '@/lib/messages'
 
 export class ApiError extends Error {
@@ -64,7 +65,7 @@ export function setUnauthorizedHandler(handler: (() => void) | null): void {
 export function extractMessage(data: unknown, fallback: string): string {
   if (typeof data !== 'object' || data === null || !('detail' in data)) return fallback
   const detail = (data as { detail: unknown }).detail
-  if (typeof detail === 'string') return detail
+  if (typeof detail === 'string') return tt(detail)
   if (Array.isArray(detail)) return describeValidation(detail as ValidationItem[]) || fallback
   return fallback
 }
@@ -96,7 +97,7 @@ export async function request<T>(path: string, options: RequestOptions = {}, ret
   try {
     response = await fetch(url, { method: options.method ?? 'GET', headers, body })
   } catch {
-    throw new ApiError(0, 'Não foi possível conectar ao servidor. Tente novamente.')
+    throw new ApiError(0, tt('Não foi possível conectar ao servidor. Tente novamente.'))
   }
 
   if (response.status === 204) return undefined as T
@@ -108,7 +109,7 @@ export async function request<T>(path: string, options: RequestOptions = {}, ret
       if (!retried && (await refreshSession())) return request<T>(path, options, true)
       onUnauthorized?.()
     }
-    throw new ApiError(response.status, extractMessage(data, `Erro ${response.status}`))
+    throw new ApiError(response.status, extractMessage(data, tt('Erro {n}', { n: response.status })))
   }
   return data as T
 }

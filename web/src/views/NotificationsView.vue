@@ -23,7 +23,7 @@ async function load() {
     items.value = data.items
     store.unread = data.unread
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Erro ao carregar as notificações'
+    error.value = e instanceof Error ? e.message : tt('Erro ao carregar as notificações')
   } finally {
     loading.value = false
   }
@@ -89,7 +89,7 @@ async function togglePush() {
     else await enablePush()
     pushOn.value = await isPushOn()
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Não foi possível alterar as notificações do aparelho'
+    error.value = e instanceof Error ? e.message : tt('Não foi possível alterar as notificações do aparelho')
   } finally {
     pushBusy.value = false
   }
@@ -108,9 +108,9 @@ onMounted(() => {
       <button v-if="store.unread" class="btn-secondary" @click="readAll">{{ tt('Marcar todas como lidas') }}</button>
     </div>
     <div v-if="pushAvailable" class="card mt-4 flex flex-wrap items-center justify-between gap-3 p-3 text-sm">
-      <span>{{ pushOn ? 'Este aparelho recebe avisos mesmo com o site fechado.' : 'Receba os avisos no aparelho, mesmo com o site fechado.' }}</span>
+      <span>{{ pushOn ? tt('Este aparelho recebe avisos mesmo com o site fechado.') : tt('Receba os avisos no aparelho, mesmo com o site fechado.') }}</span>
       <button type="button" class="btn-secondary" :disabled="pushBusy" @click="togglePush">
-        {{ pushOn ? 'Desativar neste aparelho' : 'Ativar neste aparelho' }}
+        {{ pushOn ? tt('Desativar neste aparelho') : tt('Ativar neste aparelho') }}
       </button>
     </div>
     <ErrorMessage v-if="error" :message="error" class="mt-4" />
@@ -132,10 +132,10 @@ onMounted(() => {
           @click="open(n)"
         >
           <p class="font-bold text-heading">
-            {{ n.title }}
+            {{ tt(n.title) }}
             <span v-if="n.count > 1" class="ml-1 rounded-full bg-sunken px-2 py-0.5 text-xs font-semibold text-ink-soft">×{{ n.count }}</span>
           </p>
-          <p class="mt-1 text-sm text-ink-soft">{{ n.body }}</p>
+          <p class="mt-1 text-sm text-ink-soft">{{ tt(n.body) }}</p>
           <p class="mt-2 flex items-center justify-between text-xs text-ink-mute">
             <span>{{ formatDateTime(n.created_at) }}</span>
             <span v-if="n.link" class="font-semibold text-heading">{{ tt('Abrir →') }}</span>

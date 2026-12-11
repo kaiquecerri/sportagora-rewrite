@@ -59,7 +59,7 @@ async function downloadData() {
     a.click()
     URL.revokeObjectURL(url)
   } catch (e) {
-    lgpdError.value = e instanceof Error ? e.message : 'Não foi possível baixar seus dados'
+    lgpdError.value = e instanceof Error ? e.message : tt('Não foi possível baixar seus dados')
   } finally {
     lgpdBusy.value = false
   }
@@ -68,9 +68,9 @@ async function downloadData() {
 async function deleteAccount() {
   lgpdError.value = ''
   const ok = await confirmDialog({
-    title: 'Excluir minha conta',
-    message: 'Seus dados pessoais serão apagados e você perde o acesso na hora. Eventos criados por você saem do ar. Isso não pode ser desfeito.',
-    confirmText: 'Excluir minha conta',
+    title: tt('Excluir minha conta'),
+    message: tt('Seus dados pessoais serão apagados e você perde o acesso na hora. Eventos criados por você saem do ar. Isso não pode ser desfeito.'),
+    confirmText: tt('Excluir minha conta'),
     danger: true,
   })
   if (!ok) return
@@ -80,7 +80,7 @@ async function deleteAccount() {
     auth.logout()
     await router.push({ name: 'home' })
   } catch (e) {
-    lgpdError.value = e instanceof Error ? e.message : 'Não foi possível excluir a conta'
+    lgpdError.value = e instanceof Error ? e.message : tt('Não foi possível excluir a conta')
   } finally {
     lgpdBusy.value = false
   }
@@ -111,9 +111,9 @@ async function saveProfile() {
       ...(profile.birthDate && { birth_date: profile.birthDate }),
     })
     auth.setUser(user)
-    profileMsg.value = 'Dados atualizados.'
+    profileMsg.value = tt('Dados atualizados.')
   } catch (e) {
-    profileError.value = e instanceof Error ? e.message : 'Não foi possível salvar os dados'
+    profileError.value = e instanceof Error ? e.message : tt('Não foi possível salvar os dados')
   } finally {
     profileBusy.value = false
   }
@@ -133,7 +133,7 @@ async function requestEmailChange() {
     mailMsg.value = (await api.requestEmailChange(mail.next, mail.password)).message
     mail.next = mail.password = ''
   } catch (e) {
-    mailError.value = e instanceof Error ? e.message : 'Não foi possível pedir a troca'
+    mailError.value = e instanceof Error ? e.message : tt('Não foi possível pedir a troca')
   } finally {
     mailBusy.value = false
   }
@@ -149,7 +149,7 @@ async function savePassword() {
   pwMsg.value = ''
   pwError.value = ''
   if (pw.next !== pw.confirm) {
-    pwError.value = 'A confirmação não é igual à nova senha.'
+    pwError.value = tt('A confirmação não é igual à nova senha.')
     return
   }
   pwBusy.value = true
@@ -160,7 +160,7 @@ async function savePassword() {
     await router.push({ name: 'login', query: { changed: '1' } })
     return
   } catch (e) {
-    pwError.value = e instanceof Error ? e.message : 'Não foi possível alterar a senha'
+    pwError.value = e instanceof Error ? e.message : tt('Não foi possível alterar a senha')
   } finally {
     pwBusy.value = false
   }
@@ -175,7 +175,7 @@ async function becomeOrganizer() {
   try {
     auth.setUser(await api.becomeOrganizer())
   } catch (e) {
-    organizerError.value = e instanceof Error ? e.message : 'Não foi possível ativar agora'
+    organizerError.value = e instanceof Error ? e.message : tt('Não foi possível ativar agora')
   } finally {
     organizerBusy.value = false
   }
@@ -194,7 +194,7 @@ async function remove(field: 'icon' | 'banner') {
   <section v-if="auth.user" class="mx-auto max-w-3xl">
     <div class="card overflow-hidden">
       <div class="aspect-[4/1] w-full bg-gradient-to-br from-brand-700 to-brand-400">
-        <img v-if="auth.user.banner" :src="auth.user.banner" alt="Banner do perfil" class="h-full w-full object-cover" />
+        <img v-if="auth.user.banner" :src="auth.user.banner" :alt="tt('Banner do perfil')" class="h-full w-full object-cover" />
       </div>
       <div class="px-6 pb-6">
         <UserAvatar
@@ -207,9 +207,9 @@ async function remove(field: 'icon' | 'banner') {
       </div>
     </div>
 
-    <div class="mt-6 flex gap-2 border-b border-line" role="tablist" aria-label="Perfil">
+    <div class="mt-6 flex gap-2 border-b border-line" role="tablist" :aria-label="tt('Perfil')">
       <button
-        v-for="item in [['perfil', 'Meu perfil'], ['editar', 'Editar perfil']]"
+        v-for="item in [['perfil', tt('Meu perfil')], ['editar', tt('Editar perfil')]]"
         :key="item[0]"
         type="button"
         role="tab"
@@ -229,13 +229,13 @@ async function remove(field: 'icon' | 'banner') {
         <section class="card mt-6 space-y-3 p-6">
           <h2 class="text-lg font-bold">{{ tt('🎁 Indique e ganhe') }}</h2>
           <p class="text-sm text-ink-soft">
-            Compartilhe seu link. Quando um amigo se cadastra e paga o primeiro ingresso, vocês dois ganham
-            <strong>R$ 10</strong> de crédito para usar em qualquer ingresso pago.
+            {{ tt('Compartilhe seu link. Quando um amigo se cadastra e paga o primeiro ingresso, vocês dois ganham') }}
+            <strong>R$ 10</strong> {{ tt('de crédito para usar em qualquer ingresso pago.') }}
           </p>
-          <p v-if="referral" class="text-sm font-medium text-heading">Crédito disponível: R$ {{ referral.credits_available }}</p>
+          <p v-if="referral" class="text-sm font-medium text-heading">{{ tt('Crédito disponível: R$ {n}', { n: referral.credits_available }) }}</p>
           <div class="flex flex-wrap items-center gap-2">
             <input class="input flex-1 sm:max-w-sm" readonly :value="referralLink" @click="($event.target as HTMLInputElement).select()" />
-            <button type="button" class="btn-secondary" @click="copyReferralLink">{{ referralCopied ? 'Copiado!' : 'Copiar link' }}</button>
+            <button type="button" class="btn-secondary" @click="copyReferralLink">{{ referralCopied ? tt('Copiado!') : tt('Copiar link') }}</button>
           </div>
         </section>
     
@@ -246,20 +246,19 @@ async function remove(field: 'icon' | 'banner') {
     <div v-if="!auth.canOrganize" class="card mt-6 border-l-8 border-accent-400 p-6">
       <h2 class="text-lg font-bold text-heading">{{ tt('Quer criar seus próprios eventos?') }}</h2>
       <p class="mt-1 text-sm text-ink-soft">
-        Vire organizador para publicar eventos, definir ingressos e acompanhar as inscrições. Por enquanto é gratuito
-        e vale na hora.
+        {{ tt('Vire organizador para publicar eventos, definir ingressos e acompanhar as inscrições. Por enquanto é gratuito e vale na hora.') }}
       </p>
       <ErrorMessage v-if="organizerError" :message="organizerError" class="mt-3" />
       <button class="btn-primary mt-4" :disabled="organizerBusy" @click="becomeOrganizer">
-        {{ organizerBusy ? 'Ativando…' : 'Quero ser organizador' }}
+        {{ organizerBusy ? tt('Ativando…') : tt('Quero ser organizador') }}
       </button>
     </div>
     <p v-else-if="auth.user.permission === 'organizador'" class="mt-6 rounded-2xl bg-surface p-4 text-sm text-ink-soft shadow-md">
-      Você é organizador: já pode <RouterLink :to="{ name: 'event-new' }" class="font-semibold text-heading underline">{{ tt('criar eventos') }}</RouterLink>.
+      {{ tt('Você é organizador: já pode') }} <RouterLink :to="{ name: 'event-new' }" class="font-semibold text-heading underline">{{ tt('criar eventos') }}</RouterLink>.
     </p>
 
-    <nav class="mt-6 flex flex-wrap gap-2 text-sm font-semibold" aria-label="Seções do perfil">
-      <a v-for="s in [['perfil', 'Perfil'], ['dados', 'Dados'], ['email', 'E-mail'], ['senha', 'Senha'], ['privacidade', 'Privacidade']]" :key="s[0]" :href="`#${s[0]}`" class="rounded-full bg-sunken px-3 py-1.5 text-ink-soft hover:bg-brand-soft hover:text-heading">{{ s[1] }}</a>
+    <nav class="mt-6 flex flex-wrap gap-2 text-sm font-semibold" :aria-label="tt('Seções do perfil')">
+      <a v-for="s in [['perfil', tt('Meu perfil')], ['dados', tt('Dados')], ['email', tt('E-mail')], ['senha', tt('Senha')], ['privacidade', tt('Privacidade')]]" :key="s[0]" :href="`#${s[0]}`" class="rounded-full bg-sunken px-3 py-1.5 text-ink-soft hover:bg-brand-soft hover:text-heading">{{ s[1] }}</a>
     </nav>
 
     <div id="perfil" class="card mt-4 scroll-mt-20 space-y-6 p-6">
@@ -304,7 +303,7 @@ async function remove(field: 'icon' | 'banner') {
         <label class="label" for="p-birth">{{ tt('Data de nascimento') }}</label>
         <input id="p-birth" v-model="profile.birthDate" class="input sm:max-w-56" type="date" :max="maxBirth" />
       </div>
-      <button class="btn-primary" :disabled="profileBusy">{{ profileBusy ? 'Salvando…' : 'Salvar dados' }}</button>
+      <button class="btn-primary" :disabled="profileBusy">{{ profileBusy ? tt('Salvando…') : tt('Salvar dados') }}</button>
     </form>
 
     <form id="email" class="card mt-6 scroll-mt-20 space-y-4 p-6" @submit.prevent="requestEmailChange">
@@ -321,8 +320,8 @@ async function remove(field: 'icon' | 'banner') {
           <input id="m-pw" v-model="mail.password" class="input" type="password" autocomplete="current-password" required />
         </div>
       </div>
-      <p class="text-xs text-ink-mute">Enviamos um link para o endereço novo. O e-mail só muda depois que você abrir esse link.</p>
-      <button class="btn-primary" :disabled="mailBusy">{{ mailBusy ? 'Enviando…' : 'Enviar link de confirmação' }}</button>
+      <p class="text-xs text-ink-mute">{{ tt('Enviamos um link para o endereço novo. O e-mail só muda depois que você abrir esse link.') }}</p>
+      <button class="btn-primary" :disabled="mailBusy">{{ mailBusy ? tt('Enviando…') : tt('Enviar link de confirmação') }}</button>
     </form>
 
     <form id="senha" class="card mt-6 scroll-mt-20 space-y-4 p-6" @submit.prevent="savePassword">
@@ -343,14 +342,14 @@ async function remove(field: 'icon' | 'banner') {
           <input id="pw-confirm" v-model="pw.confirm" class="input" type="password" autocomplete="new-password" minlength="8" maxlength="128" required />
         </div>
       </div>
-      <p class="text-xs text-ink-mute">Mínimo de 8 caracteres, sem ser uma senha comum nem parecida com seu e-mail. Ao trocar, todas as sessões são encerradas.</p>
-      <button class="btn-primary" :disabled="pwBusy">{{ pwBusy ? 'Salvando…' : 'Alterar senha' }}</button>
+      <p class="text-xs text-ink-mute">{{ tt('Mínimo de 8 caracteres, sem ser uma senha comum nem parecida com seu e-mail. Ao trocar, todas as sessões são encerradas.') }}</p>
+      <button class="btn-primary" :disabled="pwBusy">{{ pwBusy ? tt('Salvando…') : tt('Alterar senha') }}</button>
     </form>
 
     <section id="privacidade" class="card mt-6 scroll-mt-20 space-y-4 p-6">
       <h2 class="text-lg font-bold">{{ tt('Seus dados e privacidade') }}</h2>
       <p class="text-sm text-ink-soft">
-        Você pode baixar uma cópia dos seus dados ou excluir a conta. Veja a
+        {{ tt('Você pode baixar uma cópia dos seus dados ou excluir a conta. Veja a') }}
         <RouterLink :to="{ name: 'privacy' }" class="font-semibold text-heading underline">{{ tt('Política de privacidade') }}</RouterLink>.
       </p>
       <ErrorMessage v-if="lgpdError" :message="lgpdError" />

@@ -19,7 +19,7 @@ const editing = computed(() => props.id !== undefined)
 const router = useRouter()
 const sports = ref<Sport[]>([])
 const suggestedSport = ref('')
-const isOther = computed(() => sports.value.find((s) => String(s.id) === form.sportId)?.name === 'Outro')
+const isOther = computed(() => sports.value.find((s) => String(s.id) === form.sportId)?.name === tt('Outro'))
 const original = ref<EventItem | null>(null)
 const error = ref('')
 const loading = ref(false)
@@ -81,10 +81,10 @@ watch([form, bannerFile], () => {
 onBeforeRouteLeave(async () => {
   if (!dirty.value) return true
   return confirmDialog({
-    title: 'Sair sem salvar?',
-    message: 'Você preencheu dados do evento que ainda não foram salvos. Se sair agora, eles serão perdidos.',
-    confirmText: 'Sair sem salvar',
-    cancelText: 'Continuar editando',
+    title: tt('Sair sem salvar?'),
+    message: tt('Você preencheu dados do evento que ainda não foram salvos. Se sair agora, eles serão perdidos.'),
+    confirmText: tt('Sair sem salvar'),
+    cancelText: tt('Continuar editando'),
     danger: true,
   })
 })
@@ -140,9 +140,9 @@ async function loadEvent() {
       city: ev.address.city ?? '',
       uf: ev.address.uf ?? '',
     })
-    if (new Date(ev.starts_at) <= new Date()) error.value = 'Este evento já começou e não pode mais ser editado.'
+    if (new Date(ev.starts_at) <= new Date()) error.value = tt('Este evento já começou e não pode mais ser editado.')
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Erro ao carregar o evento'
+    error.value = e instanceof Error ? e.message : tt('Erro ao carregar o evento')
   } finally {
     loadingEvent.value = false
   }
@@ -151,10 +151,10 @@ async function loadEvent() {
 onMounted(async () => {
   void (editing.value ? loadEvent() : Promise.resolve()).then(() => nextTick(() => (tracking.value = true)))
   try {
-    // "Outro" fica sempre por último na lista
-    sports.value = (await api.listSports()).sort((a, b) => Number(a.name === 'Outro') - Number(b.name === 'Outro') || a.name.localeCompare(b.name, 'pt-BR'))
+    // tt('Outro') fica sempre por último na lista
+    sports.value = (await api.listSports()).sort((a, b) => Number(a.name === tt('Outro')) - Number(b.name === tt('Outro')) || a.name.localeCompare(b.name, 'pt-BR'))
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Erro ao carregar os esportes'
+    error.value = e instanceof Error ? e.message : tt('Erro ao carregar os esportes')
   }
 })
 
@@ -164,14 +164,14 @@ const startsChanged = computed(
 )
 
 function validate(): string {
-  if (!form.description.replace(/<[^>]*>|&nbsp;|\s/g, '')) return 'Escreva a descrição do evento.'
-  if (!editing.value && !bannerFile.value) return 'Escolha a imagem de capa do evento.'
-  if (editing.value && !original.value?.banner && !bannerFile.value) return 'Escolha a imagem de capa do evento.'
+  if (!form.description.replace(/<[^>]*>|&nbsp;|\s/g, '')) return tt('Escreva a descrição do evento.')
+  if (!editing.value && !bannerFile.value) return tt('Escolha a imagem de capa do evento.')
+  if (editing.value && !original.value?.banner && !bannerFile.value) return tt('Escolha a imagem de capa do evento.')
   const start = new Date(form.startsAt)
   const end = new Date(form.endsAt)
-  if (startsChanged.value && start.getTime() <= Date.now()) return 'O início do evento precisa ser em uma data e hora futuras.'
-  if (end.getTime() <= start.getTime()) return 'O fim do evento precisa ser depois do início.'
-  if (onlyCepDigits(form.cep).length !== 8 && form.cep) return 'CEP incompleto: informe os 8 números.'
+  if (startsChanged.value && start.getTime() <= Date.now()) return tt('O início do evento precisa ser em uma data e hora futuras.')
+  if (end.getTime() <= start.getTime()) return tt('O fim do evento precisa ser depois do início.')
+  if (onlyCepDigits(form.cep).length !== 8 && form.cep) return tt('CEP incompleto: informe os 8 números.')
   return ''
 }
 
@@ -227,7 +227,7 @@ async function submit() {
     dirty.value = false
     await router.push({ name: 'event', params: { id: created.id } })
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Não foi possível salvar o evento'
+    error.value = e instanceof Error ? e.message : tt('Não foi possível salvar o evento')
   } finally {
     loading.value = false
   }
@@ -260,18 +260,18 @@ function goStep(n: number) {
 const cepHint = computed(
   () =>
     ({
-      idle: 'Digite o CEP para preencher o endereço automaticamente.',
-      loading: 'Buscando endereço…',
-      ok: 'Endereço preenchido pelo CEP. Confira e ajuste se precisar.',
-      notfound: 'CEP não encontrado. Preencha o endereço manualmente.',
-      error: 'Não foi possível consultar o CEP agora. Preencha o endereço manualmente.',
+      idle: tt('Digite o CEP para preencher o endereço automaticamente.'),
+      loading: tt('Buscando endereço…'),
+      ok: tt('Endereço preenchido pelo CEP. Confira e ajuste se precisar.'),
+      notfound: tt('CEP não encontrado. Preencha o endereço manualmente.'),
+      error: tt('Não foi possível consultar o CEP agora. Preencha o endereço manualmente.'),
     })[cepStatus.value],
 )
 </script>
 
 <template>
   <section class="mx-auto max-w-2xl">
-    <h1 class="text-2xl font-extrabold text-heading">{{ editing ? 'Editar evento' : 'Criar evento' }}</h1>
+    <h1 class="text-2xl font-extrabold text-heading">{{ editing ? tt('Editar evento') : tt('Criar evento') }}</h1>
     <div v-if="loadingEvent" class="mt-6 space-y-3" aria-busy="true">
       <div class="h-12 animate-pulse rounded-xl bg-sunken" /><div class="h-48 animate-pulse rounded-xl bg-sunken" />
     </div>
@@ -283,7 +283,7 @@ const cepHint = computed(
 
     <form v-if="!loadingEvent" ref="formEl" class="card mt-4 space-y-4 p-4 sm:p-6" @submit.prevent="step < 3 ? nextStep() : submit()">
       <ol class="flex gap-1.5 text-xs font-bold sm:gap-2" :aria-label="tt('Etapas')">
-        <li v-for="(t, i) in ['Sobre o evento', 'Quando', 'Onde']" :key="t" class="flex-1">
+        <li v-for="(t, i) in [tt('Sobre o evento'), tt('Quando'), tt('Onde')]" :key="t" class="flex-1">
           <button
             type="button"
             class="w-full rounded-full px-1.5 py-1.5 text-[11px] leading-tight transition sm:px-3 sm:text-xs"
@@ -344,11 +344,11 @@ const cepHint = computed(
         <label class="label" for="sport">{{ tt('Esporte') }} <span class="text-brand-500">*</span></label>
         <select id="sport" v-model="form.sportId" class="input" required>
           <option value="" disabled>{{ tt('Selecione') }}</option>
-          <option v-for="sport in sports" :key="sport.id" :value="String(sport.id)">{{ sport.name }}</option>
+          <option v-for="sport in sports" :key="sport.id" :value="String(sport.id)">{{ tt(sport.name) }}</option>
         </select>
         <div v-if="isOther" class="mt-2">
           <label class="label" for="sport-suggest">{{ tt('Qual esporte? (opcional)') }}</label>
-          <input id="sport-suggest" v-model="suggestedSport" class="input" maxlength="30" placeholder="Ex.: Padel" />
+          <input id="sport-suggest" v-model="suggestedSport" class="input" maxlength="30" :placeholder="tt('Ex.: Padel')" />
           <p class="mt-1 text-xs text-ink-mute">{{ tt('Seu evento fica em "Outro" e enviamos o nome para análise: se aprovado, o esporte entra na lista.') }}</p>
         </div>
       </div>
@@ -394,7 +394,7 @@ const cepHint = computed(
           <input id="city" v-model="form.city" class="input" minlength="2" maxlength="60" required />
         </div>
         <div class="sm:col-span-2">
-          <label class="label" for="uf">UF <span class="text-brand-500">*</span></label>
+          <label class="label" for="uf">{{ tt('UF') }} <span class="text-brand-500">*</span></label>
           <input id="uf" v-model="form.uf" class="input uppercase" minlength="2" maxlength="2" required />
         </div>
       </fieldset>
@@ -403,7 +403,7 @@ const cepHint = computed(
         <button v-if="step > 1" type="button" class="btn-secondary" @click="step--">{{ tt('← Voltar') }}</button>
         <button v-if="step < 3" type="button" class="btn-primary" @click="nextStep">{{ tt('Continuar →') }}</button>
         <button v-else class="btn-primary" :disabled="loading">
-          {{ loading ? 'Salvando…' : editing ? 'Salvar alterações' : 'Criar evento' }}
+          {{ loading ? tt('Salvando…') : editing ? tt('Salvar alterações') : tt('Criar evento') }}
         </button>
         <RouterLink v-if="editing" :to="{ name: 'event', params: { id: props.id } }" class="btn-secondary">{{ tt('Cancelar') }}</RouterLink>
       </div>

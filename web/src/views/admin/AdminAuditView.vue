@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tt } from '@/lib/i18n'
 import { onMounted, ref } from 'vue'
 import { api, type AuditItem } from '@/api'
 import AdminNav from '@/components/AdminNav.vue'
@@ -21,7 +22,7 @@ async function load() {
     items.value = page.items
     total.value = page.total
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Erro ao carregar o log'
+    error.value = e instanceof Error ? e.message : tt('Erro ao carregar o log')
   } finally {
     loading.value = false
   }
@@ -37,15 +38,15 @@ onMounted(load)
 
 <template>
   <section>
-    <h1 class="text-2xl font-extrabold text-heading">Auditoria</h1>
+    <h1 class="text-2xl font-extrabold text-heading">{{ tt('Auditoria') }}</h1>
     <AdminNav class="mt-4" />
-    <p class="mt-4 text-sm text-ink-soft">Registro das ações feitas por administradores, da mais recente para a mais antiga.</p>
+    <p class="mt-4 text-sm text-ink-soft">{{ tt('Registro das ações feitas por administradores, da mais recente para a mais antiga.') }}</p>
     <ErrorMessage v-if="error" :message="error" class="mt-4" />
-    <p v-else-if="!loading && items.length === 0" class="mt-6 text-center text-ink-mute">Nada registrado ainda.</p>
+    <p v-else-if="!loading && items.length === 0" class="mt-6 text-center text-ink-mute">{{ tt('Nada registrado ainda.') }}</p>
     <ul v-else class="mt-4 space-y-2">
       <li v-for="a in items" :key="a.id" class="card flex flex-wrap items-baseline justify-between gap-2 p-3 text-sm">
         <span>
-          <strong class="text-heading">{{ a.actor_name ?? 'Conta removida' }}</strong>
+          <strong class="text-heading">{{ a.actor_name ?? tt('Conta removida') }}</strong>
           · <code>{{ a.action }}</code> · {{ a.target_type }} <span v-if="a.target_id">#{{ a.target_id }}</span>
           <span v-if="a.detail" class="text-ink-mute"> — {{ a.detail }}</span>
         </span>

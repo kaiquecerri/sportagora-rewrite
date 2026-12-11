@@ -1,3 +1,4 @@
+import { tt } from '@/lib/i18n'
 import avatarPadrao from '@/assets/avatar-padrao.svg'
 import type { Sport } from '@/api'
 
@@ -55,7 +56,7 @@ export function sportIconSrc(sport: Pick<Sport, 'name' | 'icon'>): string | null
 
 /** Valida no navegador antes de enviar (a API valida de novo: isto só poupa uma ida ao servidor). */
 export function validateImageFile(file: File): string | null {
-  if (!ACCEPTED_TYPES.includes(file.type)) return 'Envie uma imagem JPEG, PNG ou WebP.'
-  if (file.size > MAX_UPLOAD_MB * 1024 * 1024) return `A imagem passa do limite de ${MAX_UPLOAD_MB} MB.`
+  if (!ACCEPTED_TYPES.includes(file.type)) return tt('Envie uma imagem JPEG, PNG ou WebP.')
+  if (file.size > MAX_UPLOAD_MB * 1024 * 1024) return tt('A imagem passa do limite de {n} MB.', { n: MAX_UPLOAD_MB })
   return null
 }

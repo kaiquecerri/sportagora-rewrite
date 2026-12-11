@@ -17,7 +17,7 @@ onMounted(async () => {
   try {
     events.value = await api.myEvents()
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Erro ao carregar seus eventos'
+    error.value = e instanceof Error ? e.message : tt('Erro ao carregar seus eventos')
   } finally {
     loading.value = false
   }

@@ -2,7 +2,7 @@
 import { t } from '@/lib/i18n'
 import { computed } from 'vue'
 
-// Paginação por deslocamento (offset): "Anterior / Próxima" com a posição atual.
+// Paginação por deslocamento (offset): tt('Anterior / Próxima') com a posição atual.
 const props = defineProps<{ total: number; limit: number; offset: number }>()
 const emit = defineEmits<{ go: [offset: number] }>()
 

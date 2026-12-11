@@ -1,3 +1,4 @@
+import { tt } from '@/lib/i18n'
 import { reactive } from 'vue'
 
 export interface ConfirmOptions {
@@ -30,7 +31,7 @@ export function confirmDialog(options: ConfirmOptions): Promise<boolean> {
   // se já houver um aberto, ele é cancelado antes de abrir o novo
   confirmState.resolve?.(false)
   return new Promise<boolean>((resolve) => {
-    Object.assign(confirmState, { confirmText: 'Confirmar', cancelText: 'Cancelar', danger: false }, options, {
+    Object.assign(confirmState, { confirmText: tt('Confirmar'), cancelText: tt('Cancelar'), danger: false }, options, {
       open: true,
       resolve,
     })

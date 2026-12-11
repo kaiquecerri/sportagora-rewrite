@@ -1,3 +1,4 @@
+import { tt } from '@/lib/i18n'
 export interface CepAddress {
   street: string
   district: string
@@ -23,7 +24,7 @@ export async function lookupCep(cep: string): Promise<CepAddress | null> {
   const digits = onlyCepDigits(cep)
   if (digits.length !== 8) return null
   const response = await fetch(`https://viacep.com.br/ws/${digits}/json/`)
-  if (!response.ok) throw new Error('Serviço de CEP indisponível')
+  if (!response.ok) throw new Error(tt('Serviço de CEP indisponível'))
   const data = (await response.json()) as Record<string, string | boolean | undefined>
   if (data.erro) return null
   return {

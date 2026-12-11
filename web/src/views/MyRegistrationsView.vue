@@ -32,12 +32,12 @@ async function transfer(registration: Registration) {
   actionError.value = ''
   try {
     await api.transferRegistration(registration.id, transferEmail.value)
-    notice.value = `Ingresso transferido para ${transferEmail.value}.`
+    notice.value = tt('Ingresso transferido para {email}.', { email: transferEmail.value })
     transferOpen.value = null
     transferEmail.value = ''
     registrations.value = await api.myRegistrations()
   } catch (e) {
-    actionError.value = e instanceof Error ? e.message : 'Não foi possível transferir o ingresso'
+    actionError.value = e instanceof Error ? e.message : tt('Não foi possível transferir o ingresso')
   } finally {
     transferBusy.value = false
   }
@@ -57,7 +57,7 @@ async function applyCoupon(registration: Registration) {
     couponCode.value = ''
     registrations.value = await api.myRegistrations()
   } catch (e) {
-    actionError.value = e instanceof Error ? e.message : 'Não foi possível aplicar o cupom'
+    actionError.value = e instanceof Error ? e.message : tt('Não foi possível aplicar o cupom')
   } finally {
     couponBusy.value = false
   }
@@ -69,7 +69,7 @@ async function removeCoupon(registration: Registration) {
     await api.removeCoupon(registration.id)
     registrations.value = await api.myRegistrations()
   } catch (e) {
-    actionError.value = e instanceof Error ? e.message : 'Não foi possível remover o cupom'
+    actionError.value = e instanceof Error ? e.message : tt('Não foi possível remover o cupom')
   }
 }
 
@@ -80,14 +80,14 @@ async function pay(registration: Registration) {
     const { checkout_url, paid } = await api.startPayment(registration.id)
     if (paid || !checkout_url) {
       // cupom de 100%: o ingresso já saiu pago, sem passar pelo provedor
-      notice.value = 'Inscrição confirmada com o cupom! Seu ingresso está abaixo.'
+      notice.value = tt('Inscrição confirmada com o cupom! Seu ingresso está abaixo.')
       await load()
       payingId.value = null
       return
     }
     window.location.href = checkout_url // página de pagamento do provedor
   } catch (e) {
-    actionError.value = e instanceof Error ? e.message : 'Não foi possível iniciar o pagamento'
+    actionError.value = e instanceof Error ? e.message : tt('Não foi possível iniciar o pagamento')
     payingId.value = null
   }
 }
@@ -99,10 +99,10 @@ async function confirmReturn() {
   if (pending) {
     try {
       const updated = await api.syncPayment(pending.id)
-      notice.value = updated.status === 'pago' ? 'Pagamento confirmado! Seu ingresso está abaixo.' : 'Pagamento ainda em análise. Atualizamos assim que o banco confirmar.'
+      notice.value = updated.status === 'pago' ? tt('Pagamento confirmado! Seu ingresso está abaixo.') : tt('Pagamento ainda em análise. Atualizamos assim que o banco confirmar.')
       await load()
     } catch {
-      notice.value = 'Não conseguimos confirmar agora. Se você pagou, o ingresso aparece aqui em instantes.'
+      notice.value = tt('Não conseguimos confirmar agora. Se você pagou, o ingresso aparece aqui em instantes.')
     }
   }
   await router.replace({ name: 'my-registrations' })
@@ -127,7 +127,7 @@ async function refreshQuietly() {
     const now = fresh.find((r) => r.id === openId.value)
     registrations.value = fresh
     if (was && now && was.status !== 'usado' && now.status === 'usado') {
-      notice.value = 'Entrada confirmada na portaria. Bom evento!'
+      notice.value = tt('Entrada confirmada na portaria. Bom evento!')
     }
   } catch {
     // sem rede por um instante: tenta de novo no próximo ciclo
@@ -145,7 +145,7 @@ async function leaveQueue(entry: WaitlistEntry) {
     await api.leaveWaitlist(entry.ticket_id)
     waitlist.value = waitlist.value.filter((w) => w.ticket_id !== entry.ticket_id)
   } catch (e) {
-    actionError.value = e instanceof Error ? e.message : 'Não foi possível sair da lista de espera'
+    actionError.value = e instanceof Error ? e.message : tt('Não foi possível sair da lista de espera')
   }
 }
 
@@ -156,10 +156,10 @@ async function claimOffer(entry: WaitlistEntry) {
   actionError.value = ''
   try {
     await api.claimWaitlist(entry.ticket_id)
-    notice.value = 'Vaga confirmada! Seu ingresso está abaixo.'
+    notice.value = tt('Vaga confirmada! Seu ingresso está abaixo.')
     await load()
   } catch (e) {
-    actionError.value = e instanceof Error ? e.message : 'Não foi possível confirmar a vaga (talvez o prazo tenha passado)'
+    actionError.value = e instanceof Error ? e.message : tt('Não foi possível confirmar a vaga (talvez o prazo tenha passado)')
     waitlist.value = await api.myWaitlist().catch(() => [])
   } finally {
     claimingId.value = null
@@ -167,13 +167,13 @@ async function claimOffer(entry: WaitlistEntry) {
 }
 
 async function load() {
-  if (route.query.reservado) notice.value = 'Vaga reservada! Se tiver um cupom, aplique abaixo e depois clique em Pagar agora.'
+  if (route.query.reservado) notice.value = tt('Vaga reservada! Se tiver um cupom, aplique abaixo e depois clique em Pagar agora.')
   try {
     registrations.value = await api.myRegistrations()
     waitlist.value = await api.myWaitlist().catch(() => [])
     await confirmReturn()
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Erro ao carregar seus ingressos'
+    error.value = e instanceof Error ? e.message : tt('Erro ao carregar seus ingressos')
   } finally {
     loading.value = false
   }
@@ -181,11 +181,11 @@ async function load() {
 
 async function cancel(registration: Registration) {
   const ok = await confirmDialog({
-    title: 'Cancelar inscrição',
+    title: tt('Cancelar inscrição'),
     message: registration.status === 'pago' && registration.price_paid && Number(registration.price_paid) > 0
-      ? `Cancelar a inscrição em "${registration.event_title}"? O valor pago será estornado.`
-      : `Cancelar a inscrição em "${registration.event_title}"? A vaga volta a ficar disponível.`,
-    confirmText: 'Cancelar inscrição',
+      ? tt('Cancelar a inscrição em "{title}"? O valor pago será estornado.', { title: registration.event_title })
+      : tt('Cancelar a inscrição em "{title}"? A vaga volta a ficar disponível.', { title: registration.event_title }),
+    confirmText: tt('Cancelar inscrição'),
     cancelText: 'Manter',
     danger: true,
   })
@@ -195,7 +195,7 @@ async function cancel(registration: Registration) {
     await api.cancelRegistration(registration.id)
     registrations.value = registrations.value.filter((r) => r.id !== registration.id)
   } catch (e) {
-    actionError.value = e instanceof Error ? e.message : 'Não foi possível cancelar'
+    actionError.value = e instanceof Error ? e.message : tt('Não foi possível cancelar')
   }
 }
 
@@ -217,11 +217,11 @@ onMounted(load)
             <RouterLink :to="{ name: 'event', params: { id: w.event_id } }" class="font-semibold hover:underline">{{ w.event_title }}</RouterLink>
             <p class="text-sm first-letter:uppercase text-ink-mute">{{ formatDateTime(w.event_starts_at) }} · {{ w.ticket_name }}</p>
             <p v-if="w.offered" class="mt-1 text-sm font-semibold text-amber-700 dark:text-amber-300">
-              Vaga aberta! Confirme até {{ formatDateTime(w.claim_deadline!) }} ou ela passa para o próximo.
+              {{ tt('Vaga aberta! Confirme até {date} ou ela passa para o próximo.', { date: formatDateTime(w.claim_deadline!) }) }}
             </p>
           </div>
           <div class="flex items-center gap-3">
-            <span v-if="!w.offered" class="rounded-full bg-sunken px-3 py-1 text-xs font-semibold text-ink-soft">{{ w.position }}º na fila</span>
+            <span v-if="!w.offered" class="rounded-full bg-sunken px-3 py-1 text-xs font-semibold text-ink-soft">{{ tt('{n}º na fila', { n: w.position }) }}</span>
             <button
               v-if="w.offered"
               type="button"
@@ -254,10 +254,10 @@ onMounted(load)
             {{ r.event_title }}
           </RouterLink>
           <p class="text-sm first-letter:uppercase text-ink-mute">{{ formatDateTime(r.event_starts_at) }} · {{ r.ticket_name }}</p>
-          <p v-if="r.pay_until" class="text-xs text-amber-700 dark:text-amber-300">Reservado até {{ formatDateTime(r.pay_until) }}: pague para garantir a vaga.</p>
+          <p v-if="r.pay_until" class="text-xs text-amber-700 dark:text-amber-300">{{ tt('Reservado até {date}: pague para garantir a vaga.', { date: formatDateTime(r.pay_until) }) }}</p>
           <div v-if="r.needs_payment" class="mt-1 text-sm">
             <p v-if="r.coupon_code" class="text-ink-soft">
-              {{ tt('Cupom') }} <strong>{{ r.coupon_code }}</strong> aplicado: pague {{ formatMoney(r.amount_due ?? 0) }}
+              {{ tt('Cupom') }} <strong>{{ r.coupon_code }}</strong> {{ tt('aplicado: pague {amount}', { amount: formatMoney(r.amount_due ?? 0) }) }}
               <button type="button" class="ml-2 underline" @click="removeCoupon(r)">{{ tt('remover') }}</button>
             </p>
             <template v-else>
@@ -275,10 +275,10 @@ onMounted(load)
             {{ r.status }}
           </span>
           <button v-if="r.needs_payment" class="btn-primary" :disabled="payingId === r.id" @click="pay(r)">
-            {{ payingId === r.id ? 'Abrindo…' : 'Pagar agora' }}
+            {{ payingId === r.id ? tt('Abrindo…') : tt('Pagar agora') }}
           </button>
           <button v-if="r.code && r.status === 'pago'" class="btn-primary" @click="openId = openId === r.id ? null : r.id">
-            {{ openId === r.id ? 'Ocultar' : 'Ver ingresso' }}
+            {{ openId === r.id ? 'Ocultar' : tt('Ver ingresso') }}
           </button>
           <button
             v-if="r.status === 'pago' && r.price_paid && Number(r.price_paid) > 0"
@@ -299,7 +299,7 @@ onMounted(load)
             <label class="label" :for="`transfer-email-${r.id}`">{{ tt('E-mail de quem vai receber o ingresso (precisa já ter conta no Sport Agora)') }}</label>
             <input :id="`transfer-email-${r.id}`" v-model="transferEmail" class="input mt-1 w-full" type="email" required />
           </div>
-          <button class="btn-primary" :disabled="transferBusy">{{ transferBusy ? '…' : 'Transferir' }}</button>
+          <button class="btn-primary" :disabled="transferBusy">{{ transferBusy ? '…' : tt('Transferir') }}</button>
         </form>
         <div v-if="r.status === 'usado' && openId === r.id" class="w-full border-t border-line pt-4 text-center">
           <p class="font-semibold text-heading">{{ tt('Ingresso utilizado: entrada confirmada na portaria.') }}</p>

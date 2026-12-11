@@ -22,7 +22,7 @@ function toTop() {
 
     <div class="mx-auto grid max-w-[1340px] gap-6 px-4 pb-5 pt-7 sm:grid-cols-2 sm:gap-10 lg:grid-cols-[1.4fr_1fr_1fr]">
       <section>
-        <RouterLink :to="{ name: 'home' }" class="inline-flex items-center gap-3" aria-label="Sport Agora - início">
+        <RouterLink :to="{ name: 'home' }" class="inline-flex items-center gap-3" :aria-label="tt('Sport Agora - início')">
           <img :src="logo" alt="" class="h-12 w-12" />
           <span class="text-2xl font-extrabold tracking-tight text-accent-400">Sport Agora</span>
         </RouterLink>

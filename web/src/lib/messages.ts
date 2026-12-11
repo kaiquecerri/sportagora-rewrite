@@ -1,3 +1,5 @@
+import { tt } from '@/lib/i18n'
+
 // Traduz os erros de validação do FastAPI (422) para mensagens que o usuário entende.
 
 const FIELD_LABELS: Record<string, string> = {
@@ -30,7 +32,7 @@ export interface ValidationItem {
 }
 
 export function fieldLabel(path: string): string {
-  return FIELD_LABELS[path] ?? path
+  return tt(FIELD_LABELS[path] ?? path)
 }
 
 function capitalize(text: string): string {
@@ -42,30 +44,30 @@ export function describeIssue(item: ValidationItem): string {
   const ctx = item.ctx ?? {}
   switch (item.type) {
     case 'missing':
-      return 'campo obrigatório'
+      return tt('campo obrigatório')
     case 'string_too_short':
-      return ctx.min_length === 1 ? 'não pode ficar vazio' : `use pelo menos ${String(ctx.min_length)} caracteres`
+      return ctx.min_length === 1 ? tt('não pode ficar vazio') : tt('use pelo menos {n} caracteres', { n: String(ctx.min_length) })
     case 'string_too_long':
-      return `use no máximo ${String(ctx.max_length)} caracteres`
+      return tt('use no máximo {n} caracteres', { n: String(ctx.max_length) })
     case 'string_pattern_mismatch':
-      return 'formato inválido'
+      return tt('formato inválido')
     case 'greater_than_equal':
-      return `deve ser no mínimo ${String(ctx.ge)}`
+      return tt('deve ser no mínimo {n}', { n: String(ctx.ge) })
     case 'less_than_equal':
-      return `deve ser no máximo ${String(ctx.le)}`
+      return tt('deve ser no máximo {n}', { n: String(ctx.le) })
     case 'greater_than':
-      return `deve ser maior que ${String(ctx.gt)}`
+      return tt('deve ser maior que {n}', { n: String(ctx.gt) })
     case 'value_error':
       // nossas próprias regras já vêm em português ("Value error, A data ... futuro")
-      return capitalize((item.msg ?? '').replace(/^Value error, /, ''))
+      return capitalize(tt((item.msg ?? '').replace(/^Value error, /, '')))
     default:
       break
   }
   const msg = (item.msg ?? '').replace(/^Value error, /, '')
-  if (/valid email/i.test(msg)) return 'e-mail inválido'
-  if (/valid (integer|number|decimal)/i.test(msg)) return 'número inválido'
-  if (/valid datetime|valid date/i.test(msg)) return 'data inválida'
-  return msg || 'valor inválido'
+  if (/valid email/i.test(msg)) return tt('e-mail inválido')
+  if (/valid (integer|number|decimal)/i.test(msg)) return tt('número inválido')
+  if (/valid datetime|valid date/i.test(msg)) return tt('data inválida')
+  return tt(msg) || tt('valor inválido')
 }
 
 export function describeValidation(items: ValidationItem[]): string {

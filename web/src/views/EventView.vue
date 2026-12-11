@@ -66,7 +66,7 @@ async function submitGroup(ticket: Ticket) {
     tickets.value = await api.listTickets(props.id)
     await loadMine()
   } catch (e) {
-    groupError.value = e instanceof Error ? e.message : 'Não foi possível concluir a compra em grupo'
+    groupError.value = e instanceof Error ? e.message : tt('Não foi possível concluir a compra em grupo')
   } finally {
     groupBusy.value = false
   }
@@ -84,10 +84,10 @@ async function sendReport() {
   reportError.value = ''
   try {
     await api.reportEvent(props.id, report.reason, report.details.trim() || undefined)
-    reportMsg.value = 'Denúncia enviada. Obrigado: nossa equipe vai analisar.'
+    reportMsg.value = tt('Denúncia enviada. Obrigado: nossa equipe vai analisar.')
     reporting.value = false
   } catch (e) {
-    reportError.value = e instanceof Error ? e.message : 'Não foi possível enviar a denúncia'
+    reportError.value = e instanceof Error ? e.message : tt('Não foi possível enviar a denúncia')
   } finally {
     reportBusy.value = false
   }
@@ -120,7 +120,7 @@ async function saveEdit(ticket: Ticket) {
     editing.value = null
     tickets.value = await api.listTickets(props.id)
   } catch (e) {
-    actionError.value = e instanceof Error ? e.message : 'Não foi possível salvar o ingresso'
+    actionError.value = e instanceof Error ? e.message : tt('Não foi possível salvar o ingresso')
   } finally {
     savingEdit.value = false
   }
@@ -172,7 +172,7 @@ async function saveBatches(ticket: Ticket) {
     batchesOpen.value = null
     tickets.value = await api.listTickets(props.id)
   } catch (e) {
-    batchesError.value = e instanceof Error ? e.message : 'Não foi possível salvar os lotes'
+    batchesError.value = e instanceof Error ? e.message : tt('Não foi possível salvar os lotes')
   } finally {
     batchesBusy.value = false
   }
@@ -186,7 +186,7 @@ async function clearBatches(ticket: Ticket) {
     batchesOpen.value = null
     tickets.value = await api.listTickets(props.id)
   } catch (e) {
-    batchesError.value = e instanceof Error ? e.message : 'Não foi possível remover os lotes'
+    batchesError.value = e instanceof Error ? e.message : tt('Não foi possível remover os lotes')
   } finally {
     batchesBusy.value = false
   }
@@ -228,7 +228,7 @@ async function joinQueue(ticket: Ticket) {
     await loadReviews()
     await loadCoupons()
   } catch (e) {
-    waitError.value = e instanceof Error ? e.message : 'Não foi possível entrar na lista de espera'
+    waitError.value = e instanceof Error ? e.message : tt('Não foi possível entrar na lista de espera')
     tickets.value = await api.listTickets(props.id).catch(() => tickets.value) // pode ter aberto vaga
   } finally {
     waitBusy.value = null
@@ -242,7 +242,7 @@ async function leaveQueue(ticket: Ticket) {
     await api.leaveWaitlist(ticket.id)
     await loadWaitlist()
   } catch (e) {
-    waitError.value = e instanceof Error ? e.message : 'Não foi possível sair da lista de espera'
+    waitError.value = e instanceof Error ? e.message : tt('Não foi possível sair da lista de espera')
   } finally {
     waitBusy.value = null
   }
@@ -265,7 +265,7 @@ async function load() {
     tickets.value = tk
     await Promise.all([loadWaitlist(), loadOrganizer(), loadQuestions(), loadExtras()])
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Erro ao carregar o evento'
+    error.value = e instanceof Error ? e.message : tt('Erro ao carregar o evento')
   } finally {
     loading.value = false
   }
@@ -300,7 +300,7 @@ async function toggleFollow() {
       organizer.value.following = true
     }
   } catch (e) {
-    actionError.value = e instanceof Error ? e.message : 'Não foi possível atualizar'
+    actionError.value = e instanceof Error ? e.message : tt('Não foi possível atualizar')
   } finally {
     followBusy.value = false
   }
@@ -352,11 +352,11 @@ async function runExtra(action: () => Promise<unknown>, fallback: string) {
 
 async function addSponsor() {
   if (!event.value || !sponsorFile.value || !sponsorForm.name.trim()) {
-    extrasError.value = 'Informe o nome e escolha o logo.'
+    extrasError.value = tt('Informe o nome e escolha o logo.')
     return
   }
   const file = sponsorFile.value
-  await runExtra(() => api.addSponsor(event.value!.id, file, sponsorForm.name.trim(), sponsorForm.url.trim()), 'Não foi possível adicionar')
+  await runExtra(() => api.addSponsor(event.value!.id, file, sponsorForm.name.trim(), sponsorForm.url.trim()), tt('Não foi possível adicionar'))
   if (!extrasError.value) {
     sponsorForm.name = ''
     sponsorForm.url = ''
@@ -374,7 +374,7 @@ async function saveResults() {
       const [name, ...rest] = line.split('|')
       return { name: name!.trim(), detail: rest.join('|').trim() || undefined }
     })
-  await runExtra(() => api.setResults(event.value!.id, items), 'Não foi possível salvar o resultado')
+  await runExtra(() => api.setResults(event.value!.id, items), tt('Não foi possível salvar o resultado'))
 }
 
 async function uploadPhoto(e: Event) {
@@ -388,12 +388,12 @@ async function uploadPhoto(e: Event) {
   photoNotice.value = ''
   await runExtra(async () => {
     const created = await api.addPhoto(event.value!.id, file)
-    if (created.status === 'pendente') photoNotice.value = 'Foto enviada! Ela aparece na galeria depois que o organizador aprovar.'
-  }, 'Não foi possível enviar a foto')
+    if (created.status === 'pendente') photoNotice.value = tt('Foto enviada! Ela aparece na galeria depois que o organizador aprovar.')
+  }, tt('Não foi possível enviar a foto'))
 }
 
 async function moderate(p: EventPhoto, action: 'approve' | 'reject') {
-  await runExtra(() => api.moderatePhoto(p.id, action), 'Não foi possível concluir')
+  await runExtra(() => api.moderatePhoto(p.id, action), tt('Não foi possível concluir'))
 }
 
 async function reportPhoto(p: EventPhoto) {
@@ -401,22 +401,22 @@ async function reportPhoto(p: EventPhoto) {
     await router.push({ name: 'login', query: { redirect: route.fullPath } })
     return
   }
-  const ok = await confirmDialog({ title: 'Denunciar foto', message: 'Denunciar esta foto como imprópria? Várias denúncias a tiram do ar.', confirmText: 'Denunciar', danger: true })
+  const ok = await confirmDialog({ title: tt('Denunciar foto'), message: tt('Denunciar esta foto como imprópria? Várias denúncias a tiram do ar.'), confirmText: tt('Denunciar'), danger: true })
   if (!ok) return
   await runExtra(async () => {
     await api.reportPhoto(p.id)
-    photoNotice.value = 'Denúncia enviada. Obrigado!'
-  }, 'Não foi possível denunciar')
+    photoNotice.value = tt('Denúncia enviada. Obrigado!')
+  }, tt('Não foi possível denunciar'))
 }
 
 async function removePhoto(p: EventPhoto) {
-  const ok = await confirmDialog({ title: 'Remover foto', message: 'Remover esta foto da galeria?', confirmText: 'Remover', danger: true })
-  if (ok) await runExtra(() => api.removePhoto(p.id), 'Não foi possível remover')
+  const ok = await confirmDialog({ title: tt('Remover foto'), message: tt('Remover esta foto da galeria?'), confirmText: tt('Remover'), danger: true })
+  if (ok) await runExtra(() => api.removePhoto(p.id), tt('Não foi possível remover'))
 }
 
 async function removeSponsor(s: Sponsor) {
-  const ok = await confirmDialog({ title: 'Remover patrocinador', message: `Remover ${s.name}?`, confirmText: 'Remover', danger: true })
-  if (ok) await runExtra(() => api.removeSponsor(s.id), 'Não foi possível remover')
+  const ok = await confirmDialog({ title: tt('Remover patrocinador'), message: tt('Remover {name}?', { name: s.name }), confirmText: tt('Remover'), danger: true })
+  if (ok) await runExtra(() => api.removeSponsor(s.id), tt('Não foi possível remover'))
 }
 
 // ---------- perguntas e respostas ----------
@@ -445,7 +445,7 @@ async function askQuestion() {
     questions.value.unshift(created)
     newQuestion.value = ''
   } catch (e) {
-    askError.value = e instanceof Error ? e.message : 'Não foi possível enviar a pergunta'
+    askError.value = e instanceof Error ? e.message : tt('Não foi possível enviar a pergunta')
   } finally {
     askBusy.value = false
   }
@@ -461,7 +461,7 @@ async function sendAnswer(q: EventQuestion) {
     if (i !== -1) questions.value[i] = updated
     delete answerDrafts[q.id]
   } catch (e) {
-    askError.value = e instanceof Error ? e.message : 'Não foi possível responder'
+    askError.value = e instanceof Error ? e.message : tt('Não foi possível responder')
   } finally {
     answerBusy.value = null
   }
@@ -484,12 +484,12 @@ async function register(ticket: Ticket) {
     }
     success.value =
       Number(ticket.value) === 0
-        ? 'Inscrição confirmada! Veja em "Meus ingressos".'
-        : 'Vaga reservada! Pague em "Meus ingressos".'
+        ? tt('Inscrição confirmada! Veja em "Meus ingressos".')
+        : tt('Vaga reservada! Pague em "Meus ingressos".')
     tickets.value = await api.listTickets(props.id)
     await loadMine()
   } catch (e) {
-    actionError.value = e instanceof Error ? e.message : 'Não foi possível se inscrever'
+    actionError.value = e instanceof Error ? e.message : tt('Não foi possível se inscrever')
     tickets.value = await api.listTickets(props.id).catch(() => tickets.value)
   } finally {
     busyTicket.value = null
@@ -509,7 +509,7 @@ async function addTicket() {
     newTicket.value = 0
     tickets.value = await api.listTickets(props.id)
   } catch (e) {
-    actionError.value = e instanceof Error ? e.message : 'Não foi possível criar o ingresso'
+    actionError.value = e instanceof Error ? e.message : tt('Não foi possível criar o ingresso')
   } finally {
     savingTicket.value = false
   }
@@ -517,9 +517,9 @@ async function addTicket() {
 
 async function removeEvent() {
   const ok = await confirmDialog({
-    title: 'Desativar evento',
-    message: 'O evento deixará de aparecer para todos. Deseja continuar?',
-    confirmText: 'Desativar',
+    title: tt('Desativar evento'),
+    message: tt('O evento deixará de aparecer para todos. Deseja continuar?'),
+    confirmText: tt('Desativar'),
     danger: true,
   })
   if (!ok) return
@@ -527,7 +527,7 @@ async function removeEvent() {
     await api.deleteEvent(props.id)
     await router.push({ name: 'home' })
   } catch (e) {
-    actionError.value = e instanceof Error ? e.message : 'Não foi possível desativar o evento'
+    actionError.value = e instanceof Error ? e.message : tt('Não foi possível desativar o evento')
   }
 }
 
@@ -562,7 +562,7 @@ async function addCoupon() {
     couponForm.code = ''
     await loadCoupons()
   } catch (e) {
-    couponError.value = e instanceof Error ? e.message : 'Não foi possível criar o cupom'
+    couponError.value = e instanceof Error ? e.message : tt('Não foi possível criar o cupom')
   }
 }
 
@@ -587,7 +587,7 @@ async function loadReviews() {
 
 async function submitReview() {
   if (!reviewForm.rating) {
-    reviewError.value = 'Escolha de 1 a 5 estrelas'
+    reviewError.value = tt('Escolha de 1 a 5 estrelas')
     return
   }
   reviewBusy.value = true
@@ -596,7 +596,7 @@ async function submitReview() {
     await api.saveReview(props.id, { rating: reviewForm.rating, comment: reviewForm.comment || null })
     await loadReviews()
   } catch (e) {
-    reviewError.value = e instanceof Error ? e.message : 'Não foi possível salvar a avaliação'
+    reviewError.value = e instanceof Error ? e.message : tt('Não foi possível salvar a avaliação')
   } finally {
     reviewBusy.value = false
   }
@@ -608,7 +608,7 @@ async function removeReview() {
     await api.deleteReview(props.id)
     await loadReviews()
   } catch (e) {
-    reviewError.value = e instanceof Error ? e.message : 'Não foi possível remover a avaliação'
+    reviewError.value = e instanceof Error ? e.message : tt('Não foi possível remover a avaliação')
   } finally {
     reviewBusy.value = false
   }
@@ -628,10 +628,10 @@ async function repeatEvent() {
   actionError.value = ''
   try {
     const copies = await api.repeatEvent(props.id, { frequency: repeat.frequency, count: Number(repeat.count) })
-    repeatMsg.value = `${copies.length} evento(s) criado(s). Veja em "Meus eventos".`
+    repeatMsg.value = `${copies.length} evento(s) criado(s). Veja em tt('Meus eventos').`
     repeat.open = false
   } catch (e) {
-    actionError.value = e instanceof Error ? e.message : 'Não foi possível repetir o evento'
+    actionError.value = e instanceof Error ? e.message : tt('Não foi possível repetir o evento')
   } finally {
     repeating.value = false
   }
@@ -647,7 +647,7 @@ async function cloneEvent() {
     const copy = await api.cloneEvent(props.id)
     await router.push({ name: 'event', params: { id: copy.id } })
   } catch (e) {
-    actionError.value = e instanceof Error ? e.message : 'Não foi possível clonar o evento'
+    actionError.value = e instanceof Error ? e.message : tt('Não foi possível clonar o evento')
     cloning.value = false
   }
 }
@@ -715,7 +715,7 @@ onMounted(load)
       <EventBanner :event="event" big class="aspect-video max-h-96 w-full" />
       <div class="grid gap-8 p-6 lg:grid-cols-[minmax(0,1fr)_380px]">
        <div>
-        <span class="rounded-full bg-accent-400 px-3 py-1 text-xs font-bold text-slate-900">{{ event.sport.name }}</span>
+        <span class="rounded-full bg-accent-400 px-3 py-1 text-xs font-bold text-slate-900">{{ tt(event.sport.name) }}</span>
         <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-heading">{{ event.title }}</h1>
         <p v-if="organizer" class="mt-1 flex items-center gap-2 text-sm text-ink-soft">
           {{ tt('Organizado por') }} <RouterLink :to="{ name: 'public-profile', params: { id: organizer.id } }" class="font-bold hover:underline">{{ organizer.name }}</RouterLink>
@@ -726,19 +726,19 @@ onMounted(load)
             :disabled="followBusy"
             @click="toggleFollow"
           >
-            {{ organizer.following ? 'Deixar de seguir' : 'Seguir organizador' }}
+            {{ organizer.following ? tt('Deixar de seguir') : tt('Seguir organizador') }}
           </button>
         </p>
         <div class="mt-3 flex flex-wrap gap-2">
           <button type="button" class="btn-secondary" :aria-pressed="favorite" @click="toggleFavorite">
-            {{ favorite ? '★ Favorito' : '☆ Favoritar' }}
+            {{ favorite ? tt('★ Favorito') : tt('☆ Favoritar') }}
           </button>
-          <button type="button" class="btn-secondary" @click="share">{{ copied ? 'Link copiado!' : 'Compartilhar' }}</button>
+          <button type="button" class="btn-secondary" @click="share">{{ copied ? tt('Link copiado!') : tt('Compartilhar') }}</button>
           <a :href="calendarUrl" class="btn-secondary" download>{{ tt('Adicionar ao calendário') }}</a>
           <a :href="mapsUrl" class="btn-secondary" target="_blank" rel="noopener">{{ tt('📍 Como chegar') }}</a>
         </div>
         <p class="mt-2 font-medium first-letter:uppercase text-ink-soft">
-          {{ formatDateTime(event.starts_at) }} até {{ formatDateTime(event.ends_at) }}
+          {{ tt('{start} até {end}', { start: formatDateTime(event.starts_at), end: formatDateTime(event.ends_at) }) }}
         </p>
         <p class="text-ink-mute">
           {{ event.address.street }}<template v-if="event.address.house_number">, {{ event.address.house_number }}</template>
@@ -776,9 +776,9 @@ onMounted(load)
               <label class="label" :for="`e-qty-${ticket.id}`">{{ tt('Quantidade') }}</label>
               <input :id="`e-qty-${ticket.id}`" v-model.number="edit.quantity" class="input" type="number" :min="Math.max(1, ticket.sold)" max="100000" required />
             </div>
-            <p class="text-xs text-ink-mute sm:col-span-4">{{ ticket.sold }} já vendido(s): a quantidade não pode ser menor que isso.</p>
+            <p class="text-xs text-ink-mute sm:col-span-4">{{ tt('{n} já vendido(s): a quantidade não pode ser menor que isso.', { n: ticket.sold }) }}</p>
             <div class="flex gap-2 sm:col-span-4">
-              <button class="btn-primary" :disabled="savingEdit">{{ savingEdit ? 'Salvando…' : 'Salvar' }}</button>
+              <button class="btn-primary" :disabled="savingEdit">{{ savingEdit ? tt('Salvando…') : tt('Salvar') }}</button>
               <button type="button" class="btn-secondary" @click="editing = null">{{ tt('Cancelar') }}</button>
             </div>
            </form>
@@ -786,7 +786,7 @@ onMounted(load)
             <div>
               <p class="font-semibold">{{ ticket.name }}</p>
               <p class="text-sm text-ink-mute">
-                {{ ticket.available > 0 ? `${ticket.available} de ${ticket.quantity} disponíveis` : 'Esgotado' }}
+                {{ ticket.available > 0 ? tt('{a} de {b} disponíveis', { a: ticket.available, b: ticket.quantity }) : tt('Esgotado') }}
               </p>
             </div>
             <div class="flex flex-wrap items-center gap-3">
@@ -803,12 +803,12 @@ onMounted(load)
               <template v-else-if="ticket.available === 0 && !ended">
                 <template v-if="waitingFor(ticket)">
                   <span class="rounded-full bg-sunken px-3 py-1 text-xs font-semibold text-ink-soft">
-                    Na fila: {{ waitingFor(ticket)!.position }}º
+                    {{ tt('Na fila: {pos}º', { pos: waitingFor(ticket)!.position }) }}
                   </span>
                   <button type="button" class="btn-secondary" :disabled="waitBusy === ticket.id" @click="leaveQueue(ticket)">{{ tt('Sair da fila') }}</button>
                 </template>
                 <button v-else type="button" class="btn-primary" :disabled="waitBusy === ticket.id" @click="joinQueue(ticket)">
-                  {{ waitBusy === ticket.id ? '…' : 'Entrar na lista de espera' }}
+                  {{ waitBusy === ticket.id ? '…' : tt('Entrar na lista de espera') }}
                 </button>
               </template>
               <button
@@ -817,7 +817,7 @@ onMounted(load)
                 :disabled="ended || busyTicket === ticket.id"
                 @click="register(ticket)"
               >
-                {{ ended ? 'Encerrado' : busyTicket === ticket.id ? '…' : 'Inscrever-se' }}
+                {{ ended ? tt('Encerrado') : busyTicket === ticket.id ? '…' : tt('Inscrever-se') }}
               </button>
               <button
                 v-if="!ended && ticket.available > 0"
@@ -834,12 +834,11 @@ onMounted(load)
             </div>
             <div v-if="batchesOpen === ticket.id" class="mt-3 w-full rounded-xl bg-sunken p-3">
               <p class="text-sm text-ink-soft">
-                O 1º lote vale até esgotar a quantidade dele; depois o preço passa pro 2º, e assim por diante.
-                A soma das quantidades precisa ser igual à quantidade total do ingresso ({{ ticket.quantity }}).
+                {{ tt('O 1º lote vale até esgotar a quantidade dele; depois o preço passa pro 2º, e assim por diante. A soma das quantidades precisa ser igual à quantidade total do ingresso ({n}).', { n: ticket.quantity }) }}
               </p>
               <div v-for="(row, i) in batchRows" :key="i" class="mt-2 flex items-end gap-2">
                 <div>
-                  <label class="label" :for="`batch-qty-${ticket.id}-${i}`">{{ i + 1 }}º lote: quantidade</label>
+                  <label class="label" :for="`batch-qty-${ticket.id}-${i}`">{{ tt('{n}º lote: quantidade', { n: i + 1 }) }}</label>
                   <input :id="`batch-qty-${ticket.id}-${i}`" v-model.number="row.quantity" class="input" type="number" min="1" />
                 </div>
                 <div>
@@ -852,7 +851,7 @@ onMounted(load)
               <div class="mt-3 flex flex-wrap gap-2">
                 <button type="button" class="btn-secondary" :disabled="batchRows.length >= 10" @click="addBatchRow">{{ tt('+ lote') }}</button>
                 <button type="button" class="btn-primary" :disabled="batchesBusy" @click="saveBatches(ticket)">
-                  {{ batchesBusy ? '…' : 'Salvar lotes' }}
+                  {{ batchesBusy ? '…' : tt('Salvar lotes') }}
                 </button>
                 <button v-if="ticket.batches.length" type="button" class="btn-secondary" :disabled="batchesBusy" @click="clearBatches(ticket)">
                   {{ tt('Remover lotes (preço fixo)') }}
@@ -866,23 +865,23 @@ onMounted(load)
               @submit.prevent="submitGroup(ticket)"
             >
               <label class="label" :for="`group-emails-${ticket.id}`">
-                E-mails dos amigos (um por linha ou separados por vírgula) — cada um precisa já ter conta no Sport Agora
+                {{ tt('E-mails dos amigos (um por linha ou separados por vírgula) — cada um precisa já ter conta no Sport Agora') }}
               </label>
               <textarea
                 :id="`group-emails-${ticket.id}`"
                 v-model="groupEmails"
                 class="input mt-1 w-full"
                 rows="3"
-                placeholder="amiga@exemplo.com, amigo@exemplo.com"
+                :placeholder="tt('amiga@exemplo.com, amigo@exemplo.com')"
               />
               <ErrorMessage v-if="groupError" :message="groupError" class="mt-2" />
               <ul v-if="groupResults.length" class="mt-2 space-y-1 text-sm">
                 <li v-for="r in groupResults" :key="r.email" :class="r.ok ? 'text-ink-soft' : 'text-red-700 dark:text-red-300'">
-                  {{ r.email }}: {{ r.ok ? 'vaga reservada ✓' : r.reason }}
+                  {{ r.email }}: {{ r.ok ? tt('vaga reservada ✓') : r.reason }}
                 </li>
               </ul>
               <div class="mt-2 flex gap-2">
-                <button class="btn-primary" :disabled="groupBusy">{{ groupBusy ? '…' : 'Reservar vagas' }}</button>
+                <button class="btn-primary" :disabled="groupBusy">{{ groupBusy ? '…' : tt('Reservar vagas') }}</button>
                 <button type="button" class="btn-secondary" @click="toggleGroupForm(ticket)">{{ tt('Fechar') }}</button>
               </div>
             </form>
@@ -901,11 +900,11 @@ onMounted(load)
         </span>
       </h2>
       <form v-if="myReview?.can_review" class="card mt-3 space-y-3 p-4" @submit.prevent="submitReview">
-        <p class="font-semibold">{{ myReview.rating ? 'Sua avaliação' : 'Você participou: avalie o evento' }}</p>
+        <p class="font-semibold">{{ myReview.rating ? tt('Sua avaliação') : tt('Você participou: avalie o evento') }}</p>
         <div class="flex gap-1" role="radiogroup" :aria-label="tt('Nota')">
           <button
             v-for="n in 5" :key="n" type="button" role="radio" :aria-checked="reviewForm.rating === n"
-            :aria-label="`${n} estrela${n > 1 ? 's' : ''}`"
+            :aria-label="tt('{n} estrela(s)', { n })"
             class="text-3xl leading-none" :class="n <= reviewForm.rating ? 'text-accent-500' : 'text-ink-mute'"
             @click="reviewForm.rating = n"
           >★</button>
@@ -976,7 +975,7 @@ onMounted(load)
       <ErrorMessage v-if="extrasError" :message="extrasError" class="mt-2" />
       <p v-if="photoNotice" role="status" class="mt-2 rounded-xl bg-brand-soft px-3 py-2 text-sm text-heading">{{ photoNotice }}</p>
       <div v-if="isOwner && pendingPhotos.length" class="card mt-3 p-3">
-        <h3 class="font-bold text-heading">Aguardando sua aprovação ({{ pendingPhotos.length }})</h3>
+        <h3 class="font-bold text-heading">{{ tt('Aguardando sua aprovação ({n})', { n: pendingPhotos.length }) }}</h3>
         <ul class="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           <li v-for="p in pendingPhotos" :key="p.id" class="space-y-1">
             <img :src="p.path" :alt="tt('Foto pendente')" class="aspect-[4/3] w-full rounded-xl object-cover" loading="lazy" />
@@ -1043,7 +1042,7 @@ onMounted(load)
       <h2 class="text-lg font-bold">{{ tt('Gerenciar evento') }}</h2>
       <div class="flex gap-2 border-b border-line pb-3" role="tablist" :aria-label="tt('Gerenciar evento')">
         <button
-          v-for="t in ([['ingressos', 'Ingressos'], ['cupons', 'Cupons de desconto']] as const)"
+          v-for="t in ([['ingressos', tt('Ingressos')], ['cupons', tt('Cupons de desconto')]] as const)"
           :key="t[0]"
           type="button"
           role="tab"
@@ -1056,7 +1055,7 @@ onMounted(load)
       <form v-show="manageTab === 'ingressos'" class="grid gap-3 sm:grid-cols-4" @submit.prevent="addTicket">
         <div class="sm:col-span-2">
           <label class="label" for="t-name">{{ tt('Novo ingresso') }}</label>
-          <input id="t-name" v-model="newTicket.name" class="input" maxlength="30" placeholder="Inteira" required />
+          <input id="t-name" v-model="newTicket.name" class="input" maxlength="30" :placeholder="tt('Inteira')" required />
         </div>
         <div>
           <label class="label" for="t-value">{{ tt('Valor (R$)') }}</label>
@@ -1070,12 +1069,12 @@ onMounted(load)
       </form>
       <div v-show="manageTab === 'cupons'">
         <h3 class="font-bold text-heading">{{ tt('Cupons de desconto') }}</h3>
-        <p class="mt-1 text-xs text-ink-mute">Crie um código com desconto percentual ou em R$ para divulgar aos participantes.</p>
+        <p class="mt-1 text-xs text-ink-mute">{{ tt('Crie um código com desconto percentual ou em R$ para divulgar aos participantes.') }}</p>
         <form class="mt-2 grid gap-3 sm:grid-cols-6" @submit.prevent="addCoupon">
           <input v-model="couponForm.code" class="input uppercase" maxlength="20" :placeholder="tt('CÓDIGO')" :aria-label="tt('Código')" required />
-          <select v-model="couponForm.kind" class="input" aria-label="Tipo de desconto">
-            <option value="percent">% desconto</option>
-            <option value="amount">R$ desconto</option>
+          <select v-model="couponForm.kind" class="input" :aria-label="tt('Tipo de desconto')">
+            <option value="percent">{{ tt('% desconto') }}</option>
+            <option value="amount">{{ tt('R$ desconto') }}</option>
           </select>
           <input
             v-if="couponForm.kind === 'percent'"
@@ -1084,8 +1083,8 @@ onMounted(load)
             type="number"
             min="1"
             max="100"
-            aria-label="Desconto (%)"
-            title="Desconto (%)"
+            :aria-label="tt('Desconto (%)')"
+            :title="tt('Desconto (%)')"
             required
           />
           <input
@@ -1095,13 +1094,13 @@ onMounted(load)
             type="number"
             min="0.01"
             step="0.01"
-            placeholder="Valor em R$"
-            aria-label="Desconto em R$"
-            title="Desconto em R$"
+            :placeholder="tt('Valor em R$')"
+            :aria-label="tt('Desconto em R$')"
+            :title="tt('Desconto em R$')"
             required
           />
-          <input v-model.number="couponForm.max_uses" class="input" type="number" min="1" placeholder="Usos no total (ilimitado)" aria-label="Limite de usos" />
-          <input v-model.number="couponForm.max_uses_per_user" class="input" type="number" min="1" placeholder="Usos por pessoa (ilimitado)" aria-label="Limite de usos por pessoa" />
+          <input v-model.number="couponForm.max_uses" class="input" type="number" min="1" :placeholder="tt('Usos no total (ilimitado)')" :aria-label="tt('Limite de usos')" />
+          <input v-model.number="couponForm.max_uses_per_user" class="input" type="number" min="1" :placeholder="tt('Usos por pessoa (ilimitado)')" :aria-label="tt('Limite de usos por pessoa')" />
           <input v-model="couponForm.expires" class="input" type="datetime-local" :aria-label="tt('Validade')" :title="tt('Validade (opcional)')" />
           <button class="btn-primary">{{ tt('Criar cupom') }}</button>
         </form>
@@ -1110,9 +1109,9 @@ onMounted(load)
           <li v-for="c in coupons" :key="c.id" class="flex items-center justify-between gap-3">
             <span :class="{ 'line-through opacity-60': !c.active }">
               <strong>{{ c.code }}</strong> · {{ c.percent != null ? `${c.percent}%` : `R$ ${c.amount_off}` }} ·
-              {{ c.used }}{{ c.max_uses ? `/${c.max_uses}` : '' }} uso(s)
-              <template v-if="c.max_uses_per_user"> · até {{ c.max_uses_per_user }} por pessoa</template>
-              <template v-if="c.expires_at"> · até {{ formatDateTime(c.expires_at) }}</template>
+              {{ tt('· {n} uso(s)', { n: String(c.used) + (c.max_uses ? '/' + c.max_uses : '') }).replace(/^· /, '') }}
+              <template v-if="c.max_uses_per_user"> {{ tt('· até {n} por pessoa', { n: c.max_uses_per_user }) }}</template>
+              <template v-if="c.expires_at"> {{ tt('· até {date}', { date: formatDateTime(c.expires_at) }) }}</template>
             </span>
             <button v-if="c.active" type="button" class="underline text-ink-soft" @click="disableCoupon(c)">{{ tt('Desativar') }}</button>
           </li>
@@ -1128,20 +1127,19 @@ onMounted(load)
           </select>
         </div>
         <div>
-          <label class="label" for="r-count">Quantas vezes (até 12)</label>
+          <label class="label" for="r-count">{{ tt('Quantas vezes (até 12)') }}</label>
           <input id="r-count" v-model.number="repeat.count" class="input" type="number" min="1" max="12" required />
         </div>
-        <button class="btn-primary self-end" :disabled="repeating">{{ repeating ? 'Criando…' : 'Criar cópias' }}</button>
+        <button class="btn-primary self-end" :disabled="repeating">{{ repeating ? tt('Criando…') : tt('Criar cópias') }}</button>
         <p class="text-xs text-ink-mute sm:col-span-3">
-          Cria novos eventos nas próximas datas, com os mesmos dados e ingressos (sem inscrições e sem a imagem de capa).
-          Cada cópia conta no limite de eventos do seu plano.
+          {{ tt('Cria novos eventos nas próximas datas, com os mesmos dados e ingressos (sem inscrições e sem a imagem de capa). Cada cópia conta no limite de eventos do seu plano.') }}
         </p>
       </form>
       <div class="flex flex-wrap items-center gap-2 border-t border-line pt-4">
         <RouterLink :to="{ name: 'event-edit', params: { id: event.id } }" class="btn-primary">{{ tt('Editar evento') }}</RouterLink>
         <button type="button" class="btn-secondary" @click="repeat.open = !repeat.open">{{ tt('Repetir evento') }}</button>
         <button type="button" class="btn-secondary" :disabled="cloning" @click="cloneEvent">
-          {{ cloning ? 'Clonando…' : 'Clonar evento' }}
+          {{ cloning ? tt('Clonando…') : tt('Clonar evento') }}
         </button>
         <button class="btn-danger ml-auto" @click="removeEvent">{{ tt('Desativar evento') }}</button>
       </div>
@@ -1168,7 +1166,7 @@ onMounted(load)
             <label class="label" for="rp-details">{{ tt('Detalhes (opcional)') }}</label>
             <textarea id="rp-details" v-model="report.details" class="input" rows="3" maxlength="500" />
           </div>
-          <button class="btn-primary" :disabled="reportBusy">{{ reportBusy ? 'Enviando…' : 'Enviar denúncia' }}</button>
+          <button class="btn-primary" :disabled="reportBusy">{{ reportBusy ? tt('Enviando…') : tt('Enviar denúncia') }}</button>
         </form>
       </template>
     </section>

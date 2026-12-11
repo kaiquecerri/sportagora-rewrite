@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { locale, tt } from '@/lib/i18n'
 import { ref } from 'vue'
 import ProfileShowcase from '@/components/ProfileShowcase.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
@@ -16,7 +17,7 @@ const showcase = ref<InstanceType<typeof ProfileShowcase> | null>(null)
       <div class="px-6 pb-6">
         <UserAvatar :icon="showcase.profile.icon" alt="" class="-mt-14 block h-28 w-28 ring-4 ring-surface" />
         <h1 class="mt-3 text-2xl font-extrabold text-heading">{{ showcase.profile.name }}</h1>
-        <p class="text-sm text-ink-soft">Membro desde {{ new Date(showcase.profile.member_since).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }) }}</p>
+        <p class="text-sm text-ink-soft">{{ tt('Membro desde {date}', { date: new Date(showcase.profile.member_since).toLocaleDateString(({ pt: 'pt-BR', en: 'en-US', es: 'es-ES' } as const)[locale], { month: 'long', year: 'numeric' }) }) }}</p>
       </div>
     </div>
     <ProfileShowcase :key="id" ref="showcase" :user-id="id" />

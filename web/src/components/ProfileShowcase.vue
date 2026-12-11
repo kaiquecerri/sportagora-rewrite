@@ -20,7 +20,7 @@ async function load() {
   try {
     profile.value = await api.publicProfile(props.userId)
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Não foi possível carregar o perfil'
+    error.value = e instanceof Error ? e.message : tt('Não foi possível carregar o perfil')
   }
 }
 
@@ -35,7 +35,7 @@ defineExpose({ profile })
     <template v-if="profile">
       <section class="card mt-6 space-y-3 p-6">
         <h2 class="text-lg font-bold">{{ tt('Selos de participação') }}</h2>
-        <p class="text-sm text-ink-soft">{{ profile.events_attended }} evento{{ profile.events_attended === 1 ? '' : 's' }} com presença confirmada.</p>
+        <p class="text-sm text-ink-soft">{{ tt('{n} evento(s) com presença confirmada.', { n: profile.events_attended }) }}</p>
         <div class="flex flex-wrap gap-3">
           <div
             v-for="b in profile.badges"
@@ -44,8 +44,8 @@ defineExpose({ profile })
             :class="b.unlocked ? 'border-accent-400 bg-accent-50 dark:bg-accent-400/10' : 'border-line opacity-40'"
           >
             <span class="text-3xl" aria-hidden="true">{{ b.icon }}</span>
-            <span class="text-xs font-semibold text-heading">{{ b.name }}</span>
-            <span class="text-xs text-ink-mute">{{ b.threshold }} evento{{ b.threshold > 1 ? 's' : '' }}</span>
+            <span class="text-xs font-semibold text-heading">{{ tt(b.name) }}</span>
+            <span class="text-xs text-ink-mute">{{ tt('{n} evento(s)', { n: b.threshold }) }}</span>
           </div>
         </div>
       </section>
@@ -57,7 +57,7 @@ defineExpose({ profile })
         <p v-if="profile.photos.length === 0" class="text-sm text-ink-mute">{{ tt('Nenhuma foto por aqui ainda.') }}</p>
         <ul v-else class="grid grid-cols-2 gap-3 sm:grid-cols-3">
           <li v-for="p in profile.photos" :key="p.path">
-            <img :src="p.path" :alt="`Foto em ${p.target_name}`" class="aspect-[4/3] w-full rounded-xl object-cover" loading="lazy" />
+            <img :src="p.path" :alt="tt('Foto em {name}', { name: p.target_name })" class="aspect-[4/3] w-full rounded-xl object-cover" loading="lazy" />
             <RouterLink
               :to="p.kind === 'event' ? { name: 'event', params: { id: p.target_id } } : { name: 'practice' }"
               class="mt-1 block truncate text-xs text-ink-soft hover:underline"
@@ -72,7 +72,7 @@ defineExpose({ profile })
         <ul v-else class="divide-y divide-line text-sm">
           <li v-for="h in historyPage" :key="h.event_id" class="flex flex-wrap items-center justify-between gap-2 py-2">
             <RouterLink :to="{ name: 'event', params: { id: h.event_id } }" class="font-semibold text-heading hover:underline">{{ h.title }}</RouterLink>
-            <span class="text-ink-mute">{{ h.sport }} · {{ formatDateTime(h.starts_at) }}</span>
+            <span class="text-ink-mute">{{ tt(h.sport) }} · {{ formatDateTime(h.starts_at) }}</span>
           </li>
         </ul>
         <Pager :total="total" :limit="8" :offset="offset" @go="go" />

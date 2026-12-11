@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { t } from '@/lib/i18n'
+import { t, tt } from '@/lib/i18n'
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { api, type EventItem, type EventPage, type SavedSearch, type Sport } from '@/api'
@@ -65,7 +65,7 @@ async function load() {
       offset: offset.value,
     })
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Erro ao carregar eventos'
+    error.value = e instanceof Error ? e.message : tt('Erro ao carregar eventos')
   } finally {
     loading.value = false
   }
@@ -150,7 +150,7 @@ async function saveCurrentSearch() {
     })
     await loadSavedSearches()
   } catch (e) {
-    savedSearchError.value = e instanceof Error ? e.message : 'Não foi possível salvar a busca'
+    savedSearchError.value = e instanceof Error ? e.message : tt('Não foi possível salvar a busca')
   } finally {
     savingSearch.value = false
   }
@@ -163,14 +163,14 @@ async function removeSavedSearch(id: number) {
 
 function describeSavedSearch(s: SavedSearch): string {
   const sport = sports.value.find((sp) => sp.id === s.sport_id)
-  const parts = [sport?.name, s.city, s.uf, s.q ? `"${s.q}"` : null].filter(Boolean)
-  return parts.join(' · ') || 'Qualquer evento'
+  const parts = [(sport ? tt(sport.name) : null), s.city, s.uf, s.q ? `"${s.q}"` : null].filter(Boolean)
+  return parts.join(' · ') || tt('Qualquer evento')
 }
 </script>
 
 <template>
   <section>
-    <h1 class="sr-only">Sport Agora: eventos esportivos perto de você</h1>
+    <h1 class="sr-only">{{ tt('Sport Agora: eventos esportivos perto de você') }}</h1>
     <!-- Destaques -->
     <div
       v-if="featured.length"
@@ -186,7 +186,7 @@ function describeSavedSearch(s: SavedSearch): string {
         <EventBanner :event="event" big class="absolute inset-0 h-full w-full" />
         <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
         <div class="absolute bottom-0 p-5 text-white sm:p-8">
-          <span class="rounded-full bg-accent-400 px-3 py-1 text-xs font-bold text-slate-900">{{ event.sport.name }}</span>
+          <span class="rounded-full bg-accent-400 px-3 py-1 text-xs font-bold text-slate-900">{{ tt(event.sport.name) }}</span>
           <h2 class="mt-2 text-2xl font-extrabold drop-shadow sm:text-4xl">{{ event.title }}</h2>
           <p class="mt-1 text-sm first-letter:uppercase text-white/90">
             {{ formatDateTime(event.starts_at) }} · {{ event.address.city }}/{{ event.address.uf }}
@@ -198,7 +198,7 @@ function describeSavedSearch(s: SavedSearch): string {
           v-for="(event, i) in featured"
           :key="event.id"
           type="button"
-          :aria-label="`Destaque ${i + 1}`"
+          :aria-label="tt('Destaque {n}', { n: i + 1 })"
           class="h-2.5 w-2.5 rounded-full"
           :class="i === slide ? 'bg-accent-400' : 'bg-white/60'"
           @click="((slide = i), startSlides())"
@@ -214,7 +214,7 @@ function describeSavedSearch(s: SavedSearch): string {
 
     <!-- Filtro rápido por esporte -->
     <h2 class="mt-10 text-2xl font-extrabold text-heading">{{ t('home.choose_sport') }}</h2>
-    <div class="mt-4 flex gap-5 overflow-x-auto pb-3 [mask-image:linear-gradient(to_right,black_94%,transparent)] sm:[mask-image:none]" role="group" aria-label="Filtro rápido por esporte">
+    <div class="mt-4 flex gap-5 overflow-x-auto pb-3 [mask-image:linear-gradient(to_right,black_94%,transparent)] sm:[mask-image:none]" role="group" :aria-label="tt('Filtro rápido por esporte')">
       <button
         type="button"
         class="flex w-24 shrink-0 flex-col items-center gap-2 text-sm font-bold"
@@ -242,7 +242,7 @@ function describeSavedSearch(s: SavedSearch): string {
           <img v-if="sportIconSrc(sport)" :src="sportIconSrc(sport)!" alt="" class="h-full w-full object-cover" />
           <span v-else class="text-xl">🏅</span>
         </span>
-        {{ sport.name }}
+        {{ tt(sport.name) }}
       </button>
     </div>
 
@@ -254,7 +254,7 @@ function describeSavedSearch(s: SavedSearch): string {
       </div>
       <div>
         <label class="label" for="city">{{ t('home.city') }}</label>
-        <input id="city" v-model="filters.city" class="input" placeholder="Barueri" />
+        <input id="city" v-model="filters.city" class="input" :placeholder="tt('Ex.: Barueri')" />
       </div>
       <div>
         <label class="label" for="uf">{{ t('home.state') }}</label>
@@ -266,7 +266,7 @@ function describeSavedSearch(s: SavedSearch): string {
         type="button"
         class="inline-flex items-center gap-1.5 justify-self-start text-sm font-medium text-ink-soft underline-offset-4 transition hover:text-heading hover:underline disabled:opacity-50 sm:col-span-full"
         :disabled="savingSearch"
-        title="Receba um aviso quando surgir um evento com estes filtros"
+        :title="tt('Receba um aviso quando surgir um evento com estes filtros')"
         @click="saveCurrentSearch"
       >
         <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
@@ -278,7 +278,7 @@ function describeSavedSearch(s: SavedSearch): string {
     <div v-if="auth.isLoggedIn && savedSearches.length" class="mt-4 flex flex-wrap gap-2">
       <span v-for="s in savedSearches" :key="s.id" class="inline-flex items-center gap-2 rounded-full bg-sunken px-3 py-1 text-xs font-medium text-ink-soft">
         🔔 {{ describeSavedSearch(s) }}
-        <button type="button" class="text-ink-mute hover:text-red-600" title="Remover" @click="removeSavedSearch(s.id)">✕</button>
+        <button type="button" class="text-ink-mute hover:text-red-600" :title="tt('Remover')" @click="removeSavedSearch(s.id)">✕</button>
       </span>
     </div>
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { t } from '@/lib/i18n'
+import { t, tt } from '@/lib/i18n'
 import { ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import AuthLayout from '@/components/AuthLayout.vue'
@@ -19,9 +19,9 @@ const showPassword = ref(false)
 const notVerified = ref(false)
 const resendMsg = ref('')
 const notice = route.query.changed
-  ? 'Senha alterada. Entre novamente com a nova senha.'
+  ? tt('Senha alterada. Entre novamente com a nova senha.')
   : route.query.reset
-    ? 'Senha redefinida! Entre com a nova senha.'
+    ? tt('Senha redefinida! Entre com a nova senha.')
     : ''
 
 async function resend() {
@@ -29,7 +29,7 @@ async function resend() {
   try {
     resendMsg.value = (await api.resendVerification(email.value)).message
   } catch (e) {
-    resendMsg.value = e instanceof Error ? e.message : 'Não foi possível reenviar agora'
+    resendMsg.value = e instanceof Error ? e.message : tt('Não foi possível reenviar agora')
   }
 }
 
@@ -44,7 +44,7 @@ async function submit() {
     // só aceita caminhos internos (evita redirecionar para outro site)
     await router.push(redirect.startsWith('/') && !redirect.startsWith('//') ? redirect : '/')
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Não foi possível entrar'
+    error.value = e instanceof Error ? e.message : tt('Não foi possível entrar')
     notVerified.value = e instanceof ApiError && e.status === 403
   } finally {
     loading.value = false

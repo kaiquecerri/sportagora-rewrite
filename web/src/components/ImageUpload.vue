@@ -55,7 +55,7 @@ function onPick(event: Event) {
 
 function onCropped(file: File) {
   picked.value = null
-  void run(() => props.upload(file), 'Não foi possível enviar a imagem')
+  void run(() => props.upload(file), tt('Não foi possível enviar a imagem'))
 }
 </script>
 
@@ -72,14 +72,14 @@ function onCropped(file: File) {
       <div class="flex flex-wrap gap-2">
         <input ref="input" type="file" class="hidden" :accept="ACCEPTED_TYPES.join(',')" @change="onPick" />
         <button type="button" class="btn-secondary" :disabled="busy" @click="input?.click()">
-          {{ busy ? 'Enviando…' : removable ? 'Trocar imagem' : 'Escolher imagem' }}
+          {{ busy ? tt('Enviando…') : removable ? tt('Trocar imagem') : tt('Escolher imagem') }}
         </button>
         <button
           v-if="removable && remove"
           type="button"
           class="btn-danger"
           :disabled="busy"
-          @click="run(remove!, 'Não foi possível remover a imagem')"
+          @click="run(remove!, tt('Não foi possível remover a imagem'))"
         >
           {{ tt('Remover') }}
         </button>

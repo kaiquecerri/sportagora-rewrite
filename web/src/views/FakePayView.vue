@@ -18,7 +18,7 @@ async function approve() {
     await api.simulatePayment(props.id)
     await router.push({ name: 'my-registrations' })
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Não foi possível simular o pagamento'
+    error.value = e instanceof Error ? e.message : tt('Não foi possível simular o pagamento')
   } finally {
     busy.value = false
   }

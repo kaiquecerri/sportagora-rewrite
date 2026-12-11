@@ -33,7 +33,7 @@ async function resend() {
   try {
     resendMsg.value = (await api.resendVerification(email.value)).message
   } catch (e) {
-    resendMsg.value = e instanceof Error ? e.message : 'Não foi possível reenviar agora'
+    resendMsg.value = e instanceof Error ? e.message : tt('Não foi possível reenviar agora')
   }
 }
 
@@ -46,7 +46,7 @@ async function submit() {
       accept_terms: acceptTerms.value, referral_code: referralCode,
     })
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Não foi possível criar a conta'
+    error.value = e instanceof Error ? e.message : tt('Não foi possível criar a conta')
   } finally {
     loading.value = false
   }
@@ -54,7 +54,7 @@ async function submit() {
 </script>
 
 <template>
-  <AuthLayout :title="tt('Crie sua conta')" switch-text="Já possuo uma conta" :switch-to="{ name: 'login' }">
+  <AuthLayout :title="tt('Crie sua conta')" :switch-text="tt('Já possuo uma conta')" :switch-to="{ name: 'login' }">
     <div v-if="sent" class="mx-auto mt-8 max-w-sm text-center">
       <p role="status" class="rounded-xl bg-brand-soft px-4 py-3 text-sm font-medium text-heading">{{ sent }}</p>
       <p class="mt-3 text-xs text-ink-mute">{{ tt('O link vale por 24 horas. Confira também a caixa de spam.') }}</p>
@@ -125,7 +125,7 @@ async function submit() {
         class="mt-6 w-full rounded-2xl bg-brand-500 py-3.5 text-base font-semibold text-white transition hover:bg-brand-700 disabled:opacity-60"
         :disabled="loading"
       >
-        {{ loading ? 'Criando…' : 'Registrar' }}
+        {{ loading ? tt('Criando…') : 'Registrar' }}
       </button>
     </form>
   </AuthLayout>

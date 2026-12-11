@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { tt } from '@/lib/i18n'
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { api } from '@/api'
 import AuthLayout from '@/components/AuthLayout.vue'
@@ -12,12 +12,12 @@ const props = defineProps<{ kind: 'verify' | 'change' }>()
 const route = useRoute()
 const token = typeof route.query.token === 'string' ? route.query.token : ''
 const state = ref<'loading' | 'ok' | 'error'>(token ? 'loading' : 'error')
-const error = ref(token ? '' : 'Link incompleto. Peça um novo.')
+const error = ref(token ? '' : tt('Link incompleto. Peça um novo.'))
 
-const texts = {
-  verify: { title: 'Confirmação', ok: 'E-mail confirmado! Sua conta está ativa.' },
-  change: { title: 'Novo e-mail', ok: 'Pronto! O e-mail da sua conta foi alterado.' },
-}
+const texts = computed(() => ({
+  verify: { title: tt('Confirmação'), ok: tt('E-mail confirmado! Sua conta está ativa.') },
+  change: { title: tt('Novo e-mail'), ok: tt('Pronto! O e-mail da sua conta foi alterado.') },
+}))
 
 onMounted(async () => {
   if (!token) return
@@ -26,14 +26,14 @@ onMounted(async () => {
     else await api.confirmEmailChange(token)
     state.value = 'ok'
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Não foi possível confirmar'
+    error.value = e instanceof Error ? e.message : tt('Não foi possível confirmar')
     state.value = 'error'
   }
 })
 </script>
 
 <template>
-  <AuthLayout :title="texts[kind].title" switch-text="Ir para o login" :switch-to="{ name: 'login' }">
+  <AuthLayout :title="texts[kind].title" :switch-text="tt('Ir para o login')" :switch-to="{ name: 'login' }">
     <div class="mx-auto mt-8 max-w-sm text-center">
       <p v-if="state === 'loading'" class="text-ink-soft">{{ tt('Confirmando…') }}</p>
       <p v-else-if="state === 'ok'" role="status" class="rounded-xl bg-brand-soft px-4 py-3 text-sm font-medium text-heading">
